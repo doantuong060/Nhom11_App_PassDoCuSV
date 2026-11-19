@@ -51,11 +51,11 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.nav_chat -> {
-                    Toast.makeText(this, "Tab Tin nhắn & Trò chuyện (Chuẩn bị triển khai)", Toast.LENGTH_SHORT).show()
+                    loadFragment(vn.edu.ute.apppasscsinhvin_nhom11.ui.chat.ChatInboxFragment.newInstance())
                     true
                 }
                 R.id.nav_profile -> {
-                    Toast.makeText(this, "Tab Hồ sơ cá nhân (Chuẩn bị triển khai)", Toast.LENGTH_SHORT).show()
+                    loadFragment(vn.edu.ute.apppasscsinhvin_nhom11.ui.profile.ProfileFragment.newInstance())
                     true
                 }
                 else -> false

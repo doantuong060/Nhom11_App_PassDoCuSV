@@ -38,6 +38,11 @@
         <activity
             android:name=".ui.listings.MyListingsActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.chat.DirectChatActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
