@@ -1,0 +1,165 @@
+package vn.edu.ute.apppasscsinhvin_nhom11.ui.combo
+
+import android.graphics.Color
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityCreateComboStep2Binding
+import java.text.DecimalFormat
+
+/**
+ * Tạo combo - Bước 2/3: Giá và mô tả
+ * Thiết kế chuẩn 100% Figma:
+ * - Stepper tiến trình bước 2 (Giá & mô tả kích hoạt)
+ * - Tóm tắt các món đã chọn ở Bước 1
+ * - Ô nhập Giá combo lớn (250.000 đ) + Tổng giá mua lẻ ước tính (340.000 đ)
+ * - Banner tính tự động số tiền tiết kiệm: Tiết kiệm 90.000 đ (26%)
+ * - Ô mô tả combo có đếm ký tự (135/500)
+ * - Trường & khu vực học tập (Đại học Bách khoa – ĐH Đà Nẵng)
+ * - Chọn nhiều điểm giao dịch an toàn (Căng tin KTX, Thư viện, Cổng trường, Sảnh A1)
+ * - Lưu ý an toàn bảo vệ quyền riêng tư
+ * - Nút Quay lại và Tiếp tục sang Xem trước
+ */
+class CreateComboStep2Activity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityCreateComboStep2Binding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        binding = ActivityCreateComboStep2Binding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
+        setupToolbar()
+        setupPriceCalculation()
+        setupDescriptionCounter()
+        setupMeetupChips()
+        setupNavigationButtons()
+    }
+
+    private fun setupToolbar() {
+        binding.btnBack.setOnClickListener {
+            finish()
+        }
+
+        binding.btnSaveDraft.setOnClickListener {
+            Toast.makeText(this, "💾 Đã lưu nháp Combo thành công!", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun setupPriceCalculation() {
+        val watcher = object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                calculateSavings()
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        }
+
+        binding.etComboPrice.addTextChangedListener(watcher)
+        binding.etRetailPrice.addTextChangedListener(watcher)
+    }
+
+    private fun calculateSavings() {
+        val comboStr = binding.etComboPrice.text.toString().replace(".", "").replace(",", "").trim()
+        val retailStr = binding.etRetailPrice.text.toString().replace(".", "").replace(",", "").trim()
+
+        val comboPrice = comboStr.toLongOrNull() ?: 0L
+        val retailPrice = retailStr.toLongOrNull() ?: 0L
+
+        if (retailPrice > comboPrice && comboPrice > 0) {
+            val savings = retailPrice - comboPrice
+            val percentage = ((savings.toDouble() / retailPrice.toDouble()) * 100).toInt()
+            val formatter = DecimalFormat("#,###")
+            val formattedSavings = formatter.format(savings).replace(",", ".")
+            binding.tvSavingsAmount.text = "Tiết kiệm $formattedSavings đ ($percentage%)"
+        } else {
+            binding.tvSavingsAmount.text = "Giá combo ưu đãi trọn gói"
+        }
+    }
+
+    private fun setupDescriptionCounter() {
+        binding.etComboDescription.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val length = s?.length ?: 0
+                binding.tvDescCharCounter.text = "$length/500 ký tự"
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+    }
+
+    private fun setupMeetupChips() {
+        val chips = listOf(
+            binding.chipMeetup1 to "Căng tin KTX",
+            binding.chipMeetup2 to "Thư viện trung tâm",
+            binding.chipMeetup3 to "Cổng chính trường",
+            binding.chipMeetup4 to "Sảnh nhà A1"
+        )
+
+        val selectedStates = mutableMapOf(
+            binding.chipMeetup1 to true,
+            binding.chipMeetup2 to true,
+            binding.chipMeetup3 to false,
+            binding.chipMeetup4 to false
+        )
+
+        chips.forEach { (chipView, label) ->
+            chipView.setOnClickListener {
+                val isSelected = !(selectedStates[chipView] ?: false)
+                selectedStates[chipView] = isSelected
+
+                if (isSelected) {
+                    chipView.text = "✓ $label"
+                    chipView.setBackgroundResource(R.drawable.bg_chip_safe_selected)
+                    chipView.setTextColor(Color.WHITE)
+                } else {
+                    chipView.text = "+ $label"
+                    chipView.setBackgroundResource(R.drawable.bg_chip_safe_unselected)
+                    chipView.setTextColor(Color.parseColor("#334155"))
+                }
+            }
+        }
+    }
+
+    private fun setupNavigationButtons() {
+        binding.btnBackStep1.setOnClickListener {
+            finish()
+        }
+
+        binding.btnContinueStep3.setOnClickListener {
+            val comboPrice = binding.etComboPrice.text.toString().trim()
+            val desc = binding.etComboDescription.text.toString().trim()
+
+            if (comboPrice.isEmpty()) {
+                Toast.makeText(this, "Vui lòng nhập giá cho combo!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (desc.isEmpty()) {
+                Toast.makeText(this, "Vui lòng nhập mô tả combo!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            Toast.makeText(
+                this,
+                "✓ Đã lưu Bước 2! Đang chuyển sang Bước 3/3: Xem trước combo...",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+}

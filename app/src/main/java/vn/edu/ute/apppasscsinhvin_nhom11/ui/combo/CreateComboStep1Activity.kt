@@ -176,11 +176,8 @@ class CreateComboStep1Activity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            Toast.makeText(
-                this,
-                "✓ Đã lưu Bước 1! Đang chuyển sang Bước 2/3: Giá & mô tả combo...",
-                Toast.LENGTH_SHORT
-            ).show()
+            val intent = android.content.Intent(this, CreateComboStep2Activity::class.java)
+            startActivity(intent)
         }
     }
 }
