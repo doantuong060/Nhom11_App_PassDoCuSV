@@ -1,14 +1,17 @@
 package vn.edu.ute.apppasscsinhvin_nhom11
 
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityMainBinding
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.chat.ChatInboxFragment
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.favorites.FavoritesFragment
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.home.HomeFragment
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.post.PostProductFragment
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.profile.ProfileFragment
 
 class MainActivity : AppCompatActivity() {
 
@@ -43,19 +46,19 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.nav_favorites -> {
-                    Toast.makeText(this, "Tab Yêu thích (Chuẩn bị triển khai)", Toast.LENGTH_SHORT).show()
+                    loadFragment(FavoritesFragment.newInstance())
                     true
                 }
                 R.id.nav_sell -> {
-                    Toast.makeText(this, "Tab Đăng bán đồ cũ (Chuẩn bị triển khai)", Toast.LENGTH_SHORT).show()
+                    loadFragment(PostProductFragment.newInstance())
                     true
                 }
                 R.id.nav_chat -> {
-                    Toast.makeText(this, "Tab Tin nhắn & Trò chuyện (Chuẩn bị triển khai)", Toast.LENGTH_SHORT).show()
+                    loadFragment(ChatInboxFragment.newInstance())
                     true
                 }
                 R.id.nav_profile -> {
-                    Toast.makeText(this, "Tab Hồ sơ cá nhân (Chuẩn bị triển khai)", Toast.LENGTH_SHORT).show()
+                    loadFragment(ProfileFragment.newInstance())
                     true
                 }
                 else -> false

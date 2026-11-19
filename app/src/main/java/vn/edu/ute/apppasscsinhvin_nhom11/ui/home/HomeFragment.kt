@@ -196,17 +196,20 @@ class HomeFragment : Fragment() {
 
         // Search bar
         binding.layoutSearchBar.setOnClickListener {
-            Toast.makeText(requireContext(), "Mở màn hình Tìm kiếm", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.search.SearchActivity::class.java)
+            startActivity(intent)
         }
 
         // Filter button
         binding.btnFilter.setOnClickListener {
-            Toast.makeText(requireContext(), "Mở Bộ lọc tìm kiếm (Bottom Sheet)", Toast.LENGTH_SHORT).show()
+            val filterBottomSheet = vn.edu.ute.apppasscsinhvin_nhom11.ui.search.FilterBottomSheetFragment.newInstance()
+            filterBottomSheet.show(parentFragmentManager, "FilterBottomSheet")
         }
 
         // Verification banner
         binding.btnVerifyNow.setOnClickListener {
-            Toast.makeText(requireContext(), "Chuyển tới luồng Xác minh sinh viên KYC", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.admin.AdminStudentApprovalActivity::class.java)
+            startActivity(intent)
         }
 
         // Campus selector
