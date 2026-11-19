@@ -90,24 +90,13 @@ class LoginActivity : AppCompatActivity() {
         }
 
         btnForgotPassword.setOnClickListener {
-            val emailInput = EditText(this).apply {
-                setText(edtEmail.text.toString())
-                hint = "Nhập email sinh viên của bạn"
-            }
-            AlertDialog.Builder(this)
-                .setTitle("Khôi phục mật khẩu")
-                .setMessage("Nhập email trường (.edu.vn / .udn.vn) để nhận mã đặt lại mật khẩu:")
-                .setView(emailInput)
-                .setPositiveButton("Gửi mã xác nhận") { _, _ ->
-                    val email = emailInput.text.toString()
-                    if (email.isNotEmpty()) {
-                        Toast.makeText(this, "Đã gửi mã xác nhận 6 số đến $email", Toast.LENGTH_LONG).show()
-                    } else {
-                        Toast.makeText(this, "Vui lòng nhập địa chỉ email", Toast.LENGTH_SHORT).show()
-                    }
+            val intent = Intent(this, ForgotPasswordActivity::class.java).apply {
+                val email = edtEmail.text.toString().trim()
+                if (email.isNotEmpty()) {
+                    putExtra("EXTRA_EMAIL", email)
                 }
-                .setNegativeButton("Hủy", null)
-                .show()
+            }
+            startActivity(intent)
         }
 
         // Banner Huy hiệu sinh viên -> Mở màn hình Xác minh sinh viên
