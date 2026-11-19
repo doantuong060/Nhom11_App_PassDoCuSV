@@ -156,7 +156,15 @@ class HomeFragment : Fragment() {
         productAdapter = ProductAdapter(
             products = productList,
             onProductClick = { product ->
-                Toast.makeText(requireContext(), "Mở chi tiết: ${product.title}", Toast.LENGTH_SHORT).show()
+                val intent = android.content.Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity::class.java).apply {
+                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_TITLE, product.title)
+                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_PRICE, product.price)
+                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_ORIGINAL_PRICE, product.originalPrice ?: 0L)
+                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_DISCOUNT, product.discountPercent ?: 0)
+                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_CONDITION, product.condition)
+                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_LOCATION, product.location)
+                }
+                startActivity(intent)
             },
             onFavoriteToggle = { product, isFav ->
                 val msg = if (isFav) "Đã lưu vào Yêu thích" else "Đã bỏ Yêu thích"

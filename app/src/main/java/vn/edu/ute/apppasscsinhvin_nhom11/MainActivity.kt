@@ -43,11 +43,11 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.nav_favorites -> {
-                    Toast.makeText(this, "Tab Yêu thích (Chuẩn bị triển khai)", Toast.LENGTH_SHORT).show()
+                    loadFragment(vn.edu.ute.apppasscsinhvin_nhom11.ui.favorites.FavoritesFragment.newInstance())
                     true
                 }
                 R.id.nav_sell -> {
-                    Toast.makeText(this, "Tab Đăng bán đồ cũ (Chuẩn bị triển khai)", Toast.LENGTH_SHORT).show()
+                    loadFragment(vn.edu.ute.apppasscsinhvin_nhom11.ui.post.PostProductFragment.newInstance())
                     true
                 }
                 R.id.nav_chat -> {
