@@ -106,11 +106,8 @@ class ChoosePostTypeBottomSheetFragment : BottomSheetDialogFragment() {
             if (onPostBuyerRequestSelected != null) {
                 onPostBuyerRequestSelected?.invoke()
             } else {
-                Toast.makeText(
-                    requireContext(),
-                    "Đang mở tính năng Đăng nhu cầu cần mua đồ cũ...",
-                    Toast.LENGTH_SHORT
-                ).show()
+                val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.PostBuyDemandActivity::class.java)
+                startActivity(intent)
             }
         }
     }

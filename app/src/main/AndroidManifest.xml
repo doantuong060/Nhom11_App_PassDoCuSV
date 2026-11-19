@@ -76,6 +76,11 @@
             android:name=".ui.combo.ComboSubmittedSuccessActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.demand.PostBuyDemandActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
