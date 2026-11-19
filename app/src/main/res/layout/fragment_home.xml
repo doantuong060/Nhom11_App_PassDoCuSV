@@ -115,7 +115,7 @@
             android:orientation="vertical"
             android:paddingStart="@dimen/spacing_base"
             android:paddingEnd="@dimen/spacing_base"
-            android:paddingBottom="88dp">
+            android:paddingBottom="24dp">
 
             <!-- 1. USER GREETING & STATUS BAR -->
             <LinearLayout

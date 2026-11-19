@@ -27,7 +27,17 @@ class MainActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            // Top and horizontal padding for root container (status bar safe)
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
+
+            // CRITICAL FIX: Ensure BottomNavigationView is padded with systemBars.bottom
+            // and dynamically expands its height so the Android system navigation bar
+            // (3-button or gesture pill) NEVER covers the bottom navigation items!
+            val baseNavHeight = resources.getDimensionPixelSize(R.dimen.bottom_nav_height)
+            binding.bottomNavigation.setPadding(0, 0, 0, systemBars.bottom)
+            binding.bottomNavigation.layoutParams.height = baseNavHeight + systemBars.bottom
+            binding.bottomNavigation.requestLayout()
+
             insets
         }
 
@@ -42,6 +52,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupBottomNavigation() {
+        // Ensure custom icons render with their own intrinsic colors and selectors
+        binding.bottomNavigation.itemIconTintList = null
+
         binding.bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_home -> {
