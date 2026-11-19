@@ -1,40 +1,80 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.ui.product
 
+import android.content.Intent
+import android.graphics.Color
 import android.graphics.Paint
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager2.widget.ViewPager2
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityProductDetailBinding
+import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemDetailGalleryImageBinding
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.chat.DirectChatActivity
 import java.text.DecimalFormat
 
 class ProductDetailActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityProductDetailBinding
     private var isFavorite = false
+    private var favoriteCount = 12
+    private var isDescriptionExpanded = true
+
+    private val galleryImages = listOf(
+        R.drawable.img_detail_giai_tich_1,
+        R.drawable.img_detail_giai_tich_2,
+        R.drawable.img_detail_giai_tich_3,
+        R.drawable.img_detail_giai_tich_4
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityProductDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        setupGallery()
         setupDataFromIntent()
         setupClickEvents()
     }
 
-    private fun setupDataFromIntent() {
-        val title = intent.getStringExtra(EXTRA_TITLE) ?: "Giáo trình Giải tích 1 & 2"
-        val price = intent.getLongExtra(EXTRA_PRICE, 100000L)
-        val originalPrice = intent.getLongExtra(EXTRA_ORIGINAL_PRICE, 180000L)
-        val discount = intent.getIntExtra(EXTRA_DISCOUNT, 44)
-        val condition = intent.getStringExtra(EXTRA_CONDITION) ?: "Tốt"
-        val location = intent.getStringExtra(EXTRA_LOCATION) ?: "Thư viện ĐH Bách khoa"
-        val imageRes = intent.getIntExtra(EXTRA_IMAGE_RES, R.drawable.img_product_giai_tich)
+    private fun setupGallery() {
+        binding.vpDetailGallery.adapter = object : RecyclerView.Adapter<GalleryViewHolder>() {
+            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): GalleryViewHolder {
+                val itemBinding = ItemDetailGalleryImageBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+                return GalleryViewHolder(itemBinding)
+            }
 
-        binding.ivDetailHeroImage.setImageResource(imageRes)
+            override fun onBindViewHolder(holder: GalleryViewHolder, position: Int) {
+                holder.binding.ivGalleryImage.setImageResource(galleryImages[position])
+            }
+
+            override fun getItemCount() = galleryImages.size
+        }
+
+        binding.vpDetailGallery.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                super.onPageSelected(position)
+                binding.tvImageCounter.text = "${position + 1} / ${galleryImages.size}"
+            }
+        })
+    }
+
+    class GalleryViewHolder(val binding: ItemDetailGalleryImageBinding) : RecyclerView.ViewHolder(binding.root)
+
+    private fun setupDataFromIntent() {
+        val title = intent.getStringExtra(EXTRA_TITLE) ?: "Giáo trình Giải tích (Tập 1 & 2) - NXB Giáo Dục"
+        val price = intent.getLongExtra(EXTRA_PRICE, 100000L)
+        val originalPrice = intent.getLongExtra(EXTRA_ORIGINAL_PRICE, 240000L)
+        val condition = intent.getStringExtra(EXTRA_CONDITION) ?: "Tốt"
+        val location = intent.getStringExtra(EXTRA_LOCATION) ?: "Ký túc xá A"
+
         binding.tvDetailTitle.text = title
-        binding.tvDetailConditionTag.text = condition
-        binding.tvDetailLocationTime.text = "$location • Đăng 2h trước"
+        binding.tvDetailConditionTag.text = "Tình trạng: $condition"
+        binding.tvDetailLocationTime.text = "Đăng 2 giờ trước"
 
         val df = DecimalFormat("#,###")
         if (price == 0L) {
@@ -46,7 +86,8 @@ class ProductDetailActivity : AppCompatActivity() {
         if (originalPrice > price) {
             binding.tvDetailOriginalPrice.text = "${df.format(originalPrice)}đ"
             binding.tvDetailOriginalPrice.paintFlags = binding.tvDetailOriginalPrice.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-            binding.tvDetailDiscount.text = "-$discount%"
+        } else {
+            binding.tvDetailOriginalPrice.text = ""
         }
     }
 
@@ -56,27 +97,77 @@ class ProductDetailActivity : AppCompatActivity() {
         }
 
         binding.btnShareProduct.setOnClickListener {
-            Toast.makeText(this, "Chia sẻ liên kết món đồ cho bạn cùng lớp", Toast.LENGTH_SHORT).show()
+            val sendIntent: Intent = Intent().apply {
+                action = Intent.ACTION_SEND
+                putExtra(Intent.EXTRA_TEXT, "Xem bài đăng pass đồ sinh viên: ${binding.tvDetailTitle.text} trên UniTrade!")
+                type = "text/plain"
+            }
+            startActivity(Intent.createChooser(sendIntent, "Chia sẻ bài đăng"))
         }
 
-        binding.btnFavoriteDetail.setOnClickListener {
+        val toggleFavoriteAction = {
             isFavorite = !isFavorite
-            val icon = if (isFavorite) R.drawable.ic_favorite_filled else R.drawable.ic_heart_outline
-            binding.btnFavoriteDetail.setImageResource(icon)
-            val msg = if (isFavorite) "Đã lưu vào danh sách Yêu thích" else "Đã gỡ khỏi Yêu thích"
-            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+            if (isFavorite) {
+                favoriteCount++
+                binding.btnFavoriteDetail.setImageResource(R.drawable.ic_favorite_filled)
+                binding.ivFavoriteBottomIcon.setImageResource(R.drawable.ic_favorite_filled)
+                binding.ivFavoriteBottomIcon.setColorFilter(Color.parseColor("#BA1A1A"))
+                Toast.makeText(this, "Đã lưu vào danh sách Yêu thích", Toast.LENGTH_SHORT).show()
+            } else {
+                favoriteCount--
+                binding.btnFavoriteDetail.setImageResource(R.drawable.ic_favorite_border)
+                binding.ivFavoriteBottomIcon.setImageResource(R.drawable.ic_favorite_border)
+                binding.ivFavoriteBottomIcon.setColorFilter(Color.parseColor("#3D4A42"))
+                Toast.makeText(this, "Đã gỡ khỏi danh sách Yêu thích", Toast.LENGTH_SHORT).show()
+            }
+            binding.tvFavoriteCount.text = favoriteCount.toString()
         }
 
+        binding.btnFavoriteDetail.setOnClickListener { toggleFavoriteAction() }
+        binding.btnFavoriteBottom.setOnClickListener { toggleFavoriteAction() }
+
+        // Description expand / collapse
+        binding.btnReadMoreDesc.setOnClickListener {
+            isDescriptionExpanded = !isDescriptionExpanded
+            if (isDescriptionExpanded) {
+                binding.tvDetailDescription.maxLines = Int.MAX_VALUE
+                binding.btnReadMoreDesc.text = "Thu gọn"
+            } else {
+                binding.tvDetailDescription.maxLines = 3
+                binding.btnReadMoreDesc.text = "Xem thêm..."
+            }
+        }
+
+        // Seller profile
         binding.btnViewSellerProfile.setOnClickListener {
-            Toast.makeText(this, "Mở Hồ sơ người bán: Trần Hoàng Nam (K20)", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Mở Hồ sơ người bán: Trần Hoàng Nam (K66 CNTT)", Toast.LENGTH_SHORT).show()
         }
 
-        binding.btnChatWithSeller.setOnClickListener {
-            Toast.makeText(this, "Mở khung Chat 1-1 với người bán", Toast.LENGTH_SHORT).show()
+        // Contact Seller
+        binding.btnContactSeller.setOnClickListener {
+            val intent = Intent(this, DirectChatActivity::class.java).apply {
+                putExtra("extra_seller_name", "Trần Hoàng Nam")
+                putExtra("extra_product_title", binding.tvDetailTitle.text.toString())
+            }
+            startActivity(intent)
         }
 
-        binding.btnScheduleDeal.setOnClickListener {
-            Toast.makeText(this, "Mở form Đặt lịch hẹn giao dịch tại campus", Toast.LENGTH_SHORT).show()
+        // Related Items
+        binding.btnViewAllRelated.setOnClickListener {
+            Toast.makeText(this, "Xem tất cả tin cùng khu vực campus", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.cardRel1.setOnClickListener {
+            Toast.makeText(this, "Xem: Giáo trình Đại số tuyến tính", Toast.LENGTH_SHORT).show()
+        }
+        binding.cardRel2.setOnClickListener {
+            Toast.makeText(this, "Xem: Máy tính Casio fx-580VN X", Toast.LENGTH_SHORT).show()
+        }
+        binding.cardRel3.setOnClickListener {
+            Toast.makeText(this, "Xem: Vở bài tập Vật lý đại cương 1 (🎁 Tặng 0đ)", Toast.LENGTH_SHORT).show()
+        }
+        binding.cardRel4.setOnClickListener {
+            Toast.makeText(this, "Xem: Combo Đề thi & Đáp án Giải tích", Toast.LENGTH_SHORT).show()
         }
     }
 
