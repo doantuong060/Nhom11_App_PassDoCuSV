@@ -156,6 +156,11 @@
             android:name=".ui.auth.StudentVerifiedSuccessActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.post.SingleListingSubmittedSuccessActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

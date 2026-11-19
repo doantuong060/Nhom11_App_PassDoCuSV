@@ -1,5 +1,6 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.ui.post
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -159,7 +160,12 @@ class PostProductFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            Toast.makeText(requireContext(), "🎉 Đã gửi tin đăng: $title! Món đồ đang được hiển thị cho sinh viên trường.", Toast.LENGTH_LONG).show()
+            Toast.makeText(requireContext(), "🎉 Đã gửi tin đăng thành công!", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), SingleListingSubmittedSuccessActivity::class.java).apply {
+                putExtra("EXTRA_PRODUCT_TITLE", title)
+                putExtra("EXTRA_PRODUCT_PRICE", price)
+            }
+            startActivity(intent)
         }
     }
 
