@@ -77,10 +77,13 @@ class ProfileFragment : Fragment() {
             editProfileLauncher.launch(intent)
         }
 
-        // Đánh giá
-        binding.menuReviews.setOnClickListener {
-            Toast.makeText(requireContext(), "Xem 24 lượt đánh giá uy tín (4.8 ★)", Toast.LENGTH_SHORT).show()
+        // Đánh giá của tôi (từ Menu hoặc từ Bento Rating)
+        val openReviews = View.OnClickListener {
+            val intent = Intent(requireContext(), MyReviewsActivity::class.java)
+            startActivity(intent)
         }
+        binding.menuReviews.setOnClickListener(openReviews)
+        binding.cardBentoRating.setOnClickListener(openReviews)
 
         // Địa chỉ KTX
         binding.menuAddressDorm.setOnClickListener {
