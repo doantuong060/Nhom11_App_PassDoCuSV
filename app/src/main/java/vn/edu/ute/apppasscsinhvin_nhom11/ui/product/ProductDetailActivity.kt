@@ -152,6 +152,11 @@ class ProductDetailActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
+        binding.btnMoreMenu.setOnClickListener {
+            val trackBottomSheet = TrackItemBottomSheetFragment.newInstance()
+            trackBottomSheet.show(supportFragmentManager, TrackItemBottomSheetFragment.TAG)
+        }
+
         // Related Items
         binding.btnViewAllRelated.setOnClickListener {
             Toast.makeText(this, "Xem tất cả tin cùng khu vực campus", Toast.LENGTH_SHORT).show()
@@ -161,7 +166,8 @@ class ProductDetailActivity : AppCompatActivity() {
             Toast.makeText(this, "Xem: Giáo trình Đại số tuyến tính", Toast.LENGTH_SHORT).show()
         }
         binding.cardRel2.setOnClickListener {
-            Toast.makeText(this, "Xem: Máy tính Casio fx-580VN X", Toast.LENGTH_SHORT).show()
+            val trackBottomSheet = TrackItemBottomSheetFragment.newInstance()
+            trackBottomSheet.show(supportFragmentManager, TrackItemBottomSheetFragment.TAG)
         }
         binding.cardRel3.setOnClickListener {
             Toast.makeText(this, "Xem: Vở bài tập Vật lý đại cương 1 (🎁 Tặng 0đ)", Toast.LENGTH_SHORT).show()
