@@ -167,13 +167,19 @@ class ComboAndDemandsActivity : AppCompatActivity() {
         chipFilterBought.setOnClickListener { selectFilterChip(chipFilterBought, listOf(chipFilterActive, chipFilterBought, chipFilterClosed)) }
         chipFilterClosed.setOnClickListener { selectFilterChip(chipFilterClosed, listOf(chipFilterActive, chipFilterBought, chipFilterClosed)) }
 
+        cardDemand1.setOnClickListener {
+            val intent = Intent(this, DemandDetailActivity::class.java)
+            startActivity(intent)
+        }
+
         btnMenuDemand1.setOnClickListener { showDemandOptionsMenu("Giáo trình Giải tích 1") }
         btnMenuDemand2.setOnClickListener { showDemandOptionsMenu("Máy tính Casio fx–580VN X") }
         btnMenuDemand3.setOnClickListener { showDemandOptionsMenu("Bình giữ nhiệt Lock&Lock") }
         btnMenuDemand4.setOnClickListener { showDemandOptionsMenu("Combo tân sinh viên CNTT") }
 
         boxSuggestions1.setOnClickListener {
-            Toast.makeText(this, "Đang mở 2 bài đăng pass Giáo trình Giải tích tại KTX Khu A...", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, DemandDetailActivity::class.java)
+            startActivity(intent)
         }
 
         cardDemand2.setOnClickListener {
