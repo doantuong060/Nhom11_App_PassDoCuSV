@@ -186,6 +186,11 @@
             android:name=".ui.profile.SellerProfileActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.help.HelpAndCommunityGuidelinesActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

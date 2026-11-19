@@ -14,6 +14,7 @@ import vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.FragmentProfileBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.admin.AdminStudentApprovalActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.help.HelpAndCommunityGuidelinesActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.listings.MyListingsActivity
 
 class ProfileFragment : Fragment() {
@@ -96,9 +97,10 @@ class ProfileFragment : Fragment() {
             startActivity(intent)
         }
 
-        // Trợ giúp & quy tắc
+        // Trợ giúp & quy tắc cộng đồng
         binding.menuAppointments.setOnClickListener {
-            Toast.makeText(requireContext(), "Mở Trợ giúp & Quy tắc cộng đồng UniTrade", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), HelpAndCommunityGuidelinesActivity::class.java)
+            startActivity(intent)
         }
 
         // Cài đặt
