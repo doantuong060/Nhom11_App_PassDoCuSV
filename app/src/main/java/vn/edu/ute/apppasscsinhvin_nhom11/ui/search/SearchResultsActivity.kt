@@ -1,18 +1,25 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.ui.search
 
+import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.adapter.ProductAdapter
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivitySearchResultsBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.model.Product
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity
 
 class SearchResultsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySearchResultsBinding
     private lateinit var productAdapter: ProductAdapter
     private val searchResultsList = mutableListOf<Product>()
+    private var isGridView = true
+    private var activeFilterCount = 3
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -23,6 +30,7 @@ class SearchResultsActivity : AppCompatActivity() {
         binding.etResultsQuery.setText(query)
 
         setupResultsGrid()
+        setupFilterChips()
         setupClickEvents()
     }
 
@@ -30,44 +38,74 @@ class SearchResultsActivity : AppCompatActivity() {
         searchResultsList.clear()
         searchResultsList.addAll(
             listOf(
+                // Card 1
                 Product(
-                    id = "res1",
-                    title = "Giáo trình C++ Kỹ thuật lập trình",
-                    price = 40000,
-                    originalPrice = 95000,
-                    discountPercent = 58,
-                    condition = "Mới 95%",
-                    isVerifiedSeller = true,
-                    location = "Sảnh Thư viện",
-                    timeAgo = "15p trước"
-                ),
-                Product(
-                    id = "res2",
-                    title = "Giáo trình C++ & Cấu trúc dữ liệu",
+                    id = "cpp1",
+                    title = "Giáo trình C++ & Lập trình hướng đối tượng",
                     price = 65000,
-                    condition = "Tốt",
-                    isVerifiedSeller = true,
-                    location = "Giảng đường B",
-                    timeAgo = "1 giờ trước"
-                ),
-                Product(
-                    id = "res3",
-                    title = "Giáo trình C++ Primer Plus (Tiếng Việt)",
-                    price = 110000,
+                    originalPrice = 120000,
+                    discountPercent = 46,
                     condition = "Như mới",
                     isVerifiedSeller = true,
-                    location = "Sảnh KTX A1",
-                    timeAgo = "2 ngày trước"
+                    location = "KTX Khu A",
+                    timeAgo = "15p",
+                    imageResId = R.drawable.img_search_res_1
                 ),
+                // Card 2
                 Product(
-                    id = "res4",
-                    title = "Tập slide & Bài tập lớn OOP C++ có đáp án",
+                    id = "cpp2",
+                    title = "Giáo trình C++ nâng cao ĐH Bách Khoa",
+                    price = 50000,
+                    condition = "Tốt",
+                    isVerifiedSeller = true,
+                    location = "Sảnh KTX Khu A",
+                    timeAgo = "1h",
+                    imageResId = R.drawable.img_search_res_2
+                ),
+                // Card 3: Freebie
+                Product(
+                    id = "cpp3",
+                    title = "Sách bài tập & giáo trình C++ cơ bản",
                     price = 0,
                     isFree = true,
-                    condition = "Khá",
+                    condition = "TẶNG 0Đ",
                     isVerifiedSeller = false,
-                    location = "Cổng KTX",
-                    timeAgo = "Hôm nay"
+                    location = "KTX Khu A",
+                    timeAgo = "Hôm nay",
+                    imageResId = R.drawable.img_search_res_3
+                ),
+                // Card 4
+                Product(
+                    id = "cpp4",
+                    title = "Giáo trình C++ thầy Trần Đan Thư",
+                    price = 80000,
+                    condition = "Mới 90%",
+                    isVerifiedSeller = true,
+                    location = "Thư viện KTX",
+                    timeAgo = "3h",
+                    imageResId = R.drawable.img_search_res_4
+                ),
+                // Card 5
+                Product(
+                    id = "cpp5",
+                    title = "Combo Đề cương & Giáo trình C++",
+                    price = 55000,
+                    condition = "Khá",
+                    isVerifiedSeller = true,
+                    location = "KTX Khu A",
+                    timeAgo = "Hôm qua",
+                    imageResId = R.drawable.img_search_res_5
+                ),
+                // Card 6
+                Product(
+                    id = "cpp6",
+                    title = "Giáo trình C++ Primer Plus (Tiếng Việt)",
+                    price = 110000,
+                    condition = "Tốt",
+                    isVerifiedSeller = true,
+                    location = "Sảnh KTX A1",
+                    timeAgo = "2 ngày",
+                    imageResId = R.drawable.img_search_res_6
                 )
             )
         )
@@ -75,17 +113,80 @@ class SearchResultsActivity : AppCompatActivity() {
         productAdapter = ProductAdapter(
             products = searchResultsList,
             onProductClick = { product ->
-                Toast.makeText(this, "Xem sản phẩm: ${product.title}", Toast.LENGTH_SHORT).show()
+                val intent = Intent(this, ProductDetailActivity::class.java).apply {
+                    putExtra(ProductDetailActivity.EXTRA_TITLE, product.title)
+                    putExtra(ProductDetailActivity.EXTRA_PRICE, product.price)
+                    putExtra(ProductDetailActivity.EXTRA_ORIGINAL_PRICE, product.originalPrice ?: 0L)
+                    putExtra(ProductDetailActivity.EXTRA_CONDITION, product.condition)
+                    putExtra(ProductDetailActivity.EXTRA_LOCATION, product.location)
+                    putExtra(ProductDetailActivity.EXTRA_IMAGE_RES, product.imageResId ?: R.drawable.img_detail_giai_tich_1)
+                }
+                startActivity(intent)
             },
             onFavoriteToggle = { product, isFav ->
-                val msg = if (isFav) "Đã lưu vào Yêu thích" else "Đã bỏ Yêu thích"
+                val msg = if (isFav) "Đã lưu vào danh sách Yêu thích" else "Đã gỡ khỏi Yêu thích"
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             }
         )
 
-        binding.rvSearchResults.apply {
+        binding.rvSearchResultsGrid.apply {
             layoutManager = GridLayoutManager(this@SearchResultsActivity, 2)
             adapter = productAdapter
+        }
+    }
+
+    private fun setupFilterChips() {
+        val updateBadge = {
+            if (activeFilterCount > 0) {
+                binding.tvFilterBadgeCount.visibility = View.VISIBLE
+                binding.tvFilterBadgeCount.text = activeFilterCount.toString()
+            } else {
+                binding.tvFilterBadgeCount.visibility = View.GONE
+            }
+        }
+
+        binding.btnRemoveFilterPrice.setOnClickListener {
+            binding.chipFilterPrice.visibility = View.GONE
+            activeFilterCount = maxOf(0, activeFilterCount - 1)
+            updateBadge()
+            Toast.makeText(this, "Đã bỏ lọc khoảng giá 50k – 500k", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.btnRemoveFilterCondition.setOnClickListener {
+            binding.chipFilterCondition.visibility = View.GONE
+            activeFilterCount = maxOf(0, activeFilterCount - 1)
+            updateBadge()
+            Toast.makeText(this, "Đã bỏ lọc tình trạng 'Tốt'", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.btnRemoveFilterLocation.setOnClickListener {
+            binding.chipFilterLocation.visibility = View.GONE
+            activeFilterCount = maxOf(0, activeFilterCount - 1)
+            updateBadge()
+            Toast.makeText(this, "Đã bỏ lọc khu vực 'KTX Khu A'", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.btnClearAllFilters.setOnClickListener {
+            binding.chipFilterPrice.visibility = View.GONE
+            binding.chipFilterCondition.visibility = View.GONE
+            binding.chipFilterLocation.visibility = View.GONE
+            activeFilterCount = 0
+            updateBadge()
+            Toast.makeText(this, "Đã xóa toàn bộ bộ lọc", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.btnFallbackClearFilters.setOnClickListener {
+            binding.btnClearAllFilters.performClick()
+        }
+
+        binding.btnAddMoreFilter.setOnClickListener {
+            val filterBottomSheet = FilterBottomSheetFragment()
+            filterBottomSheet.show(supportFragmentManager, "FilterBottomSheet")
+        }
+
+        binding.layoutFilterAction.setOnClickListener {
+            val filterBottomSheet = FilterBottomSheetFragment()
+            filterBottomSheet.show(supportFragmentManager, "FilterBottomSheet")
         }
     }
 
@@ -96,38 +197,34 @@ class SearchResultsActivity : AppCompatActivity() {
 
         binding.btnClearQuery.setOnClickListener {
             binding.etResultsQuery.text.clear()
-            finish()
+            binding.etResultsQuery.requestFocus()
         }
 
-        val openFilterListener = {
-            val filterBottomSheet = FilterBottomSheetFragment.newInstance()
-            filterBottomSheet.onFilterApplied = { price, cond, campus ->
-                Toast.makeText(this, "Đã áp dụng: $price, $cond, $campus", Toast.LENGTH_SHORT).show()
+        binding.btnSortOptions.setOnClickListener {
+            val sortOptions = arrayOf("Phù hợp nhất", "Giá thấp đến cao", "Giá cao đến thấp", "Mới đăng nhất", "Gần bạn nhất")
+            android.app.AlertDialog.Builder(this)
+                .setTitle("Sắp xếp kết quả")
+                .setItems(sortOptions) { _, which ->
+                    binding.tvCurrentSortName.text = sortOptions[which]
+                    Toast.makeText(this, "Đã sắp xếp theo: ${sortOptions[which]}", Toast.LENGTH_SHORT).show()
+                }
+                .show()
+        }
+
+        binding.btnToggleViewMode.setOnClickListener {
+            isGridView = !isGridView
+            if (isGridView) {
+                binding.rvSearchResultsGrid.layoutManager = GridLayoutManager(this, 2)
+                binding.ivViewModeIcon.setImageResource(R.drawable.ic_view_module)
+            } else {
+                binding.rvSearchResultsGrid.layoutManager = LinearLayoutManager(this)
+                binding.ivViewModeIcon.setImageResource(R.drawable.ic_sort)
             }
-            filterBottomSheet.show(supportFragmentManager, "FilterBottomSheet")
+            productAdapter.notifyDataSetChanged()
         }
 
-        binding.layoutFilterAction.setOnClickListener { openFilterListener() }
-        binding.btnResultsFilter.setOnClickListener { openFilterListener() }
-
-        binding.btnResetAllFilters.setOnClickListener {
-            Toast.makeText(this, "Đã xóa tất cả bộ lọc", Toast.LENGTH_SHORT).show()
-        }
-
-        binding.btnSort.setOnClickListener {
-            Toast.makeText(this, "Chọn cách sắp xếp (Giá tăng dần, mới nhất...)", Toast.LENGTH_SHORT).show()
-        }
-
-        binding.btnSwitchView.setOnClickListener {
-            Toast.makeText(this, "Chuyển chế độ xem lưới / danh sách", Toast.LENGTH_SHORT).show()
-        }
-
-        binding.btnResetFiltersFallback.setOnClickListener {
-            Toast.makeText(this, "Đã đặt lại bộ lọc", Toast.LENGTH_SHORT).show()
-        }
-
-        binding.btnPostWantedItem.setOnClickListener {
-            Toast.makeText(this, "Mở form Đăng tìm đồ", Toast.LENGTH_SHORT).show()
+        binding.btnFallbackPostRequest.setOnClickListener {
+            Toast.makeText(this, "Mở giao diện Đăng tin tìm đồ sinh viên", Toast.LENGTH_SHORT).show()
         }
     }
 
