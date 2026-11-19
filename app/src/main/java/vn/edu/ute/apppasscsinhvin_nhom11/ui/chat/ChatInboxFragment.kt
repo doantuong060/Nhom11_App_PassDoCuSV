@@ -73,6 +73,11 @@ class ChatInboxFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.btnTabNotificationsNav.setOnClickListener {
+            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.notification.NotificationsActivity::class.java)
+            startActivity(intent)
+        }
+
         setupChatThreads()
     }
 

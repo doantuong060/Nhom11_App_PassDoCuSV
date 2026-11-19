@@ -270,7 +270,8 @@ class HomeFragment : Fragment() {
 
         // Notifications
         binding.btnNotifications.setOnClickListener {
-            Toast.makeText(requireContext(), "Mở Trung tâm Thông báo", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.notification.NotificationsActivity::class.java)
+            startActivity(intent)
         }
 
         // View map
