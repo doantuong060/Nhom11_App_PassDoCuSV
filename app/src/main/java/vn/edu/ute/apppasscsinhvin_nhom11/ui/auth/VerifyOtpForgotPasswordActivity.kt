@@ -160,22 +160,17 @@ class VerifyOtpForgotPasswordActivity : AppCompatActivity() {
             }
         }
 
-        // Nút Xác nhận mã OTP
+        // Nút Xác nhận mã OTP -> Mở màn hình Đặt lại mật khẩu mới
         btnConfirmOtp.setOnClickListener {
             if (otpDigits.length < 6) {
                 Toast.makeText(this, "Vui lòng nhập đủ 6 chữ số mã xác nhận OTP", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            // Giả lập thành công
-            AlertDialog.Builder(this)
-                .setTitle("Xác thực OTP thành công! 🎉")
-                .setMessage("Mã xác thực $otpDigits hoàn toàn chính xác.\nBạn có thể thiết lập mật khẩu mới ngay bây giờ.")
-                .setPositiveButton("Đặt mật khẩu mới") { _, _ ->
-                    showResetPasswordDialog()
-                }
-                .setCancelable(false)
-                .show()
+            Toast.makeText(this, "Xác thực mã OTP thành công! 🎉", Toast.LENGTH_SHORT).show()
+            val intent = android.content.Intent(this, ResetPasswordActivity::class.java)
+            startActivity(intent)
+            finish()
         }
     }
 
