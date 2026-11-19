@@ -178,16 +178,10 @@ class NotificationsActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        // Thẻ 4: Yêu cầu sửa tin đăng
+        // Thẻ 4: Yêu cầu sửa tin đăng -> Mở màn hình Sửa tin đăng
         val openFixListing = {
-            AlertDialog.Builder(this)
-                .setTitle("Cập nhật lại ảnh Đèn bàn Điện Quang")
-                .setMessage("Quản trị viên yêu cầu: 'Ảnh bìa bị mờ, vui lòng chụp lại rõ nguồn sạc và nhãn hiệu để đảm bảo an toàn thiết bị điện trong KTX.'\n\nHạn chót: Còn 24 giờ.")
-                .setPositiveButton("Chụp lại ảnh ngay") { _, _ ->
-                    Toast.makeText(this, "Mở camera chụp lại nguồn sạc và nhãn hiệu...", Toast.LENGTH_SHORT).show()
-                }
-                .setNegativeButton("Để sau", null)
-                .show()
+            val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.listings.EditListingActivity::class.java)
+            startActivity(intent)
         }
         cardNotify4.setOnClickListener { openFixListing() }
         btnFixListingNow.setOnClickListener { openFixListing() }

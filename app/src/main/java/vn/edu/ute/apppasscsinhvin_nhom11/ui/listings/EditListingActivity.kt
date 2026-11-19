@@ -1,0 +1,251 @@
+package vn.edu.ute.apppasscsinhvin_nhom11.ui.listings
+
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.os.Bundle
+import android.view.View
+import android.widget.EditText
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.button.MaterialButton
+import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.post.SingleListingSubmittedSuccessActivity
+
+class EditListingActivity : AppCompatActivity() {
+
+    private lateinit var btnBackEditListing: ImageView
+
+    // Cover photo retake
+    private lateinit var overlayBlurWarning: View
+    private lateinit var layoutBlurIndicator: LinearLayout
+    private lateinit var btnRetakeCoverPhoto: LinearLayout
+    private lateinit var btnAddMorePhotos: LinearLayout
+
+    // Form inputs
+    private lateinit var edtListingTitle: EditText
+    private lateinit var layoutCategoryDropdown: LinearLayout
+    private lateinit var tvCategoryValue: TextView
+
+    // Condition pills
+    private lateinit var pillCondLikeNew: TextView
+    private lateinit var pillCondGood: TextView
+    private lateinit var pillCondFair: TextView
+    private lateinit var pillCondUsed: TextView
+
+    // Price & Description
+    private lateinit var edtPrice: EditText
+    private lateinit var edtDescription: EditText
+
+    // Safe meeting spots
+    private lateinit var chipSpot1: TextView
+    private lateinit var chipSpot2: TextView
+    private lateinit var chipSpot3: TextView
+    private lateinit var chipSpot4: TextView
+
+    // Free time checkboxes
+    private lateinit var cardTimeNoon: LinearLayout
+    private lateinit var ivCheckNoon: ImageView
+    private lateinit var cardTimeEvening: LinearLayout
+    private lateinit var ivCheckEvening: ImageView
+
+    // Bottom actions
+    private lateinit var btnResubmitForReview: MaterialButton
+    private lateinit var btnCancelEditListing: MaterialButton
+    private lateinit var btnSaveDraftListing: MaterialButton
+
+    private var isCoverPhotoRetaken = false
+    private var isNoonSelected = true
+    private var isEveningSelected = true
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_edit_listing)
+
+        initViews()
+        setupListeners()
+    }
+
+    private fun initViews() {
+        btnBackEditListing = findViewById(R.id.btnBackEditListing)
+
+        overlayBlurWarning = findViewById(R.id.overlayBlurWarning)
+        layoutBlurIndicator = findViewById(R.id.layoutBlurIndicator)
+        btnRetakeCoverPhoto = findViewById(R.id.btnRetakeCoverPhoto)
+        btnAddMorePhotos = findViewById(R.id.btnAddMorePhotos)
+
+        edtListingTitle = findViewById(R.id.edtListingTitle)
+        layoutCategoryDropdown = findViewById(R.id.layoutCategoryDropdown)
+        tvCategoryValue = findViewById(R.id.tvCategoryValue)
+
+        pillCondLikeNew = findViewById(R.id.pillCondLikeNew)
+        pillCondGood = findViewById(R.id.pillCondGood)
+        pillCondFair = findViewById(R.id.pillCondFair)
+        pillCondUsed = findViewById(R.id.pillCondUsed)
+
+        edtPrice = findViewById(R.id.edtPrice)
+        edtDescription = findViewById(R.id.edtDescription)
+
+        chipSpot1 = findViewById(R.id.chipSpot1)
+        chipSpot2 = findViewById(R.id.chipSpot2)
+        chipSpot3 = findViewById(R.id.chipSpot3)
+        chipSpot4 = findViewById(R.id.chipSpot4)
+
+        cardTimeNoon = findViewById(R.id.cardTimeNoon)
+        ivCheckNoon = findViewById(R.id.ivCheckNoon)
+        cardTimeEvening = findViewById(R.id.cardTimeEvening)
+        ivCheckEvening = findViewById(R.id.ivCheckEvening)
+
+        btnResubmitForReview = findViewById(R.id.btnResubmitForReview)
+        btnCancelEditListing = findViewById(R.id.btnCancelEditListing)
+        btnSaveDraftListing = findViewById(R.id.btnSaveDraftListing)
+    }
+
+    private fun setupListeners() {
+        btnBackEditListing.setOnClickListener {
+            finish()
+        }
+
+        btnCancelEditListing.setOnClickListener {
+            finish()
+        }
+
+        // Chụp lại ảnh bìa
+        btnRetakeCoverPhoto.setOnClickListener {
+            val options = arrayOf("Chụp ảnh nguồn sạc & tem nhãn bằng Camera", "Chọn ảnh mới từ Thư viện")
+            AlertDialog.Builder(this)
+                .setTitle("Chụp lại ảnh bìa rõ nét")
+                .setItems(options) { _, which ->
+                    overlayBlurWarning.visibility = View.GONE
+                    layoutBlurIndicator.visibility = View.GONE
+                    btnRetakeCoverPhoto.setBackgroundColor(Color.parseColor("#00B16A"))
+                    val btnTv = btnRetakeCoverPhoto.getChildAt(1) as? TextView
+                    btnTv?.text = "✓ Đã chụp lại"
+                    isCoverPhotoRetaken = true
+                    Toast.makeText(this, "✓ Đã cập nhật ảnh bìa mới rõ nét, nguồn sạc đạt chuẩn!", Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton("Hủy", null)
+                .show()
+        }
+
+        btnAddMorePhotos.setOnClickListener {
+            Toast.makeText(this, "Mở thư viện chọn thêm ảnh chi tiết sản phẩm...", Toast.LENGTH_SHORT).show()
+        }
+
+        // Chọn danh mục
+        layoutCategoryDropdown.setOnClickListener {
+            val categories = arrayOf(
+                "Đồ điện tử & Phụ kiện",
+                "Sách & Giáo trình",
+                "Đồ dùng phòng KTX",
+                "Thời trang & Ba lô",
+                "Thiết bị học tập khác"
+            )
+            AlertDialog.Builder(this)
+                .setTitle("Chọn danh mục món đồ")
+                .setItems(categories) { _, which ->
+                    tvCategoryValue.text = categories[which]
+                }
+                .setNegativeButton("Đóng", null)
+                .show()
+        }
+
+        // Tình trạng món đồ
+        val conditionPills = listOf(pillCondLikeNew, pillCondGood, pillCondFair, pillCondUsed)
+        fun selectCondition(selected: TextView) {
+            for (pill in conditionPills) {
+                if (pill == selected) {
+                    pill.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#005237"))
+                    pill.setTextColor(Color.WHITE)
+                    pill.paint.isFakeBoldText = true
+                    if (!pill.text.startsWith("✓ ")) {
+                        pill.text = "✓ ${pill.text}"
+                    }
+                } else {
+                    pill.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F1F5F9"))
+                    pill.setTextColor(Color.parseColor("#334155"))
+                    pill.paint.isFakeBoldText = false
+                    if (pill.text.startsWith("✓ ")) {
+                        pill.text = pill.text.removePrefix("✓ ")
+                    }
+                }
+            }
+        }
+
+        pillCondLikeNew.setOnClickListener { selectCondition(pillCondLikeNew) }
+        pillCondGood.setOnClickListener { selectCondition(pillCondGood) }
+        pillCondFair.setOnClickListener { selectCondition(pillCondFair) }
+        pillCondUsed.setOnClickListener { selectCondition(pillCondUsed) }
+
+        // Điểm hẹn an toàn chips toggle
+        setupChipToggle(chipSpot1, "📍 Sảnh KTX Khu B")
+        setupChipToggle(chipSpot2, "📍 Thư viện trung tâm")
+        setupChipToggle(chipSpot3, "📍 Cổng KTX Bách khoa")
+        setupChipToggle(chipSpot4, "Căn tin khu A")
+
+        // Thời gian rảnh
+        cardTimeNoon.setOnClickListener {
+            isNoonSelected = !isNoonSelected
+            ivCheckNoon.setImageResource(if (isNoonSelected) R.drawable.ic_check_circle else R.drawable.ic_category_shapes)
+            ivCheckNoon.setColorFilter(if (isNoonSelected) Color.parseColor("#005237") else Color.parseColor("#94A3B8"))
+        }
+
+        cardTimeEvening.setOnClickListener {
+            isEveningSelected = !isEveningSelected
+            ivCheckEvening.setImageResource(if (isEveningSelected) R.drawable.ic_check_circle else R.drawable.ic_category_shapes)
+            ivCheckEvening.setColorFilter(if (isEveningSelected) Color.parseColor("#005237") else Color.parseColor("#94A3B8"))
+        }
+
+        // Lưu bản nháp
+        btnSaveDraftListing.setOnClickListener {
+            Toast.makeText(this, "💾 Đã lưu bản nháp chỉnh sửa tin đăng Đèn bàn Điện Quang!", Toast.LENGTH_SHORT).show()
+        }
+
+        // GỬI LẠI ĐỂ DUYỆT
+        btnResubmitForReview.setOnClickListener {
+            val title = edtListingTitle.text.toString().trim()
+            val desc = edtDescription.text.toString().trim()
+
+            if (title.isEmpty()) {
+                edtListingTitle.error = "Vui lòng nhập tiêu đề"
+                edtListingTitle.requestFocus()
+                return@setOnClickListener
+            }
+
+            if (desc.length < 30) {
+                Toast.makeText(this, "Mô tả chi tiết cần tối thiểu 30 ký tự", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            Toast.makeText(this, "✓ Đã gửi lại tin đăng! Đội ngũ CTV KTX sẽ xét duyệt lại trong 15 phút.", Toast.LENGTH_SHORT).show()
+
+            val intent = Intent(this, SingleListingSubmittedSuccessActivity::class.java).apply {
+                putExtra("PRODUCT_TITLE", title)
+                putExtra("PRODUCT_PRICE", "${edtPrice.text} đ")
+                putExtra("PRODUCT_LOCATION", "Sảnh KTX Khu B • ĐH Bách khoa")
+            }
+            startActivity(intent)
+            finish()
+        }
+    }
+
+    private fun setupChipToggle(chip: TextView, baseText: String) {
+        var isSelected = chip.text.contains("✓")
+        chip.setOnClickListener {
+            isSelected = !isSelected
+            if (isSelected) {
+                chip.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#00B16A"))
+                chip.setTextColor(Color.WHITE)
+                chip.text = "$baseText ✓"
+            } else {
+                chip.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#EFF6FF"))
+                chip.setTextColor(Color.parseColor("#3B82F6"))
+                chip.text = "+ $baseText"
+            }
+        }
+    }
+}
