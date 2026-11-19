@@ -88,7 +88,10 @@ class ProfileFragment : Fragment() {
 
         // Đăng xuất
         binding.menuLogout.setOnClickListener {
-            Toast.makeText(requireContext(), "Đăng xuất tài khoản thành công", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Đã đăng xuất tài khoản thành công", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.LoginActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
         }
     }
 
