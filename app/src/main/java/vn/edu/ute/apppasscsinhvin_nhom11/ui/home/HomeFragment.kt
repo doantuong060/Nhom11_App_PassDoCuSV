@@ -1,5 +1,6 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.ui.home
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -16,6 +17,7 @@ import vn.edu.ute.apppasscsinhvin_nhom11.databinding.FragmentHomeBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.model.CampusHub
 import vn.edu.ute.apppasscsinhvin_nhom11.model.Category
 import vn.edu.ute.apppasscsinhvin_nhom11.model.Product
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity
 
 class HomeFragment : Fragment() {
 
@@ -163,7 +165,16 @@ class HomeFragment : Fragment() {
         productAdapter = ProductAdapter(
             products = productList,
             onProductClick = { product ->
-                Toast.makeText(requireContext(), "Mở chi tiết: ${product.title}", Toast.LENGTH_SHORT).show()
+                val intent = Intent(requireContext(), ProductDetailActivity::class.java).apply {
+                    putExtra(ProductDetailActivity.EXTRA_TITLE, product.title)
+                    putExtra(ProductDetailActivity.EXTRA_PRICE, product.price)
+                    product.originalPrice?.let { putExtra(ProductDetailActivity.EXTRA_ORIGINAL_PRICE, it) }
+                    product.discountPercent?.let { putExtra(ProductDetailActivity.EXTRA_DISCOUNT, it) }
+                    putExtra(ProductDetailActivity.EXTRA_CONDITION, product.condition)
+                    putExtra(ProductDetailActivity.EXTRA_LOCATION, product.location)
+                    product.imageResId?.let { putExtra(ProductDetailActivity.EXTRA_IMAGE_RES, it) }
+                }
+                startActivity(intent)
             },
             onFavoriteToggle = { product, isFav ->
                 val msg = if (isFav) "Đã lưu vào Yêu thích" else "Đã bỏ Yêu thích"
