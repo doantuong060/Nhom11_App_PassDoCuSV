@@ -2,13 +2,14 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/cardListingRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="@dimen/radius_md"
-    app:cardElevation="@dimen/elevation_sm"
-    app:strokeColor="@color/outline"
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="#FFFFFF"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DBE5DD"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -17,21 +18,59 @@
         android:orientation="vertical"
         android:padding="12dp">
 
+        <!-- Top Content Row (Image + Details) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <!-- Thumbnail -->
-            <ImageView
-                android:id="@+id/ivMyListingThumb"
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                android:background="@drawable/bg_bento_item"
-                android:scaleType="centerCrop"
-                android:src="@drawable/ic_eco" />
+            <!-- Product Thumbnail with Badge -->
+            <FrameLayout
+                android:layout_width="96dp"
+                android:layout_height="96dp">
 
-            <!-- Info -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:cardCornerRadius="8dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <ImageView
+                        android:id="@+id/ivListingThumb"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_listing_giai_tich" />
+
+                    <!-- Dim Overlay for Sold / Removed -->
+                    <View
+                        android:id="@+id/viewDimOverlay"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="#66000000"
+                        android:visibility="gone" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Status Badge Overlay (Top or Bottom) -->
+                <TextView
+                    android:id="@+id/tvImageBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|start"
+                    android:layout_margin="4dp"
+                    android:background="#CC29322D"
+                    android:paddingStart="6dp"
+                    android:paddingTop="2dp"
+                    android:paddingEnd="6dp"
+                    android:paddingBottom="2dp"
+                    android:text="Như mới"
+                    android:textColor="#E9F3EB"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
+            <!-- Product Info -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -39,87 +78,287 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/tvMyListingStatusBadge"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_badge_verified"
-                    android:text="ĐANG BÁN"
-                    android:textColor="@color/badge_verified_text"
-                    android:textSize="9sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvMyListingTitle"
+                <!-- Title & More Button -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:ellipsize="end"
-                    android:maxLines="2"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_size_body_sm"
-                    android:textStyle="bold"
-                    tools:text="Giáo trình Giải tích 1 &amp; 2 – NXB ĐHQG" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/tvMyListingPrice"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="@color/primary"
-                    android:textSize="@dimen/text_size_body"
-                    android:textStyle="bold"
-                    tools:text="45.000đ" />
+                    <TextView
+                        android:id="@+id/tvListingTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Giáo trình Giải tích 1 &amp; 2 –"
+                        android:textColor="#141E19"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
 
+                    <ImageButton
+                        android:id="@+id/btnListingOptions"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Tùy chọn"
+                        android:padding="4dp"
+                        android:src="@drawable/ic_more_vert"
+                        app:tint="#6D7A71" />
+                </LinearLayout>
+
+                <!-- Price Text -->
                 <TextView
-                    android:id="@+id/tvMyListingViews"
+                    android:id="@+id/tvListingPrice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="@color/text_tertiary"
-                    android:textSize="@dimen/text_size_caption_sm"
-                    tools:text="👁️ 14 lượt xem • 2 lượt hỏi mua" />
+                    android:text="100.000 ₫"
+                    android:textColor="#006947"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <!-- Location & Time -->
+                <LinearLayout
+                    android:id="@+id/layoutLocationTime"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/ivLocationIcon"
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:src="@drawable/ic_location"
+                        app:tint="#006947" />
+
+                    <TextView
+                        android:id="@+id/tvListingLocationTime"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Sảnh KTX Khu A • Đăng 2 giờ trước"
+                        android:textColor="#3D4A42"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <!-- Stats Row (Views & Saves) -->
+                <LinearLayout
+                    android:id="@+id/layoutStatsRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:src="@drawable/ic_visibility"
+                        app:tint="#6D7A71" />
+
+                    <TextView
+                        android:id="@+id/tvListingViews"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="48 xem"
+                        android:textColor="#6D7A71"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginEnd="6dp"
+                        android:text="•"
+                        android:textColor="#6D7A71"
+                        android:textSize="11sp" />
+
+                    <ImageView
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:src="@drawable/ic_favorite_border"
+                        app:tint="#6D7A71" />
+
+                    <TextView
+                        android:id="@+id/tvListingSaves"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="12 lưu"
+                        android:textColor="#6D7A71"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Warning / Notice Box (For Revision, Review, Violation) -->
+        <LinearLayout
+            android:id="@+id/layoutNoticeBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_badge_red"
+            android:orientation="vertical"
+            android:padding="10dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/ivNoticeIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:src="@drawable/ic_warning_amber"
+                    app:tint="#93000A" />
+
+                <TextView
+                    android:id="@+id/tvNoticeTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="BQT yêu cầu sửa:"
+                    android:textColor="#93000A"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvNoticeDesc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingExtra="2dp"
+                android:text="Ảnh bìa chụp bị mờ/chói lóa, vui lòng chụp lại rõ nguồn sạc và nhãn hiệu sản phẩm."
+                android:textColor="#93000A"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tvNoticeLink"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Xem chi tiết lỗi &amp; quy định ảnh"
+                android:textColor="#BA1A1A"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Under Review Pill / Status Note -->
+        <LinearLayout
+            android:id="@+id/layoutReviewNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_circle_primary_light"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:src="@drawable/ic_eco"
+                app:tint="#006947" />
+
+            <TextView
+                android:id="@+id/tvReviewEstimate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="Dự kiến kiểm duyệt &lt; 15 phút"
+                android:textColor="#3D4A42"
+                android:textSize="11sp" />
+
+            <View
+                android:layout_width="4dp"
+                android:layout_height="4dp"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_badge_amber" />
+
+            <TextView
+                android:id="@+id/tvReviewSub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Đang quét AI an toàn"
+                android:textColor="#6D7A71"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Divider -->
         <View
+            android:id="@+id/viewItemDivider"
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginTop="10dp"
             android:layout_marginBottom="10dp"
-            android:background="@color/divider" />
+            android:background="#DBE5DD" />
 
         <!-- Actions Row -->
         <LinearLayout
+            android:id="@+id/layoutActionButtons"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="end"
+            android:gravity="end|center_vertical"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnMarkAsSold"
-                style="@style/Widget.UniTrade.Button.Outlined"
+                android:id="@+id/btnActionSecondary"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="36dp"
                 android:minHeight="36dp"
-                android:text="Đánh dấu đã bán"
-                android:textSize="@dimen/text_size_caption"
-                app:cornerRadius="@dimen/radius_pill"
-                app:icon="@drawable/ic_check_circle"
-                app:iconSize="14dp" />
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="Sửa tin"
+                android:textAllCaps="false"
+                android:textColor="#3D4A42"
+                android:textSize="12sp"
+                app:cornerRadius="18dp"
+                app:icon="@drawable/ic_edit"
+                app:iconPadding="4dp"
+                app:iconSize="14dp"
+                app:iconTint="#3D4A42"
+                app:strokeColor="#DBE5DD"
+                app:strokeWidth="1dp" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnEditListing"
-                style="@style/Widget.UniTrade.Button.Outlined"
+                android:id="@+id/btnActionPrimary"
                 android:layout_width="wrap_content"
                 android:layout_height="36dp"
                 android:layout_marginStart="8dp"
+                android:backgroundTint="#006947"
                 android:minHeight="36dp"
-                android:text="Sửa tin"
-                android:textSize="@dimen/text_size_caption"
-                app:cornerRadius="@dimen/radius_pill"
-                app:icon="@drawable/ic_edit"
-                app:iconSize="14dp" />
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="Đánh dấu đã bán"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:cornerRadius="18dp"
+                app:icon="@drawable/ic_check_circle"
+                app:iconPadding="4dp"
+                app:iconSize="14dp"
+                app:iconTint="#FFFFFF" />
         </LinearLayout>
+
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
