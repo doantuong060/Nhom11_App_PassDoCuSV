@@ -126,6 +126,11 @@
             android:name=".ui.admin.AdminComboAndDemandsModerationActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.auth.VerificationPendingStatusActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

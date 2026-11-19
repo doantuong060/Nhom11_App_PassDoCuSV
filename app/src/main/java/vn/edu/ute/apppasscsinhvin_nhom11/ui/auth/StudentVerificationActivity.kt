@@ -122,12 +122,16 @@ class StudentVerificationActivity : AppCompatActivity() {
 
             AlertDialog.Builder(this)
                 .setTitle("Đã gửi hồ sơ xác minh 🎉")
-                .setMessage("Hồ sơ thẻ sinh viên của bạn ($name - MSSV: $mssv) đã được gửi đến Ban quản trị UniTrade. Thời gian kiểm duyệt từ 5 - 15 phút.")
-                .setPositiveButton("Về Trang chủ") { _, _ ->
-                    val intent = Intent(this, MainActivity::class.java)
-                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                .setMessage("Hồ sơ thẻ sinh viên của bạn ($name - MSSV: $mssv) đã được gửi đến Ban quản trị UniTrade. Thời gian kiểm duyệt trong vòng 24 giờ.")
+                .setPositiveButton("Xem trạng thái phê duyệt") { _, _ ->
+                    val intent = Intent(this, VerificationPendingStatusActivity::class.java)
                     startActivity(intent)
+                    finish()
                 }
+                .setNegativeButton("Để sau") { _, _ ->
+                    finish()
+                }
+                .setCancelable(false)
                 .show()
         }
     }

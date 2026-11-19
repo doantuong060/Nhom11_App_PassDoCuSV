@@ -1,0 +1,101 @@
+package vn.edu.ute.apppasscsinhvin_nhom11.ui.auth
+
+import android.content.Intent
+import android.os.Bundle
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.button.MaterialButton
+import vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.R
+
+class VerificationPendingStatusActivity : AppCompatActivity() {
+
+    private lateinit var btnBackPending: ImageView
+    private lateinit var btnHelpPending: ImageView
+
+    private lateinit var btnZoomStudentCard: LinearLayout
+    private lateinit var btnContinueExplore: MaterialButton
+    private lateinit var btnCancelOrUpdatePhoto: MaterialButton
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_verification_pending_status)
+
+        initViews()
+        setupListeners()
+    }
+
+    private fun initViews() {
+        btnBackPending = findViewById(R.id.btnBackPending)
+        btnHelpPending = findViewById(R.id.btnHelpPending)
+
+        btnZoomStudentCard = findViewById(R.id.btnZoomStudentCard)
+        btnContinueExplore = findViewById(R.id.btnContinueExplore)
+        btnCancelOrUpdatePhoto = findViewById(R.id.btnCancelOrUpdatePhoto)
+    }
+
+    private fun setupListeners() {
+        btnBackPending.setOnClickListener {
+            finish()
+        }
+
+        btnHelpPending.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Quy trình phê duyệt hồ sơ")
+                .setMessage("Hồ sơ thẻ sinh viên của bạn trải qua 3 giai đoạn:\n1. Tiếp nhận hồ sơ: Tải ảnh thẻ sinh viên lên hệ thống.\n2. Đối soát tự động: Quét OCR nhận diện MSSV và trường Đại học Bách khoa.\n3. Ban kiểm duyệt xác thực: Kiểm tra niên khóa K66 và cấp Huy hiệu Verified xanh lá trong vòng 24 giờ.")
+                .setPositiveButton("Đã hiểu", null)
+                .show()
+        }
+
+        btnZoomStudentCard.setOnClickListener {
+            val zoomView = ImageView(this).apply {
+                setImageResource(R.drawable.img_combo_preview_hero)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                adjustViewBounds = true
+                setPadding(16, 16, 16, 16)
+            }
+            AlertDialog.Builder(this)
+                .setTitle("Bản chụp thẻ sinh viên Lê Minh Anh")
+                .setView(zoomView)
+                .setPositiveButton("Đóng", null)
+                .show()
+        }
+
+        // Bấm tiếp tục khám phá chợ sinh viên -> Về Trang chủ (MainActivity)
+        btnContinueExplore.setOnClickListener {
+            val intent = Intent(this, MainActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            startActivity(intent)
+            finish()
+        }
+
+        // Hủy yêu cầu hoặc cập nhật ảnh mới
+        btnCancelOrUpdatePhoto.setOnClickListener {
+            val options = arrayOf("Cập nhật lại ảnh chụp thẻ mới", "Hủy yêu cầu xét duyệt hồ sơ này")
+            AlertDialog.Builder(this)
+                .setTitle("Tùy chọn hồ sơ")
+                .setItems(options) { _, which ->
+                    if (which == 0) {
+                        Toast.makeText(this, "Quay lại màn hình chụp lại thẻ sinh viên...", Toast.LENGTH_SHORT).show()
+                        val intent = Intent(this, StudentVerificationActivity::class.java)
+                        startActivity(intent)
+                        finish()
+                    } else {
+                        AlertDialog.Builder(this)
+                            .setTitle("Xác nhận hủy yêu cầu")
+                            .setMessage("Bạn có chắc chắn muốn hủy yêu cầu xác minh sinh viên #UN-241088?")
+                            .setPositiveButton("Xác nhận hủy") { _, _ ->
+                                Toast.makeText(this, "Đã hủy yêu cầu xét duyệt hồ sơ thành công!", Toast.LENGTH_SHORT).show()
+                                finish()
+                            }
+                            .setNegativeButton("Không", null)
+                            .show()
+                    }
+                }
+                .show()
+        }
+    }
+}
