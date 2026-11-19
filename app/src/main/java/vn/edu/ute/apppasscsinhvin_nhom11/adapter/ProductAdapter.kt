@@ -28,6 +28,11 @@ class ProductAdapter(
             binding.tvLocation.text = product.location
             binding.tvTimeAgo.text = product.timeAgo
 
+            // Real image binding
+            if (product.imageResId != null) {
+                binding.ivProductImage.setImageResource(product.imageResId)
+            }
+
             // Price & Free logic
             if (product.isFree || product.price == 0L) {
                 binding.tvPrice.text = "0đ (MIỄN PHÍ)"
@@ -73,7 +78,7 @@ class ProductAdapter(
         }
 
         private fun updateFavoriteIcon(isFavorite: Boolean) {
-            val iconRes = if (isFavorite) R.drawable.ic_favorite_filled else R.drawable.ic_favorite_border
+            val iconRes = if (isFavorite) R.drawable.ic_favorite_filled else R.drawable.ic_heart_outline
             binding.btnFavorite.setImageResource(iconRes)
         }
     }

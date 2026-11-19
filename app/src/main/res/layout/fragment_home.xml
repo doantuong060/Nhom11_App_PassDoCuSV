@@ -22,15 +22,29 @@
             android:paddingStart="@dimen/spacing_base"
             android:paddingEnd="@dimen/spacing_base">
 
-            <!-- Logo UniTrade -->
-            <TextView
-                android:id="@+id/tvLogo"
+            <!-- Logo UniTrade with Cap Icon -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="UniTrade"
-                android:textColor="@color/primary"
-                android:textSize="@dimen/text_size_headline_md"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginEnd="6dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_school_cap" />
+
+                <TextView
+                    android:id="@+id/tvLogo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="UniTrade"
+                    android:textColor="#0D6C4B"
+                    android:textSize="@dimen/text_size_headline_md"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <!-- Campus Selector Pill -->
             <LinearLayout
@@ -50,7 +64,8 @@
                     android:layout_width="14dp"
                     android:layout_height="14dp"
                     android:layout_marginEnd="4dp"
-                    android:src="@drawable/ic_location" />
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_location_pin" />
 
                 <TextView
                     android:id="@+id/tvCampusName"
@@ -79,8 +94,9 @@
                 android:layout_height="40dp"
                 android:background="@drawable/bg_icon_circle"
                 android:contentDescription="Thông báo"
-                android:padding="8dp"
-                android:src="@drawable/ic_notifications" />
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_bell_notice" />
         </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -99,32 +115,54 @@
             android:orientation="vertical"
             android:paddingStart="@dimen/spacing_base"
             android:paddingEnd="@dimen/spacing_base"
-            android:paddingBottom="80dp">
+            android:paddingBottom="88dp">
 
             <!-- 1. USER GREETING & STATUS BAR -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:orientation="vertical">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/tvGreeting"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Chào Minh Anh! 👋"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_size_headline_sm"
-                    android:textStyle="bold" />
+                <FrameLayout
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="12dp"
+                    android:background="@drawable/bg_category_pill_selected">
 
-                <TextView
-                    android:id="@+id/tvGreetingSub"
-                    android:layout_width="wrap_content"
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_user_greeting" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Săn đồ xịn, chia sẻ lối sống xanh"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="@dimen/text_size_body_sm" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvGreeting"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Chào Minh Anh! 👋"
+                        android:textColor="#141E19"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvGreetingSub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Săn đồ xịn, chia sẻ lối sống xanh"
+                        android:textColor="#3D4A42"
+                        android:textSize="12sp" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- 2. VERIFICATION BANNER (TOGGLEABLE) -->
@@ -136,13 +174,21 @@
                 android:background="@drawable/bg_verification_alert"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="12dp">
+                android:padding="10dp">
 
-                <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                <FrameLayout
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_marginEnd="10dp"
-                    android:src="@drawable/ic_verified" />
+                    android:background="@drawable/bg_icon_circle">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_verify_shield" />
+                </FrameLayout>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -154,8 +200,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Xác minh sinh viên để đăng bán"
-                        android:textColor="@color/text_primary"
-                        android:textSize="@dimen/text_size_body_sm"
+                        android:textColor="#2A1700"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -163,43 +209,47 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Kích hoạt tài khoản email trường"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="@dimen/text_size_caption" />
+                        android:textColor="#2A1700"
+                        android:textSize="11sp" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnVerifyNow"
-                    style="@style/Widget.UniTrade.Button.Primary"
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:minHeight="36dp"
+                    android:layout_height="34dp"
+                    android:minHeight="34dp"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:text="Xác minh"
-                    android:textSize="@dimen/text_size_caption"
-                    app:cornerRadius="@dimen/radius_pill" />
+                    android:textColor="#FFFFFF"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#825100"
+                    app:cornerRadius="9999dp"
+                    app:elevation="1dp" />
             </LinearLayout>
 
             <!-- 3. SEARCH BAR (M3 PILL) -->
             <LinearLayout
                 android:id="@+id/layoutSearchBar"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/input_field_height"
+                android:layout_height="48dp"
                 android:layout_marginTop="@dimen/spacing_md"
                 android:background="@drawable/bg_search_pill"
                 android:clickable="true"
-                android:elevation="@dimen/elevation_sm"
+                android:elevation="1dp"
                 android:focusable="true"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="12dp">
+                android:paddingStart="14dp"
+                android:paddingEnd="8dp">
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:layout_marginEnd="10dp"
-                    android:src="@drawable/ic_search" />
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_search_home" />
 
                 <TextView
                     android:id="@+id/tvSearchPlaceholder"
@@ -209,17 +259,18 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="Tìm giáo trình, phụ kiện, đồ ký túc xá..."
-                    android:textColor="@color/text_tertiary"
-                    android:textSize="@dimen/text_size_body_sm" />
+                    android:textColor="#6D7A71"
+                    android:textSize="13sp" />
 
                 <ImageButton
                     android:id="@+id/btnFilter"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="Bộ lọc"
-                    android:padding="6dp"
-                    android:src="@drawable/ic_filter" />
+                    android:padding="7dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_filter_sliders" />
             </LinearLayout>
 
             <!-- 4. CATEGORY PILLS (HORIZONTAL SCROLL) -->
@@ -261,7 +312,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="TRAO ĐỔI TRONG TRƯỜNG"
-                            android:textColor="@color/primary_container"
+                            android:textColor="#0D6C4B"
                             android:textSize="10sp"
                             android:textStyle="bold" />
 
@@ -269,13 +320,13 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:background="#40000000"
+                            android:background="@drawable/bg_badge_discount"
                             android:paddingStart="6dp"
                             android:paddingTop="2dp"
                             android:paddingEnd="6dp"
                             android:paddingBottom="2dp"
                             android:text="Hôm nay"
-                            android:textColor="@color/white"
+                            android:textColor="#0D6C4B"
                             android:textSize="9sp" />
                     </LinearLayout>
 
@@ -284,8 +335,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="Tuần lễ Sống Xanh 🌱"
-                        android:textColor="@color/white"
-                        android:textSize="@dimen/text_size_title_md"
+                        android:textColor="#0D6C4B"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -293,14 +344,22 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="Đã có 142 món đồ được trao tay sinh viên!"
-                        android:textColor="#E0F2F1"
-                        android:textSize="@dimen/text_size_caption" />
+                        android:textColor="#141E19"
+                        android:textSize="12sp" />
                 </LinearLayout>
 
-                <ImageView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:src="@drawable/ic_eco" />
+                <FrameLayout
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_icon_circle">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_eco_sparkle" />
+                </FrameLayout>
             </LinearLayout>
 
             <!-- 6. NEAR YOU SECTION (CAMPUS PICKUP HUBS) -->
@@ -316,8 +375,8 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Gần bạn nhất"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_size_title_sm"
+                    android:textColor="#141E19"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -326,9 +385,9 @@
                     android:layout_height="wrap_content"
                     android:clickable="true"
                     android:focusable="true"
-                    android:text="Bản đồ ➔"
-                    android:textColor="@color/primary"
-                    android:textSize="@dimen/text_size_body_sm"
+                    android:text="Bản đồ"
+                    android:textColor="#0D6C4B"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -356,18 +415,37 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Dành cho bạn trong Campus"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_size_title_sm"
+                    android:text="Khám phá hôm nay"
+                    android:textColor="#141E19"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/tvFilterCount"
+                <LinearLayout
+                    android:id="@+id/layoutFilterChip"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Tất cả (142)"
-                    android:textColor="@color/text_tertiary"
-                    android:textSize="@dimen/text_size_caption" />
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_hub_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="6dp">
+
+                    <TextView
+                        android:id="@+id/tvFilterCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tất cả trường"
+                        android:textColor="#3D4A42"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:src="@drawable/ic_arrow_drop_down" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- 8. NORMAL STATE CONTENT (2-COLUMN GRID) -->
@@ -392,13 +470,19 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnLoadMore"
-                    style="@style/Widget.UniTrade.Button.Outlined"
                     android:layout_width="match_parent"
                     android:layout_height="44dp"
                     android:minHeight="44dp"
-                    android:text="Xem thêm món đồ khác..."
-                    android:textSize="@dimen/text_size_body_sm"
-                    app:cornerRadius="@dimen/radius_md" />
+                    android:text="Đang tải thêm sản phẩm sinh viên..."
+                    android:textColor="#0D6C4B"
+                    android:textSize="13sp"
+                    app:backgroundTint="#FFFFFF"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_load_more"
+                    app:iconGravity="textStart"
+                    app:iconTint="#0D6C4B"
+                    app:strokeColor="#0D6C4B"
+                    app:strokeWidth="1dp" />
 
                 <TextView
                     android:id="@+id/tvItemCountSummary"
@@ -406,8 +490,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="Đang hiển thị 6 trên 142 món đồ"
-                    android:textColor="@color/text_tertiary"
-                    android:textSize="@dimen/text_size_caption" />
+                    android:textColor="#6D7A71"
+                    android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

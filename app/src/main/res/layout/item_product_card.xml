@@ -8,10 +8,10 @@
     android:layout_margin="5dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="@dimen/radius_md"
-    app:cardElevation="@dimen/elevation_sm"
-    app:strokeColor="@color/outline"
+    app:cardBackgroundColor="#FFFFFF"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#E6F0E9"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -23,14 +23,14 @@
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="145dp"
-            android:background="@color/surface_variant">
+            android:background="#F2FCF4">
 
             <ImageView
                 android:id="@+id/ivProductImage"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
-                tools:src="@drawable/ic_eco" />
+                tools:src="@drawable/img_product_giai_tich" />
 
             <!-- Condition Tag (Top-Left) -->
             <TextView
@@ -40,10 +40,14 @@
                 android:layout_gravity="top|start"
                 android:layout_margin="8dp"
                 android:background="@drawable/bg_product_tag"
-                android:textColor="@color/text_secondary"
-                android:textSize="@dimen/text_size_caption_sm"
+                android:paddingStart="8dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="3dp"
+                android:textColor="#3D4A42"
+                android:textSize="10sp"
                 android:textStyle="bold"
-                tools:text="Mới 95%" />
+                tools:text="Tốt" />
 
             <!-- Favorite Button (Top-Right) -->
             <ImageButton
@@ -56,7 +60,7 @@
                 android:contentDescription="Yêu thích"
                 android:padding="6dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_favorite_border" />
+                android:src="@drawable/ic_heart_outline" />
 
             <!-- Verified Student Badge (Bottom-Left of Image) -->
             <LinearLayout
@@ -68,6 +72,10 @@
                 android:background="@drawable/bg_badge_verified"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
+                android:paddingStart="6dp"
+                android:paddingTop="2dp"
+                android:paddingEnd="6dp"
+                android:paddingBottom="2dp"
                 android:visibility="visible">
 
                 <ImageView
@@ -81,7 +89,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="ĐÃ XÁC MINH SV"
-                    android:textColor="@color/badge_verified_text"
+                    android:textColor="#005237"
                     android:textSize="9sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -94,8 +102,12 @@
                 android:layout_gravity="bottom|start"
                 android:layout_margin="8dp"
                 android:background="@drawable/bg_badge_free"
+                android:paddingStart="6dp"
+                android:paddingTop="2dp"
+                android:paddingEnd="6dp"
+                android:paddingBottom="2dp"
                 android:text="🎁 TẶNG 0đ"
-                android:textColor="@color/primary_dark"
+                android:textColor="#005237"
                 android:textSize="10sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
@@ -115,10 +127,10 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:lines="2"
-                android:textColor="@color/text_primary"
-                android:textSize="@dimen/text_size_body_sm"
+                android:textColor="#141E19"
+                android:textSize="13sp"
                 android:textStyle="bold"
-                tools:text="Giáo trình Giải tích 1 &amp; 2 – NXB ĐHQG" />
+                tools:text="Giáo trình Giải tích 1 &amp; 2" />
 
             <!-- Price & Discount Row -->
             <LinearLayout
@@ -132,19 +144,19 @@
                     android:id="@+id/tvPrice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/primary"
-                    android:textSize="@dimen/text_size_body_lg"
+                    android:textColor="#0D6C4B"
+                    android:textSize="15sp"
                     android:textStyle="bold"
-                    tools:text="45.000đ" />
+                    tools:text="100.000đ" />
 
                 <TextView
                     android:id="@+id/tvOriginalPrice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
-                    android:textColor="@color/text_disabled"
-                    android:textSize="@dimen/text_size_caption_sm"
-                    tools:text="120.000đ" />
+                    android:textColor="#9CA3AF"
+                    android:textSize="11sp"
+                    tools:text="180.000đ" />
 
                 <TextView
                     android:id="@+id/tvDiscountBadge"
@@ -152,10 +164,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:background="@drawable/bg_badge_discount"
-                    android:textColor="@color/error"
+                    android:paddingStart="4dp"
+                    android:paddingTop="1dp"
+                    android:paddingEnd="4dp"
+                    android:paddingBottom="1dp"
+                    android:textColor="#BA1A1A"
                     android:textSize="9sp"
                     android:textStyle="bold"
-                    tools:text="-62%" />
+                    tools:text="-44%" />
             </LinearLayout>
 
             <!-- Pickup Location and Posted Time -->
@@ -170,7 +186,7 @@
                     android:layout_width="12dp"
                     android:layout_height="12dp"
                     android:layout_marginEnd="3dp"
-                    android:src="@drawable/ic_location" />
+                    android:src="@drawable/ic_location_pin" />
 
                 <TextView
                     android:id="@+id/tvLocation"
@@ -179,17 +195,17 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textColor="@color/text_tertiary"
-                    android:textSize="@dimen/text_size_caption_sm"
-                    tools:text="Sảnh Thư viện" />
+                    android:textColor="#6D7A71"
+                    android:textSize="11sp"
+                    tools:text="Thư viện ĐH Bách khoa" />
 
                 <TextView
                     android:id="@+id/tvTimeAgo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/text_tertiary"
-                    android:textSize="@dimen/text_size_caption_sm"
-                    tools:text="15p trước" />
+                    android:textColor="#6D7A71"
+                    android:textSize="11sp"
+                    tools:text="2h trước" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

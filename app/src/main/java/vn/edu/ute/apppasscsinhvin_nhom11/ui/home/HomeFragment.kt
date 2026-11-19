@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.adapter.CampusHubAdapter
 import vn.edu.ute.apppasscsinhvin_nhom11.adapter.CategoryAdapter
 import vn.edu.ute.apppasscsinhvin_nhom11.adapter.ProductAdapter
@@ -91,25 +92,27 @@ class HomeFragment : Fragment() {
             listOf(
                 Product(
                     id = "p1",
-                    title = "Giáo trình Giải tích 1 & 2 – NXB ĐHQG",
-                    price = 45000,
-                    originalPrice = 120000,
-                    discountPercent = 62,
-                    condition = "Mới 95%",
+                    title = "Giáo trình Giải tích 1 & 2",
+                    price = 100000,
+                    originalPrice = 180000,
+                    discountPercent = 44,
+                    condition = "Tốt",
                     isVerifiedSeller = true,
-                    location = "Sảnh Thư viện",
-                    timeAgo = "15p trước"
+                    location = "Thư viện ĐH Bách khoa",
+                    timeAgo = "2h trước",
+                    imageResId = R.drawable.img_product_giai_tich
                 ),
                 Product(
                     id = "p2",
-                    title = "Máy tính Casio fx-580VN X",
-                    price = 320000,
-                    originalPrice = 650000,
-                    discountPercent = 51,
-                    condition = "Tốt",
+                    title = "Bình giữ nhiệt Lock&Lock 500ml",
+                    price = 80000,
+                    originalPrice = 150000,
+                    discountPercent = 47,
+                    condition = "Như mới",
                     isVerifiedSeller = true,
-                    location = "Giảng đường B",
-                    timeAgo = "1 giờ trước"
+                    location = "Ký túc xá khu B",
+                    timeAgo = "1h trước",
+                    imageResId = R.drawable.img_product_binh_giu_nhiet
                 ),
                 Product(
                     id = "p3",
@@ -119,7 +122,8 @@ class HomeFragment : Fragment() {
                     isVerifiedSeller = false,
                     isFree = true,
                     location = "Cổng KTX",
-                    timeAgo = "30p trước"
+                    timeAgo = "30p trước",
+                    imageResId = R.drawable.img_product_tai_lieu_triet
                 ),
                 Product(
                     id = "p4",
@@ -130,7 +134,8 @@ class HomeFragment : Fragment() {
                     condition = "Tốt",
                     isVerifiedSeller = true,
                     location = "Ký túc xá",
-                    timeAgo = "Hôm qua"
+                    timeAgo = "Hôm qua",
+                    imageResId = R.drawable.img_product_noi_com_dien
                 ),
                 Product(
                     id = "p5",
@@ -139,7 +144,8 @@ class HomeFragment : Fragment() {
                     condition = "Như mới",
                     isVerifiedSeller = true,
                     location = "Sảnh A1",
-                    timeAgo = "Hôm nay"
+                    timeAgo = "Hôm nay",
+                    imageResId = R.drawable.img_product_ban_hoc_gap
                 ),
                 Product(
                     id = "p6",
@@ -148,7 +154,8 @@ class HomeFragment : Fragment() {
                     condition = "Tốt",
                     isVerifiedSeller = false,
                     location = "Căng tin",
-                    timeAgo = "Hôm qua"
+                    timeAgo = "Hôm qua",
+                    imageResId = R.drawable.img_product_tai_nghe
                 )
             )
         )
