@@ -189,6 +189,11 @@ class HomeFragment : Fragment() {
     }
 
     private fun setupClickListeners() {
+        // Tap greeting / avatar to open Profile tab
+        binding.tvGreeting.setOnClickListener {
+            (activity as? vn.edu.ute.apppasscsinhvin_nhom11.MainActivity)?.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNavigation)?.selectedItemId = R.id.nav_profile
+        }
+
         // Search bar
         binding.layoutSearchBar.setOnClickListener {
             Toast.makeText(requireContext(), "Mở màn hình Tìm kiếm", Toast.LENGTH_SHORT).show()
