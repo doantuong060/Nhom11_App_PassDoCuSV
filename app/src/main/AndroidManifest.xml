@@ -91,6 +91,11 @@
             android:name=".ui.combo.ComboDetailActiveActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.demand.DemandSubmittedSuccessActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

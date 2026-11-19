@@ -216,7 +216,7 @@ class PostBuyDemandActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        // Đăng nhu cầu
+        // Đăng nhu cầu -> Chuyển sang màn hình Đã đăng nhu cầu thành công
         btnSubmitDemand.setOnClickListener {
             val itemName = etItemName.text.toString().trim()
             if (itemName.isEmpty()) {
@@ -225,21 +225,21 @@ class PostBuyDemandActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            AlertDialog.Builder(this)
-                .setTitle("Đăng nhu cầu thành công! 🎉")
-                .setMessage("Hệ thống đã bật chuông thông báo cho món \"$itemName\" với ngân sách tối đa ${tvMaxPrice.text}. Chúng tôi sẽ báo ngay khi có bạn thanh lý phù hợp!")
-                .setPositiveButton("Xem nhu cầu của tôi") { _, _ ->
-                    val intent = Intent(this@PostBuyDemandActivity, ComboAndDemandsActivity::class.java).apply {
-                        putExtra(ComboAndDemandsActivity.EXTRA_TARGET_TAB, 0)
-                    }
-                    startActivity(intent)
-                    finish()
-                }
-                .setNegativeButton("Về trang chủ") { _, _ ->
-                    finish()
-                }
-                .setCancelable(false)
-                .show()
+            val intent = Intent(this, DemandSubmittedSuccessActivity::class.java).apply {
+                putExtra(DemandSubmittedSuccessActivity.EXTRA_ITEM_NAME, itemName)
+                putExtra(DemandSubmittedSuccessActivity.EXTRA_MAX_PRICE, tvMaxPrice.text.toString())
+                putExtra(DemandSubmittedSuccessActivity.EXTRA_CATEGORY, tvSelectedCategory.text.toString())
+                putExtra(DemandSubmittedSuccessActivity.EXTRA_CONDITION, when (selectedCondition) {
+                    0 -> "Như mới"
+                    1 -> "Tốt trở lên"
+                    2 -> "Khá trở lên"
+                    else -> "Cũ chấp nhận được"
+                })
+                putExtra(DemandSubmittedSuccessActivity.EXTRA_SCOPE_DURATION, "Tất cả các trường tại Đà Nẵng · $selectedDuration ngày")
+                putExtra(DemandSubmittedSuccessActivity.EXTRA_VISIBILITY, if (isPublicVisibility) "Công khai (nhận tin nhắn trực tiếp)" else "Riêng tư (chỉ nhận thông báo)")
+            }
+            startActivity(intent)
+            finish()
         }
     }
 
