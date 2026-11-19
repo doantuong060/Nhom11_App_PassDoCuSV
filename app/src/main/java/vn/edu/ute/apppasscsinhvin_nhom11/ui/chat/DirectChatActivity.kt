@@ -19,11 +19,20 @@ class DirectChatActivity : AppCompatActivity() {
         binding = ActivityDirectChatBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val seller = intent.getStringExtra(EXTRA_SELLER_NAME) ?: "Trần Hoàng Nam"
-        val product = intent.getStringExtra(EXTRA_PRODUCT_TITLE) ?: "Giáo trình Giải tích 1 & 2"
+        val seller = intent.getStringExtra(EXTRA_SELLER_NAME) ?: intent.getStringExtra("CHAT_USER_NAME") ?: "Trần Hoàng Nam"
+        val product = intent.getStringExtra(EXTRA_PRODUCT_TITLE) ?: intent.getStringExtra("CHAT_ITEM_TITLE") ?: "Giáo trình Giải tích 1 & 2"
+        val latestMsg = intent.getStringExtra("EXTRA_LATEST_MESSAGE")
+        val location = intent.getStringExtra("EXTRA_LOCATION")
 
         binding.tvChatSellerName.text = seller
         binding.tvChatProductTitle.text = product
+
+        if (!latestMsg.isNullOrEmpty()) {
+            binding.tvLatestSellerMessage.text = latestMsg
+        }
+        if (!location.isNullOrEmpty()) {
+            binding.tvAppointmentDetailChat.text = "⏰ 16:00 Hôm nay • 📍 $location"
+        }
 
         setupClickEvents()
     }

@@ -163,8 +163,10 @@ class NotificationsActivity : AppCompatActivity() {
         cardNotify2.setOnClickListener {
             dotUnread2.visibility = View.GONE
             val intent = Intent(this, DirectChatActivity::class.java).apply {
-                putExtra("CHAT_USER_NAME", "Trần Hoàng Nam")
-                putExtra("CHAT_ITEM_TITLE", "Giáo trình Giải tích 1 & 2")
+                putExtra(DirectChatActivity.EXTRA_SELLER_NAME, "Trần Hoàng Nam")
+                putExtra(DirectChatActivity.EXTRA_PRODUCT_TITLE, "Giáo trình Giải tích 1 & 2 (Bách Khoa)")
+                putExtra("EXTRA_LATEST_MESSAGE", "Ok bạn nhé, mình đang soạn sách mang xuống đây.")
+                putExtra("EXTRA_LOCATION", "Sảnh KTX Khu A, ĐH Bách Khoa")
             }
             startActivity(intent)
         }
