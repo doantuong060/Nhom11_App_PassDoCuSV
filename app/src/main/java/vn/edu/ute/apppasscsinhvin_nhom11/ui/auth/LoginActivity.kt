@@ -62,11 +62,13 @@ class LoginActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         tabRegister.setOnClickListener {
-            showRegisterDialog()
+            val intent = Intent(this, RegisterActivity::class.java)
+            startActivity(intent)
         }
 
         btnRegisterNow.setOnClickListener {
-            showRegisterDialog()
+            val intent = Intent(this, RegisterActivity::class.java)
+            startActivity(intent)
         }
 
         btnTogglePassword.setOnClickListener {
