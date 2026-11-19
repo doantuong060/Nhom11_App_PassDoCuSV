@@ -72,9 +72,11 @@ class CreateComboStep3Activity : AppCompatActivity() {
             finish()
         }
 
-        // Nút Gửi duyệt combo: Hiển thị dialog xác nhận thành công và điều hướng
+        // Nút Gửi duyệt combo: Chuyển sang màn hình Đã gửi duyệt combo
         binding.btnSubmitCombo.setOnClickListener {
-            showSubmissionSuccessDialog()
+            val intent = Intent(this, ComboSubmittedSuccessActivity::class.java)
+            startActivity(intent)
+            finish()
         }
     }
 
