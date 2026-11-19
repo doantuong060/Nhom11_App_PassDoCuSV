@@ -110,6 +110,12 @@ class LoginActivity : AppCompatActivity() {
                 .show()
         }
 
+        // Banner Huy hiệu sinh viên -> Mở màn hình Xác minh sinh viên
+        findViewById<LinearLayout>(R.id.bannerVerifiedBadge)?.setOnClickListener {
+            val intent = Intent(this, StudentVerificationActivity::class.java)
+            startActivity(intent)
+        }
+
         // Bấm Đăng nhập -> Chuyển sang Trang chủ (MainActivity)
         btnLoginSubmit.setOnClickListener {
             val email = edtEmail.text.toString().trim()

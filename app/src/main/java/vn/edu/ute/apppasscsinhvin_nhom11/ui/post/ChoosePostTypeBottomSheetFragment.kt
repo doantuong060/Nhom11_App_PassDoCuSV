@@ -62,17 +62,17 @@ class ChoosePostTypeBottomSheetFragment : BottomSheetDialogFragment() {
             dismiss()
         }
 
-        // Nút Xác minh ngay trong Banner
+        // Nút Xác minh ngay trong Banner -> Mở màn hình Xác minh sinh viên
         binding.btnVerifyNow.setOnClickListener {
             dismiss()
-            val intent = Intent(requireContext(), AdminStudentApprovalActivity::class.java)
+            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerificationActivity::class.java)
             startActivity(intent)
         }
 
         // Banner click cũng hỗ trợ mở xác minh
         binding.bannerVerification.setOnClickListener {
             dismiss()
-            val intent = Intent(requireContext(), AdminStudentApprovalActivity::class.java)
+            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerificationActivity::class.java)
             startActivity(intent)
         }
 

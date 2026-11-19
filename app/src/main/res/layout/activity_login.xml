@@ -376,11 +376,14 @@
 
             <!-- BANNER HUY HIỆU SINH VIÊN ĐÃ XÁC MINH -->
             <LinearLayout
+                android:id="@+id/bannerVerifiedBadge"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/bg_empty_state_box"
                 android:backgroundTint="#A7F3D0"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="16dp"

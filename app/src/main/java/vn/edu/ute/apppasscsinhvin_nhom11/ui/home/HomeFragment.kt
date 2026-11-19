@@ -259,7 +259,7 @@ class HomeFragment : Fragment() {
 
         // Verification banner
         binding.btnVerifyNow.setOnClickListener {
-            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.admin.AdminStudentApprovalActivity::class.java)
+            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerificationActivity::class.java)
             startActivity(intent)
         }
 

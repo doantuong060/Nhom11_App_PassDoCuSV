@@ -42,9 +42,9 @@ class ProfileFragment : Fragment() {
             (activity as? MainActivity)?.findViewById<BottomNavigationView>(R.id.bottomNavigation)?.selectedItemId = R.id.nav_favorites
         }
 
-        // Thông tin trường & xác minh -> Mở KYC/Duyệt thẻ
+        // Thông tin trường & xác minh -> Mở Xác minh sinh viên
         binding.menuUniversityVerification.setOnClickListener {
-            val intent = Intent(requireContext(), AdminStudentApprovalActivity::class.java)
+            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerificationActivity::class.java)
             startActivity(intent)
         }
 
