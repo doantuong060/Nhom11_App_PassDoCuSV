@@ -1,5 +1,6 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.ui.demand
 
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
@@ -209,7 +210,10 @@ class PostBuyDemandActivity : AppCompatActivity() {
 
         // Quản lý nhu cầu
         btnManageDemands.setOnClickListener {
-            Toast.makeText(this, "Đang mở danh sách 3 nhu cầu bạn đang theo dõi...", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this@PostBuyDemandActivity, ComboAndDemandsActivity::class.java).apply {
+                putExtra(ComboAndDemandsActivity.EXTRA_TARGET_TAB, 0)
+            }
+            startActivity(intent)
         }
 
         // Đăng nhu cầu
@@ -224,7 +228,14 @@ class PostBuyDemandActivity : AppCompatActivity() {
             AlertDialog.Builder(this)
                 .setTitle("Đăng nhu cầu thành công! 🎉")
                 .setMessage("Hệ thống đã bật chuông thông báo cho món \"$itemName\" với ngân sách tối đa ${tvMaxPrice.text}. Chúng tôi sẽ báo ngay khi có bạn thanh lý phù hợp!")
-                .setPositiveButton("Xem trang chủ") { _, _ ->
+                .setPositiveButton("Xem nhu cầu của tôi") { _, _ ->
+                    val intent = Intent(this@PostBuyDemandActivity, ComboAndDemandsActivity::class.java).apply {
+                        putExtra(ComboAndDemandsActivity.EXTRA_TARGET_TAB, 0)
+                    }
+                    startActivity(intent)
+                    finish()
+                }
+                .setNegativeButton("Về trang chủ") { _, _ ->
                     finish()
                 }
                 .setCancelable(false)

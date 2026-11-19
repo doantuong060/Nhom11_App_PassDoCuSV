@@ -42,8 +42,8 @@ class ComboSubmittedSuccessActivity : AppCompatActivity() {
     private fun setupButtons() {
         // Nút 1: Xem combo của tôi
         binding.btnViewMyCombo.setOnClickListener {
-            val intent = Intent(this, MyListingsActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.ComboAndDemandsActivity::class.java).apply {
+                putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.ComboAndDemandsActivity.EXTRA_TARGET_TAB, 1)
             }
             startActivity(intent)
             finish()
