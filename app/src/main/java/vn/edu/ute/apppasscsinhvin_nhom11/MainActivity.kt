@@ -10,6 +10,7 @@ import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityMainBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.chat.ChatInboxFragment
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.favorites.FavoritesFragment
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.home.HomeFragment
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.post.ChoosePostTypeBottomSheetFragment
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.post.PostProductFragment
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.profile.ProfileFragment
 
@@ -50,8 +51,13 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.nav_sell -> {
-                    loadFragment(PostProductFragment.newInstance())
-                    true
+                    val bottomSheet = ChoosePostTypeBottomSheetFragment.newInstance()
+                    bottomSheet.onPostSingleSelected = {
+                        loadFragment(PostProductFragment.newInstance())
+                        binding.bottomNavigation.menu.findItem(R.id.nav_sell)?.isChecked = true
+                    }
+                    bottomSheet.show(supportFragmentManager, ChoosePostTypeBottomSheetFragment.TAG)
+                    false
                 }
                 R.id.nav_chat -> {
                     loadFragment(ChatInboxFragment.newInstance())
