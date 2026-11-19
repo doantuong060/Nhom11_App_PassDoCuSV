@@ -86,11 +86,14 @@
 
             <!-- CARD HERO TRẠNG THÁI: HỒ SƠ ĐANG CHỜ PHÊ DUYỆT -->
             <LinearLayout
+                android:id="@+id/cardPendingHero"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:background="@drawable/bg_empty_state_box"
                 android:backgroundTint="#ECFDF5"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical"
                 android:padding="18dp">
@@ -111,6 +114,7 @@
 
                 <!-- Tag Đang xử lý -->
                 <TextView
+                    android:id="@+id/tagPendingProcessing"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
@@ -118,12 +122,13 @@
                     android:includeFontPadding="false"
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="3dp"
-                    android:text="● ĐANG XỬ LÝ"
+                    android:text="● ĐANG XỬ LÝ (Bấm để xem phê duyệt xong)"
                     android:textColor="#C2410C"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvStatusPendingTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -305,8 +310,12 @@
 
                     <!-- Bước 3: Admin & Moderator duyệt -->
                     <LinearLayout
+                        android:id="@+id/stepAdminApproval"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:background="?attr/selectableItemBackground"
                         android:orientation="horizontal">
 
                         <FrameLayout

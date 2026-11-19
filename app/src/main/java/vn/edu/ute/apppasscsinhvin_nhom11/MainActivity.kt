@@ -31,12 +31,14 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        // Load HomeFragment initially
-        if (savedInstanceState == null) {
+        setupBottomNavigation()
+
+        val targetTab = intent.getIntExtra("EXTRA_TARGET_TAB", -1)
+        if (targetTab != -1) {
+            binding.bottomNavigation.selectedItemId = targetTab
+        } else if (savedInstanceState == null) {
             loadFragment(HomeFragment.newInstance())
         }
-
-        setupBottomNavigation()
     }
 
     private fun setupBottomNavigation() {

@@ -20,6 +20,9 @@ class VerificationPendingStatusActivity : AppCompatActivity() {
     private lateinit var btnContinueExplore: MaterialButton
     private lateinit var btnCancelOrUpdatePhoto: MaterialButton
 
+    private lateinit var cardPendingHero: LinearLayout
+    private lateinit var tvStatusPendingTitle: android.widget.TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_verification_pending_status)
@@ -35,9 +38,26 @@ class VerificationPendingStatusActivity : AppCompatActivity() {
         btnZoomStudentCard = findViewById(R.id.btnZoomStudentCard)
         btnContinueExplore = findViewById(R.id.btnContinueExplore)
         btnCancelOrUpdatePhoto = findViewById(R.id.btnCancelOrUpdatePhoto)
+
+        cardPendingHero = findViewById(R.id.cardPendingHero)
+        tvStatusPendingTitle = findViewById(R.id.tvStatusPendingTitle)
+        val stepAdminApproval = findViewById<LinearLayout>(R.id.stepAdminApproval)
+        stepAdminApproval?.setOnClickListener {
+            Toast.makeText(this, "Hồ sơ của bạn đã được Admin phê duyệt thành công! 🎉", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, StudentVerifiedSuccessActivity::class.java)
+            startActivity(intent)
+        }
     }
 
     private fun setupListeners() {
+        // Bấm vào chữ "Hồ sơ đang chờ phê duyệt" hoặc thẻ Hero trạng thái -> Chuyển sang màn hình Đã xác minh thành công!
+        val openVerifiedSuccess = {
+            Toast.makeText(this, "Hồ sơ của bạn đã được Admin phê duyệt thành công! 🎉", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, StudentVerifiedSuccessActivity::class.java)
+            startActivity(intent)
+        }
+        cardPendingHero.setOnClickListener { openVerifiedSuccess() }
+        tvStatusPendingTitle.setOnClickListener { openVerifiedSuccess() }
         btnBackPending.setOnClickListener {
             finish()
         }
