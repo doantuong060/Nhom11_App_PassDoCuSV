@@ -29,6 +29,11 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Màn hình Tạo Combo - Bước 2 (Giá và mô tả) -->
+        <activity
+            android:name=".TaoComboBuoc2Activity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
