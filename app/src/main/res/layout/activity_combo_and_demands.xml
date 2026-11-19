@@ -848,7 +848,7 @@
 
         </LinearLayout>
 
-        <!-- VIEW TAB 2: COMBO CỦA TÔI -->
+        <!-- VIEW TAB 2: COMBO CỦA TÔI (Chuẩn 100% Figma) -->
         <LinearLayout
             android:id="@+id/layoutTabCombosContent"
             android:layout_width="match_parent"
@@ -858,141 +858,621 @@
             android:paddingTop="14dp"
             android:visibility="gone">
 
-            <!-- Thẻ Combo 1: Combo tân sinh viên (Vừa gửi duyệt) -->
+            <!-- BANNER THÔNG TIN: Bạn có 3 combo... -->
             <LinearLayout
-                android:id="@+id/cardCombo1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_demand_item_card"
-                android:clickable="true"
                 android:elevation="1dp"
-                android:focusable="true"
-                android:orientation="vertical"
-                android:padding="14dp">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="12dp">
 
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_badge_pending_amber"
-                        android:includeFontPadding="false"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="3dp"
-                        android:text="● Chờ duyệt"
-                        android:textColor="#D97706"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:includeFontPadding="false"
-                        android:text="Đang xử lý (5-15p)"
-                        android:textColor="#64748B"
-                        android:textSize="11sp" />
-                </RelativeLayout>
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_inbox_drawer_green" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginStart="8dp"
                     android:includeFontPadding="false"
-                    android:text="Combo tân sinh viên · 3 món"
+                    android:text="Bạn có 3 combo: 2 đang bán, 1 cần sửa"
                     android:textColor="#0F172A"
-                    android:textSize="16sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:includeFontPadding="false"
-                    android:text="250.000 đ  ·  Tiết kiệm 90.000 đ"
-                    android:textColor="#00875A"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:includeFontPadding="false"
-                    android:text="Gồm: Giáo trình Giải tích + Casio fx-580 + Đèn học"
-                    android:textColor="#64748B"
-                    android:textSize="12sp" />
             </LinearLayout>
 
-            <!-- Thẻ Combo 2: Đang bán -->
-            <LinearLayout
-                android:id="@+id/cardCombo2"
+            <!-- CHIPS LỌC TRẠNG THÁI COMBO -->
+            <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_demand_item_card"
-                android:clickable="true"
-                android:elevation="1dp"
-                android:focusable="true"
-                android:orientation="vertical"
-                android:padding="14dp">
+                android:layout_marginTop="14dp"
+                android:scrollbars="none">
 
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
+                    <!-- Chip 1: Tất cả (3) -->
                     <TextView
+                        android:id="@+id/chipComboFilterAll"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_badge_public_green"
+                        android:layout_height="34dp"
+                        android:background="@drawable/bg_track_chip_selected"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
                         android:includeFontPadding="false"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="3dp"
-                        android:text="● Đang bán"
-                        android:textColor="#15803D"
-                        android:textSize="11sp"
+                        android:paddingHorizontal="14dp"
+                        android:text="Tất cả (3)"
+                        android:textColor="#065F46"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
+                    <!-- Chip 2: Chờ duyệt -->
                     <TextView
+                        android:id="@+id/chipComboFilterPending"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_track_chip_unselected"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
                         android:includeFontPadding="false"
-                        android:text="Đã đăng 2 ngày trước"
-                        android:textColor="#64748B"
-                        android:textSize="11sp" />
-                </RelativeLayout>
+                        android:paddingHorizontal="14dp"
+                        android:text="Chờ duyệt"
+                        android:textColor="#334155"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:includeFontPadding="false"
-                    android:text="Combo đồ phòng trọ KTX · 4 món"
-                    android:textColor="#0F172A"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    <!-- Chip 3: Đang bán (1) -->
+                    <TextView
+                        android:id="@+id/chipComboFilterSelling"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_track_chip_unselected"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:paddingHorizontal="14dp"
+                        android:text="Đang bán (1)"
+                        android:textColor="#334155"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:includeFontPadding="false"
-                    android:text="380.000 đ  ·  Tiết kiệm 120.000 đ"
-                    android:textColor="#00875A"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    <!-- Chip 4: Cần sửa (1) -->
+                    <TextView
+                        android:id="@+id/chipComboFilterNeedEdit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_track_chip_unselected"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:paddingHorizontal="14dp"
+                        android:text="Cần sửa (1)"
+                        android:textColor="#334155"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </HorizontalScrollView>
 
-                <TextView
-                    android:layout_width="wrap_content"
+            <!-- DANH SÁCH THẺ COMBO -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical">
+
+                <!-- THẺ COMBO 1: Combo 4 món góc học tập KTX -->
+                <LinearLayout
+                    android:id="@+id/cardMyCombo1"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:includeFontPadding="false"
-                    android:text="Gồm: Quạt đứng + Nồi cơm điện mini + Ấm siêu tốc + Kệ sách"
-                    android:textColor="#64748B"
-                    android:textSize="12sp" />
+                    android:background="@drawable/bg_demand_item_card"
+                    android:clickable="true"
+                    android:elevation="1dp"
+                    android:focusable="true"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <!-- Hàng chính: Ảnh + Thông tin -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="84dp"
+                            android:layout_height="84dp">
+
+                            <com.google.android.material.imageview.ShapeableImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/img_combo_preview_hero"
+                                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Small" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="top|start"
+                                android:layout_margin="4dp"
+                                android:background="@drawable/bg_circle_white"
+                                android:includeFontPadding="false"
+                                android:paddingHorizontal="6dp"
+                                android:paddingVertical="2dp"
+                                android:text="Combo 4 món"
+                                android:textColor="#0F172A"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <RelativeLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/bg_badge_public_green"
+                                    android:includeFontPadding="false"
+                                    android:paddingHorizontal="8dp"
+                                    android:paddingVertical="2dp"
+                                    android:text="Đang bán"
+                                    android:textColor="#15803D"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold" />
+
+                                <ImageView
+                                    android:id="@+id/btnMenuCombo1"
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:layout_alignParentEnd="true"
+                                    android:background="?attr/selectableItemBackgroundBorderless"
+                                    android:contentDescription="Tùy chọn"
+                                    android:padding="4dp"
+                                    android:src="@drawable/ic_more_vert"
+                                    app:tint="#64748B" />
+                            </RelativeLayout>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:includeFontPadding="false"
+                                android:text="Combo 4 món góc học tập KTX"
+                                android:textColor="#0F172A"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:includeFontPadding="false"
+                                    android:text="220.000 đ"
+                                    android:textColor="#00875A"
+                                    android:textSize="16sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="8dp"
+                                    android:background="@drawable/bg_badge_amber_saving"
+                                    android:includeFontPadding="false"
+                                    android:paddingHorizontal="6dp"
+                                    android:paddingVertical="2dp"
+                                    android:text="Giá combo"
+                                    android:textColor="#B45309"
+                                    android:textSize="10sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Hàng thống số: 142 lượt xem · 18 lượt lưu · Đang hiển thị -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:text="👁 142 lượt xem"
+                            android:textColor="#64748B"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:includeFontPadding="false"
+                            android:text="♡ 18 lượt lưu"
+                            android:textColor="#64748B"
+                            android:textSize="11sp" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:text="✓ Đang hiển thị"
+                            android:textColor="#059669"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- 2 Nút hành động: Chỉnh sửa & Đánh dấu đã bán -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/btnEditCombo1"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_btn_action_indigo"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:text="✎ Chỉnh sửa"
+                            android:textColor="#3730A3"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/btnMarkSoldCombo1"
+                            android:layout_width="0dp"
+                            android:layout_height="38dp"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_btn_action_indigo"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:text="✓ Đánh dấu đã bán"
+                            android:textColor="#3730A3"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- THẺ COMBO 2: Combo 3 món tân sinh viên CNTT (CẦN SỬA) -->
+                <LinearLayout
+                    android:id="@+id/cardMyCombo2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_demand_item_card"
+                    android:clickable="true"
+                    android:elevation="1dp"
+                    android:focusable="true"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="84dp"
+                            android:layout_height="84dp">
+
+                            <com.google.android.material.imageview.ShapeableImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/img_detail_giai_tich_1"
+                                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Small" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="top|start"
+                                android:layout_margin="4dp"
+                                android:background="@drawable/bg_circle_white"
+                                android:includeFontPadding="false"
+                                android:paddingHorizontal="6dp"
+                                android:paddingVertical="2dp"
+                                android:text="Combo 3 món"
+                                android:textColor="#0F172A"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <RelativeLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/bg_badge_amber_saving"
+                                    android:includeFontPadding="false"
+                                    android:paddingHorizontal="8dp"
+                                    android:paddingVertical="2dp"
+                                    android:text="⚠ Cần sửa"
+                                    android:textColor="#B45309"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold" />
+
+                                <ImageView
+                                    android:id="@+id/btnMenuCombo2"
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:layout_alignParentEnd="true"
+                                    android:background="?attr/selectableItemBackgroundBorderless"
+                                    android:contentDescription="Tùy chọn"
+                                    android:padding="4dp"
+                                    android:src="@drawable/ic_more_vert"
+                                    app:tint="#64748B" />
+                            </RelativeLayout>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:includeFontPadding="false"
+                                android:text="Combo 3 món tân sinh viên CNTT"
+                                android:textColor="#0F172A"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:includeFontPadding="false"
+                                android:text="150.000 đ"
+                                android:textColor="#00875A"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Hộp cảnh báo yêu cầu sửa của QTV -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_badge_red_warning_box"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="10dp">
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_warning_amber"
+                            app:tint="#DC2626" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:includeFontPadding="false"
+                            android:lineSpacingExtra="2dp"
+                            android:text="Quản trị viên yêu cầu sửa: Ảnh món số 2 bị mờ và thiếu phụ kiện sạc đi kèm theo quy định"
+                            android:textColor="#991B1B"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <!-- Nút Sửa và gửi lại -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFixAndResubmitCombo2"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="12dp"
+                        android:includeFontPadding="false"
+                        android:text="  Sửa và gửi lại"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#00693E"
+                        app:cornerRadius="8dp"
+                        app:icon="@drawable/ic_edit_pencil_white"
+                        app:iconGravity="textStart"
+                        app:iconSize="16dp"
+                        app:iconTint="#FFFFFF" />
+                </LinearLayout>
+
+                <!-- THẺ COMBO 3: Combo 2 giáo trình Giải tích & Đại số (ĐÃ BÁN) -->
+                <LinearLayout
+                    android:id="@+id/cardMyCombo3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_demand_item_card"
+                    android:clickable="true"
+                    android:elevation="1dp"
+                    android:focusable="true"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="84dp"
+                            android:layout_height="84dp">
+
+                            <com.google.android.material.imageview.ShapeableImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/img_product_ban_hoc_gap"
+                                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Small" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="top|start"
+                                android:layout_margin="4dp"
+                                android:background="@drawable/bg_circle_white"
+                                android:includeFontPadding="false"
+                                android:paddingHorizontal="6dp"
+                                android:paddingVertical="2dp"
+                                android:text="Combo 2 món"
+                                android:textColor="#0F172A"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <RelativeLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:background="@drawable/bg_badge_indigo_pill"
+                                    android:includeFontPadding="false"
+                                    android:paddingHorizontal="8dp"
+                                    android:paddingVertical="2dp"
+                                    android:text="Đã bán"
+                                    android:textColor="#4338CA"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold" />
+
+                                <ImageView
+                                    android:id="@+id/btnMenuCombo3"
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:layout_alignParentEnd="true"
+                                    android:background="?attr/selectableItemBackgroundBorderless"
+                                    android:contentDescription="Tùy chọn"
+                                    android:padding="4dp"
+                                    android:src="@drawable/ic_more_vert"
+                                    app:tint="#64748B" />
+                            </RelativeLayout>
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:includeFontPadding="false"
+                                android:text="Combo 2 giáo trình Giải tích &amp; Đại số"
+                                android:textColor="#0F172A"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:includeFontPadding="false"
+                                android:text="90.000 đ"
+                                android:textColor="#00875A"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Hàng trạng thái: 86 lượt xem · Đã bán -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:text="👁 86 lượt xem"
+                            android:textColor="#64748B"
+                            android:textSize="11sp" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:text="Đã bán"
+                            android:textColor="#4338CA"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- Nút Đăng lại combo tương tự -->
+                    <TextView
+                        android:id="@+id/btnRelistCombo3"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_btn_action_indigo"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:text="🔄 Đăng lại combo tương tự"
+                        android:textColor="#3730A3"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
             </LinearLayout>
 
         </LinearLayout>

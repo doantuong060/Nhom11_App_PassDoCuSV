@@ -12,6 +12,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.ComboDetailActiveActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.CreateComboStep1Activity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.CreateComboStep3Activity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.product.TrackItemBottomSheetFragment
@@ -34,6 +35,7 @@ class ComboAndDemandsActivity : AppCompatActivity() {
     private lateinit var layoutTabDemandsContent: LinearLayout
     private lateinit var layoutTabCombosContent: LinearLayout
 
+    // Tab 1: Nhu cầu
     private lateinit var chipFilterActive: TextView
     private lateinit var chipFilterBought: TextView
     private lateinit var chipFilterClosed: TextView
@@ -49,8 +51,24 @@ class ComboAndDemandsActivity : AppCompatActivity() {
     private lateinit var btnMenuDemand3: ImageView
     private lateinit var btnMenuDemand4: ImageView
 
-    private lateinit var cardCombo1: LinearLayout
-    private lateinit var cardCombo2: LinearLayout
+    // Tab 2: Combo của tôi
+    private lateinit var chipComboFilterAll: TextView
+    private lateinit var chipComboFilterPending: TextView
+    private lateinit var chipComboFilterSelling: TextView
+    private lateinit var chipComboFilterNeedEdit: TextView
+
+    private lateinit var cardMyCombo1: LinearLayout
+    private lateinit var cardMyCombo2: LinearLayout
+    private lateinit var cardMyCombo3: LinearLayout
+
+    private lateinit var btnMenuCombo1: ImageView
+    private lateinit var btnMenuCombo2: ImageView
+    private lateinit var btnMenuCombo3: ImageView
+
+    private lateinit var btnEditCombo1: TextView
+    private lateinit var btnMarkSoldCombo1: TextView
+    private lateinit var btnFixAndResubmitCombo2: MaterialButton
+    private lateinit var btnRelistCombo3: TextView
 
     private lateinit var btnFabAddDemand: MaterialButton
 
@@ -63,13 +81,9 @@ class ComboAndDemandsActivity : AppCompatActivity() {
         initViews()
         setupListeners()
 
-        // Hỗ trợ mở sẵn tab Combo nếu Intent yêu cầu
+        // Hỗ trợ mở sẵn tab Combo nếu Intent yêu cầu (hoặc mặc định)
         val targetTab = intent.getIntExtra(EXTRA_TARGET_TAB, 0)
-        if (targetTab == 1) {
-            switchToTab(1)
-        } else {
-            switchToTab(0)
-        }
+        switchToTab(targetTab)
     }
 
     private fun initViews() {
@@ -89,6 +103,7 @@ class ComboAndDemandsActivity : AppCompatActivity() {
         layoutTabDemandsContent = findViewById(R.id.layoutTabDemandsContent)
         layoutTabCombosContent = findViewById(R.id.layoutTabCombosContent)
 
+        // Tab 1
         chipFilterActive = findViewById(R.id.chipFilterActive)
         chipFilterBought = findViewById(R.id.chipFilterBought)
         chipFilterClosed = findViewById(R.id.chipFilterClosed)
@@ -104,8 +119,24 @@ class ComboAndDemandsActivity : AppCompatActivity() {
         btnMenuDemand3 = findViewById(R.id.btnMenuDemand3)
         btnMenuDemand4 = findViewById(R.id.btnMenuDemand4)
 
-        cardCombo1 = findViewById(R.id.cardCombo1)
-        cardCombo2 = findViewById(R.id.cardCombo2)
+        // Tab 2
+        chipComboFilterAll = findViewById(R.id.chipComboFilterAll)
+        chipComboFilterPending = findViewById(R.id.chipComboFilterPending)
+        chipComboFilterSelling = findViewById(R.id.chipComboFilterSelling)
+        chipComboFilterNeedEdit = findViewById(R.id.chipComboFilterNeedEdit)
+
+        cardMyCombo1 = findViewById(R.id.cardMyCombo1)
+        cardMyCombo2 = findViewById(R.id.cardMyCombo2)
+        cardMyCombo3 = findViewById(R.id.cardMyCombo3)
+
+        btnMenuCombo1 = findViewById(R.id.btnMenuCombo1)
+        btnMenuCombo2 = findViewById(R.id.btnMenuCombo2)
+        btnMenuCombo3 = findViewById(R.id.btnMenuCombo3)
+
+        btnEditCombo1 = findViewById(R.id.btnEditCombo1)
+        btnMarkSoldCombo1 = findViewById(R.id.btnMarkSoldCombo1)
+        btnFixAndResubmitCombo2 = findViewById(R.id.btnFixAndResubmitCombo2)
+        btnRelistCombo3 = findViewById(R.id.btnRelistCombo3)
 
         btnFabAddDemand = findViewById(R.id.btnFabAddDemand)
     }
@@ -131,18 +162,16 @@ class ComboAndDemandsActivity : AppCompatActivity() {
         tabDemands.setOnClickListener { switchToTab(0) }
         tabCombos.setOnClickListener { switchToTab(1) }
 
-        // Chips lọc
-        chipFilterActive.setOnClickListener { selectFilterChip(chipFilterActive) }
-        chipFilterBought.setOnClickListener { selectFilterChip(chipFilterBought) }
-        chipFilterClosed.setOnClickListener { selectFilterChip(chipFilterClosed) }
+        // === TAB 1: NHU CẦU ===
+        chipFilterActive.setOnClickListener { selectFilterChip(chipFilterActive, listOf(chipFilterActive, chipFilterBought, chipFilterClosed)) }
+        chipFilterBought.setOnClickListener { selectFilterChip(chipFilterBought, listOf(chipFilterActive, chipFilterBought, chipFilterClosed)) }
+        chipFilterClosed.setOnClickListener { selectFilterChip(chipFilterClosed, listOf(chipFilterActive, chipFilterBought, chipFilterClosed)) }
 
-        // Menus của các item nhu cầu
         btnMenuDemand1.setOnClickListener { showDemandOptionsMenu("Giáo trình Giải tích 1") }
         btnMenuDemand2.setOnClickListener { showDemandOptionsMenu("Máy tính Casio fx–580VN X") }
         btnMenuDemand3.setOnClickListener { showDemandOptionsMenu("Bình giữ nhiệt Lock&Lock") }
         btnMenuDemand4.setOnClickListener { showDemandOptionsMenu("Combo tân sinh viên CNTT") }
 
-        // Xem gợi ý món phù hợp
         boxSuggestions1.setOnClickListener {
             Toast.makeText(this, "Đang mở 2 bài đăng pass Giáo trình Giải tích tại KTX Khu A...", Toast.LENGTH_SHORT).show()
         }
@@ -152,13 +181,55 @@ class ComboAndDemandsActivity : AppCompatActivity() {
             trackSheet.show(supportFragmentManager, TrackItemBottomSheetFragment.TAG)
         }
 
-        // Combo xem trước
-        cardCombo1.setOnClickListener {
-            val intent = Intent(this, CreateComboStep3Activity::class.java)
+        // === TAB 2: COMBO CỦA TÔI ===
+        val comboChips = listOf(chipComboFilterAll, chipComboFilterPending, chipComboFilterSelling, chipComboFilterNeedEdit)
+        chipComboFilterAll.setOnClickListener { selectFilterChip(chipComboFilterAll, comboChips) }
+        chipComboFilterPending.setOnClickListener { selectFilterChip(chipComboFilterPending, comboChips) }
+        chipComboFilterSelling.setOnClickListener { selectFilterChip(chipComboFilterSelling, comboChips) }
+        chipComboFilterNeedEdit.setOnClickListener { selectFilterChip(chipComboFilterNeedEdit, comboChips) }
+
+        // Bấm vào Combo 1 mở màn hình Chi tiết combo - Đang bán
+        cardMyCombo1.setOnClickListener {
+            val intent = Intent(this, ComboDetailActiveActivity::class.java)
             startActivity(intent)
         }
-        cardCombo2.setOnClickListener {
-            Toast.makeText(this, "Mở chi tiết Combo đồ phòng trọ KTX (Đang bán)", Toast.LENGTH_SHORT).show()
+
+        btnMenuCombo1.setOnClickListener { showComboOptionsMenu("Combo 4 món góc học tập KTX") }
+        btnMenuCombo2.setOnClickListener { showComboOptionsMenu("Combo 3 món tân sinh viên CNTT") }
+        btnMenuCombo3.setOnClickListener { showComboOptionsMenu("Combo 2 giáo trình Giải tích & Đại số") }
+
+        btnEditCombo1.setOnClickListener {
+            val intent = Intent(this, CreateComboStep1Activity::class.java)
+            startActivity(intent)
+        }
+
+        btnMarkSoldCombo1.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Xác nhận đã bán")
+                .setMessage("Đánh dấu combo này đã giao dịch thành công cho người mua?")
+                .setPositiveButton("Xác nhận") { _, _ ->
+                    Toast.makeText(this, "Đã chuyển trạng thái sang Đã bán!", Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton("Hủy", null)
+                .show()
+        }
+
+        // Nút Sửa và gửi lại (cho combo bị QTV yêu cầu sửa)
+        btnFixAndResubmitCombo2.setOnClickListener {
+            val intent = Intent(this, CreateComboStep1Activity::class.java)
+            startActivity(intent)
+        }
+
+        // Đăng lại combo tương tự
+        btnRelistCombo3.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Đăng lại combo")
+                .setMessage("Tạo bản sao mới từ \"Combo 2 giáo trình Giải tích & Đại số\" và đưa vào danh sách đang bán?")
+                .setPositiveButton("Đăng lại ngay") { _, _ ->
+                    Toast.makeText(this, "Đã đăng lại combo thành công!", Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton("Hủy", null)
+                .show()
         }
 
         // Nút FAB Đăng nhu cầu / Tạo combo
@@ -206,13 +277,12 @@ class ComboAndDemandsActivity : AppCompatActivity() {
             layoutTabDemandsContent.visibility = View.GONE
             layoutTabCombosContent.visibility = View.VISIBLE
 
-            btnFabAddDemand.text = "  Tạo combo mới"
+            btnFabAddDemand.text = "  Tạo combo"
         }
     }
 
-    private fun selectFilterChip(selectedChip: TextView) {
-        val chips = listOf(chipFilterActive, chipFilterBought, chipFilterClosed)
-        for (chip in chips) {
+    private fun selectFilterChip(selectedChip: TextView, allChips: List<TextView>) {
+        for (chip in allChips) {
             if (chip == selectedChip) {
                 chip.setBackgroundResource(R.drawable.bg_track_chip_selected)
                 chip.setTextColor(Color.parseColor("#065F46"))
@@ -221,11 +291,21 @@ class ComboAndDemandsActivity : AppCompatActivity() {
                 chip.setTextColor(Color.parseColor("#334155"))
             }
         }
-        Toast.makeText(this, "Lọc danh sách: ${selectedChip.text}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Lọc: ${selectedChip.text}", Toast.LENGTH_SHORT).show()
     }
 
     private fun showDemandOptionsMenu(title: String) {
         val options = arrayOf("Chỉnh sửa nhu cầu", "Tạm dừng quét thông báo", "Đánh dấu đã mua được", "Chia sẻ nhu cầu", "Hủy theo dõi")
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setItems(options) { _, which ->
+                Toast.makeText(this, "${options[which]}: $title", Toast.LENGTH_SHORT).show()
+            }
+            .show()
+    }
+
+    private fun showComboOptionsMenu(title: String) {
+        val options = arrayOf("Chỉnh sửa combo", "Tạm ẩn bài đăng", "Đánh dấu đã bán", "Chia sẻ liên kết", "Xóa combo")
         AlertDialog.Builder(this)
             .setTitle(title)
             .setItems(options) { _, which ->
