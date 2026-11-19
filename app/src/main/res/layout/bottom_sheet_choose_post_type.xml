@@ -27,8 +27,8 @@
             android:id="@+id/tvHeaderTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_toStartOf="@id/btnClose"
             android:layout_marginEnd="12dp"
+            android:layout_toStartOf="@id/btnClose"
             android:includeFontPadding="false"
             android:text="Bạn muốn đăng gì hôm nay?"
             android:textColor="#0F172A"
@@ -84,13 +84,15 @@
             android:orientation="horizontal"
             android:padding="14dp">
 
-            <!-- Icon Box Green -->
+            <!-- Icon Box -->
             <FrameLayout
+                android:id="@+id/layoutIconSingle"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="@drawable/bg_icon_post_single">
 
                 <ImageView
+                    android:id="@+id/ivIconSingle"
                     android:layout_width="26dp"
                     android:layout_height="26dp"
                     android:layout_gravity="center"
@@ -114,6 +116,7 @@
                     android:orientation="horizontal">
 
                     <TextView
+                        android:id="@+id/tvTitleSingle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:includeFontPadding="false"
@@ -122,23 +125,43 @@
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
-                    <TextView
+                    <!-- Badge Container -->
+                    <LinearLayout
+                        android:id="@+id/layoutBadgeSingle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:background="@drawable/bg_badge_popular"
-                        android:includeFontPadding="false"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingStart="7dp"
                         android:paddingTop="2dp"
                         android:paddingEnd="7dp"
-                        android:paddingBottom="2dp"
-                        android:text="Phổ biến"
-                        android:textColor="#16A34A"
-                        android:textSize="10.5sp"
-                        android:textStyle="bold" />
+                        android:paddingBottom="2dp">
+
+                        <ImageView
+                            android:id="@+id/ivLockSingle"
+                            android:layout_width="12dp"
+                            android:layout_height="12dp"
+                            android:layout_marginEnd="3dp"
+                            android:src="@drawable/ic_lock_small"
+                            android:visibility="gone"
+                            app:tint="#64748B" />
+
+                        <TextView
+                            android:id="@+id/tvBadgeSingle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:text="Phổ biến"
+                            android:textColor="#16A34A"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvDescSingle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -151,6 +174,7 @@
 
             <!-- Chevron Right -->
             <ImageView
+                android:id="@+id/ivChevronSingle"
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:contentDescription="Tiếp tục"
@@ -181,13 +205,15 @@
             android:orientation="horizontal"
             android:padding="14dp">
 
-            <!-- Icon Box Orange -->
+            <!-- Icon Box -->
             <FrameLayout
+                android:id="@+id/layoutIconCombo"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="@drawable/bg_icon_post_combo">
 
                 <ImageView
+                    android:id="@+id/ivIconCombo"
                     android:layout_width="26dp"
                     android:layout_height="26dp"
                     android:layout_gravity="center"
@@ -211,6 +237,7 @@
                     android:orientation="horizontal">
 
                     <TextView
+                        android:id="@+id/tvTitleCombo"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:includeFontPadding="false"
@@ -219,23 +246,43 @@
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
-                    <TextView
+                    <!-- Badge Container -->
+                    <LinearLayout
+                        android:id="@+id/layoutBadgeCombo"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:background="@drawable/bg_badge_combo"
-                        android:includeFontPadding="false"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingStart="7dp"
                         android:paddingTop="2dp"
                         android:paddingEnd="7dp"
-                        android:paddingBottom="2dp"
-                        android:text="Mới · Thanh lý nhanh"
-                        android:textColor="#C2410C"
-                        android:textSize="10.5sp"
-                        android:textStyle="bold" />
+                        android:paddingBottom="2dp">
+
+                        <ImageView
+                            android:id="@+id/ivLockCombo"
+                            android:layout_width="12dp"
+                            android:layout_height="12dp"
+                            android:layout_marginEnd="3dp"
+                            android:src="@drawable/ic_lock_small"
+                            android:visibility="gone"
+                            app:tint="#64748B" />
+
+                        <TextView
+                            android:id="@+id/tvBadgeCombo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:text="Mới · Thanh lý nhanh"
+                            android:textColor="#C2410C"
+                            android:textSize="10.5sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvDescCombo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -248,6 +295,7 @@
 
             <!-- Chevron Right -->
             <ImageView
+                android:id="@+id/ivChevronCombo"
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:contentDescription="Tiếp tục"
@@ -256,7 +304,83 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- 6. OPTION 3: ĐĂNG NHU CẦU CẦN MUA -->
+    <!-- 6. SPECIAL VERIFICATION ALERT BANNER (CHƯA XÁC MINH SINH VIÊN) -->
+    <LinearLayout
+        android:id="@+id/bannerVerification"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_banner_verification"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="12dp"
+        android:visibility="visible">
+
+        <!-- ID Card Icon Box -->
+        <FrameLayout
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_icon_id_card">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:contentDescription="Thẻ sinh viên"
+                android:src="@drawable/ic_id_card" />
+        </FrameLayout>
+
+        <!-- Banner Text -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="Cần xác minh sinh viên để"
+                android:textColor="#065F46"
+                android:textSize="13.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:includeFontPadding="false"
+                android:text="Mở khóa toàn bộ tính năng đăng tin"
+                android:textColor="#047857"
+                android:textSize="11.5sp" />
+        </LinearLayout>
+
+        <!-- Button Xác minh ngay -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnVerifyNow"
+            style="@style/Widget.MaterialComponents.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:includeFontPadding="false"
+            android:minHeight="34dp"
+            android:paddingStart="12dp"
+            android:paddingTop="0dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="0dp"
+            android:text="Xác minh ngay"
+            android:textAllCaps="false"
+            android:textColor="@android:color/white"
+            android:textSize="11.5sp"
+            android:textStyle="bold"
+            app:backgroundTint="#059669"
+            app:cornerRadius="17dp"
+            app:elevation="0dp" />
+    </LinearLayout>
+
+    <!-- 7. OPTION 3: ĐĂNG NHU CẦU CẦN MUA (LUÔN KHẢ DỤNG) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardPostBuyerRequest"
         android:layout_width="match_parent"
@@ -280,11 +404,13 @@
 
             <!-- Icon Box Indigo/Purple -->
             <FrameLayout
+                android:id="@+id/layoutIconBuyerReq"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="@drawable/bg_icon_post_buyer_req">
 
                 <ImageView
+                    android:id="@+id/ivIconBuyerReq"
                     android:layout_width="26dp"
                     android:layout_height="26dp"
                     android:layout_gravity="center"
@@ -308,6 +434,7 @@
                     android:orientation="horizontal">
 
                     <TextView
+                        android:id="@+id/tvTitleBuyerReq"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:includeFontPadding="false"
@@ -317,6 +444,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvBadgeBuyerReq"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
@@ -333,6 +461,7 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvDescBuyerReq"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -345,6 +474,7 @@
 
             <!-- Chevron Right -->
             <ImageView
+                android:id="@+id/ivChevronBuyerReq"
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:contentDescription="Tiếp tục"
@@ -353,7 +483,7 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- 7. CANCEL BUTTON -->
+    <!-- 8. CANCEL BUTTON -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCancel"
         style="@style/Widget.MaterialComponents.Button"
@@ -370,7 +500,7 @@
         app:cornerRadius="24dp"
         app:elevation="0dp" />
 
-    <!-- 8. FOOTER: TRUST & SAFETY BADGE -->
+    <!-- 9. FOOTER: TRUST & SAFETY BADGE -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
