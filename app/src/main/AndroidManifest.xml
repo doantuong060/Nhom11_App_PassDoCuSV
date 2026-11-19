@@ -66,6 +66,11 @@
             android:name=".ui.combo.CreateComboStep2Activity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.combo.CreateComboStep3Activity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
