@@ -53,7 +53,7 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.nav_sell -> {
-                    val bottomSheet = ChoosePostTypeBottomSheetFragment.newInstance()
+                    val bottomSheet = ChoosePostTypeBottomSheetFragment.newInstance(isVerified = true)
                     bottomSheet.onPostSingleSelected = {
                         loadFragment(PostProductFragment.newInstance())
                         binding.bottomNavigation.menu.findItem(R.id.nav_sell)?.isChecked = true

@@ -16,6 +16,7 @@ import vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.ComboDetailActiveActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.CreateComboStep1Activity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.CreateComboStep3Activity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.product.TrackItemBottomSheetFragment
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.review.TransactionReviewActivity
 
 class ComboAndDemandsActivity : AppCompatActivity() {
 
@@ -82,6 +83,13 @@ class ComboAndDemandsActivity : AppCompatActivity() {
         setupListeners()
 
         // Hỗ trợ mở sẵn tab Combo nếu Intent yêu cầu (hoặc mặc định)
+        val targetTab = intent.getIntExtra(EXTRA_TARGET_TAB, 0)
+        switchToTab(targetTab)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
         val targetTab = intent.getIntExtra(EXTRA_TARGET_TAB, 0)
         switchToTab(targetTab)
     }
@@ -167,25 +175,21 @@ class ComboAndDemandsActivity : AppCompatActivity() {
         chipFilterBought.setOnClickListener { selectFilterChip(chipFilterBought, listOf(chipFilterActive, chipFilterBought, chipFilterClosed)) }
         chipFilterClosed.setOnClickListener { selectFilterChip(chipFilterClosed, listOf(chipFilterActive, chipFilterBought, chipFilterClosed)) }
 
-        cardDemand1.setOnClickListener {
+        val openDemandDetail = View.OnClickListener {
             val intent = Intent(this, DemandDetailActivity::class.java)
             startActivity(intent)
         }
+
+        cardDemand1.setOnClickListener(openDemandDetail)
+        cardDemand2.setOnClickListener(openDemandDetail)
+        cardDemand3.setOnClickListener(openDemandDetail)
+        cardDemand4.setOnClickListener(openDemandDetail)
+        boxSuggestions1.setOnClickListener(openDemandDetail)
 
         btnMenuDemand1.setOnClickListener { showDemandOptionsMenu("Giáo trình Giải tích 1") }
         btnMenuDemand2.setOnClickListener { showDemandOptionsMenu("Máy tính Casio fx–580VN X") }
         btnMenuDemand3.setOnClickListener { showDemandOptionsMenu("Bình giữ nhiệt Lock&Lock") }
         btnMenuDemand4.setOnClickListener { showDemandOptionsMenu("Combo tân sinh viên CNTT") }
-
-        boxSuggestions1.setOnClickListener {
-            val intent = Intent(this, DemandDetailActivity::class.java)
-            startActivity(intent)
-        }
-
-        cardDemand2.setOnClickListener {
-            val trackSheet = TrackItemBottomSheetFragment.newInstance()
-            trackSheet.show(supportFragmentManager, TrackItemBottomSheetFragment.TAG)
-        }
 
         // === TAB 2: COMBO CỦA TÔI ===
         val comboChips = listOf(chipComboFilterAll, chipComboFilterPending, chipComboFilterSelling, chipComboFilterNeedEdit)
@@ -205,19 +209,17 @@ class ComboAndDemandsActivity : AppCompatActivity() {
         btnMenuCombo3.setOnClickListener { showComboOptionsMenu("Combo 2 giáo trình Giải tích & Đại số") }
 
         btnEditCombo1.setOnClickListener {
-            val intent = Intent(this, CreateComboStep1Activity::class.java)
+            val intent = Intent(this, ComboDetailActiveActivity::class.java)
             startActivity(intent)
         }
 
         btnMarkSoldCombo1.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle("Xác nhận đã bán")
-                .setMessage("Đánh dấu combo này đã giao dịch thành công cho người mua?")
-                .setPositiveButton("Xác nhận") { _, _ ->
-                    Toast.makeText(this, "Đã chuyển trạng thái sang Đã bán!", Toast.LENGTH_SHORT).show()
-                }
-                .setNegativeButton("Hủy", null)
-                .show()
+            val intent = Intent(this, TransactionReviewActivity::class.java).apply {
+                putExtra(TransactionReviewActivity.EXTRA_PRODUCT_TITLE, "Combo 4 món góc học tập KTX")
+                putExtra(TransactionReviewActivity.EXTRA_PRODUCT_PRICE, "220.000đ")
+                putExtra(TransactionReviewActivity.EXTRA_PARTNER_NAME, "Trần Hoàng Nam")
+            }
+            startActivity(intent)
         }
 
         // Nút Sửa và gửi lại (cho combo bị QTV yêu cầu sửa)

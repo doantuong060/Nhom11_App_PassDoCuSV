@@ -24,8 +24,8 @@ class ChoosePostTypeBottomSheetFragment : BottomSheetDialogFragment() {
     private var _binding: BottomSheetChoosePostTypeBinding? = null
     private val binding get() = _binding!!
 
-    // Mặc định false khớp với màn hình "Bảng chọn hình thức đăng tin - Chưa xác minh"
-    private var isVerified: Boolean = false
+    // Mặc định true (khớp 100% với giao diện đã xác minh trong Ảnh 1)
+    private var isVerified: Boolean = true
 
     var onPostSingleSelected: (() -> Unit)? = null
     var onPostComboSelected: (() -> Unit)? = null
@@ -33,7 +33,7 @@ class ChoosePostTypeBottomSheetFragment : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        isVerified = arguments?.getBoolean(ARG_IS_VERIFIED) ?: false
+        isVerified = arguments?.getBoolean(ARG_IS_VERIFIED) ?: true
     }
 
     override fun getTheme(): Int = R.style.CustomBottomSheetDialogTheme
@@ -79,13 +79,6 @@ class ChoosePostTypeBottomSheetFragment : BottomSheetDialogFragment() {
         // 1. Tùy chọn: Đăng một món
         binding.cardPostSingle.setOnClickListener {
             dismiss()
-            if (!isVerified) {
-                Toast.makeText(
-                    requireContext(),
-                    "Đang mở màn hình Đăng một món (Demo)...",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
             onPostSingleSelected?.invoke()
         }
 
@@ -171,7 +164,7 @@ class ChoosePostTypeBottomSheetFragment : BottomSheetDialogFragment() {
         const val TAG = "ChoosePostTypeBottomSheet"
         private const val ARG_IS_VERIFIED = "arg_is_verified"
 
-        fun newInstance(isVerified: Boolean = false): ChoosePostTypeBottomSheetFragment {
+        fun newInstance(isVerified: Boolean = true): ChoosePostTypeBottomSheetFragment {
             val fragment = ChoosePostTypeBottomSheetFragment()
             val args = Bundle().apply {
                 putBoolean(ARG_IS_VERIFIED, isVerified)
