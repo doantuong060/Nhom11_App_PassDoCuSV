@@ -14,6 +14,7 @@ import androidx.viewpager2.widget.ViewPager2
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityProductDetailBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemDetailGalleryImageBinding
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.appointment.ScheduleAppointmentBottomSheetFragment
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.chat.DirectChatActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.profile.SellerProfileActivity
 import java.text.DecimalFormat
@@ -152,6 +153,12 @@ class ProductDetailActivity : AppCompatActivity() {
                 putExtra("extra_product_title", binding.tvDetailTitle.text.toString())
             }
             startActivity(intent)
+        }
+
+        binding.btnContactSeller.setOnLongClickListener {
+            val sheet = ScheduleAppointmentBottomSheetFragment.newInstance()
+            sheet.show(supportFragmentManager, ScheduleAppointmentBottomSheetFragment.TAG)
+            true
         }
 
         binding.btnMoreMenu.setOnClickListener {

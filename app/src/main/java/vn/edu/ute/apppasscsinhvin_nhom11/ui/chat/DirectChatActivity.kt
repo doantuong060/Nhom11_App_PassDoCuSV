@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityDirectChatBinding
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.appointment.ScheduleAppointmentBottomSheetFragment
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity
 
 class DirectChatActivity : AppCompatActivity() {
@@ -115,17 +116,17 @@ class DirectChatActivity : AppCompatActivity() {
         }
 
         binding.btnRescheduleAppointmentInChat.setOnClickListener {
-            val times = arrayOf("16:30 Hôm nay", "17:00 Hôm nay", "Trưa mai (11h30 tại Căn tin KTX)")
-            AlertDialog.Builder(this)
-                .setTitle("Chọn giờ hẹn mới")
-                .setItems(times) { _, which ->
-                    binding.tvAppointmentTime.text = "🕒 ${times[which]}"
-                    binding.tvAppointmentStatusTag.text = "● Chờ xác nhận lại"
-                    Toast.makeText(this, "Đã đề xuất đổi giờ sang: ${times[which]}", Toast.LENGTH_SHORT).show()
-                    sendBubble("Nam ơi, mình đổi giờ hẹn sang ${times[which]} được không bạn?")
-                }
-                .setNegativeButton("Hủy", null)
-                .show()
+            val sheet = ScheduleAppointmentBottomSheetFragment.newInstance()
+            sheet.onAppointmentSent = { date, time, location, note ->
+                binding.tvAppointmentTime.text = "🕒 $time $date"
+                binding.tvAppointmentDetailChat.text = "📍 $location"
+                binding.tvAppointmentStatusTag.text = "● Chờ xác nhận"
+                binding.tvAppointmentStatusTag.backgroundTintList =
+                    android.content.res.ColorStateList.valueOf(Color.parseColor("#FEF3C7"))
+                binding.tvAppointmentStatusTag.setTextColor(Color.parseColor("#B45309"))
+                sendBubble("Nam ơi, mình hẹn gặp lúc $time ($date) tại $location nhé! ${if (note.isNotEmpty()) "Ghi chú: $note" else ""}")
+            }
+            sheet.show(supportFragmentManager, ScheduleAppointmentBottomSheetFragment.TAG)
         }
 
         binding.btnDeclineAppointmentInChat.setOnClickListener {
@@ -147,7 +148,17 @@ class DirectChatActivity : AppCompatActivity() {
 
         // Quick Reply Chips
         binding.chipAppointment.setOnClickListener {
-            sendBubble("📅 Chiều nay bạn có tiện hẹn gặp ở sảnh KTX không?")
+            val sheet = ScheduleAppointmentBottomSheetFragment.newInstance()
+            sheet.onAppointmentSent = { date, time, location, note ->
+                binding.tvAppointmentTime.text = "🕒 $time $date"
+                binding.tvAppointmentDetailChat.text = "📍 $location"
+                binding.tvAppointmentStatusTag.text = "● Chờ xác nhận"
+                binding.tvAppointmentStatusTag.backgroundTintList =
+                    android.content.res.ColorStateList.valueOf(Color.parseColor("#FEF3C7"))
+                binding.tvAppointmentStatusTag.setTextColor(Color.parseColor("#B45309"))
+                sendBubble("Nam ơi, mình hẹn gặp lúc $time ($date) tại $location nhé! ${if (note.isNotEmpty()) "Ghi chú: $note" else ""}")
+            }
+            sheet.show(supportFragmentManager, ScheduleAppointmentBottomSheetFragment.TAG)
         }
 
         binding.chipStock.setOnClickListener {
@@ -160,7 +171,36 @@ class DirectChatActivity : AppCompatActivity() {
 
         // Attachments
         binding.btnAddAttachment.setOnClickListener {
-            Toast.makeText(this, "Chọn file tài liệu hoặc vị trí KTX đính kèm...", Toast.LENGTH_SHORT).show()
+            val attachOptions = arrayOf(
+                "📅 Đặt lịch hẹn giao dịch (Chọn giờ KTX)",
+                "📍 Chia sẻ vị trí điểm hẹn an toàn",
+                "📷 Gửi ảnh thẻ SV xác minh",
+                "📄 Gửi tài liệu đính kèm"
+            )
+            AlertDialog.Builder(this)
+                .setTitle("Đính kèm giao dịch")
+                .setItems(attachOptions) { _, which ->
+                    when (which) {
+                        0 -> {
+                            val sheet = ScheduleAppointmentBottomSheetFragment.newInstance()
+                            sheet.onAppointmentSent = { date, time, location, note ->
+                                binding.tvAppointmentTime.text = "🕒 $time $date"
+                                binding.tvAppointmentDetailChat.text = "📍 $location"
+                                binding.tvAppointmentStatusTag.text = "● Chờ xác nhận"
+                                binding.tvAppointmentStatusTag.backgroundTintList =
+                                    android.content.res.ColorStateList.valueOf(Color.parseColor("#FEF3C7"))
+                                binding.tvAppointmentStatusTag.setTextColor(Color.parseColor("#B45309"))
+                                sendBubble("Nam ơi, mình hẹn gặp lúc $time ($date) tại $location nhé! ${if (note.isNotEmpty()) "Ghi chú: $note" else ""}")
+                            }
+                            sheet.show(supportFragmentManager, ScheduleAppointmentBottomSheetFragment.TAG)
+                        }
+                        1 -> sendBubble("📍 Mình đang ở: Sảnh KTX Khu A – gần bàn bảo vệ")
+                        2 -> Toast.makeText(this, "Mở thư viện ảnh thẻ sinh viên...", Toast.LENGTH_SHORT).show()
+                        3 -> Toast.makeText(this, "Chọn file tài liệu đề cương...", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                .setNegativeButton("Hủy", null)
+                .show()
         }
 
         binding.btnAttachGallery.setOnClickListener {
