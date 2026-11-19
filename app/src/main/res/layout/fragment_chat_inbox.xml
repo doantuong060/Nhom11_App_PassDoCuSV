@@ -210,18 +210,21 @@
                 android:text="Tất cả (7)" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipChatBuying"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Đang mua (3)" />
+                android:text="Đang mua (2)" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipChatSelling"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Đang bán (4)" />
+                android:text="Đang bán (2)" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipChatAppointments"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

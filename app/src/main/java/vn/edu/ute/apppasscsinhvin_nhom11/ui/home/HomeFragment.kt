@@ -262,6 +262,22 @@ class HomeFragment : Fragment() {
             val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerificationActivity::class.java)
             startActivity(intent)
         }
+        binding.layoutVerificationBanner.setOnClickListener {
+            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerificationActivity::class.java)
+            startActivity(intent)
+        }
+
+        // Green promo banner (Tuần lễ đồng hành)
+        binding.layoutGreenBanner.setOnClickListener {
+            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.ComboAndDemandsActivity::class.java)
+            startActivity(intent)
+        }
+
+        // Filter chip in section header
+        binding.layoutFilterChip.setOnClickListener {
+            val filterBottomSheet = vn.edu.ute.apppasscsinhvin_nhom11.ui.search.FilterBottomSheetFragment.newInstance()
+            filterBottomSheet.show(parentFragmentManager, "FilterBottomSheet")
+        }
 
         // Campus selector
         binding.layoutCampusSelector.setOnClickListener {

@@ -72,7 +72,7 @@ class DirectChatActivity : AppCompatActivity() {
                 .setTitle("Tùy chọn cuộc trò chuyện")
                 .setItems(options) { _, which ->
                     when (which) {
-                        0 -> Toast.makeText(this, "Mở trang cá nhân: Trần Hoàng Nam", Toast.LENGTH_SHORT).show()
+                        0 -> startActivity(Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.profile.SellerProfileActivity::class.java))
                         1 -> Toast.makeText(this, "Đã ghim đoạn chat lên đầu danh sách!", Toast.LENGTH_SHORT).show()
                         2 -> Toast.makeText(this, "Đã tắt thông báo tin nhắn", Toast.LENGTH_SHORT).show()
                         3 -> Toast.makeText(this, "Đã gửi yêu cầu kiểm tra tài khoản người bán", Toast.LENGTH_SHORT).show()
@@ -83,7 +83,7 @@ class DirectChatActivity : AppCompatActivity() {
         }
 
         binding.btnChatUserProfile.setOnClickListener {
-            Toast.makeText(this, "Hồ sơ sinh viên: Trần Hoàng Nam (K66 - ĐH Bách Khoa)", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.profile.SellerProfileActivity::class.java))
         }
 
         // Xem tin chi tiết

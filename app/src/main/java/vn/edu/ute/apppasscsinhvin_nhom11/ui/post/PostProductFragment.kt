@@ -56,7 +56,28 @@ class PostProductFragment : Fragment() {
 
         setupCategorySelection()
         setupPhotoEvents()
+        setupFreeSwitch()
         setupSubmitEvents()
+    }
+
+    private fun setupFreeSwitch() {
+        binding.switchGiveFree.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                binding.etPostPrice.setText("0")
+                binding.etPostPrice.isEnabled = false
+                Toast.makeText(requireContext(), "🎁 Đã bật chế độ Tặng miễn phí 0đ cho sinh viên!", Toast.LENGTH_SHORT).show()
+            } else {
+                binding.etPostPrice.isEnabled = true
+                val restoredPrice = when (currentSelectedCategory) {
+                    "BOOKS" -> "45000"
+                    "TECH" -> "320000"
+                    "DORM" -> "180000"
+                    "TOOLS" -> "220000"
+                    else -> "50000"
+                }
+                binding.etPostPrice.setText(restoredPrice)
+            }
+        }
     }
 
     private fun setupCategorySelection() {

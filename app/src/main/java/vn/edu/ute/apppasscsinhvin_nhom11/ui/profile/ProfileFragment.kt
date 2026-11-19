@@ -85,6 +85,17 @@ class ProfileFragment : Fragment() {
         }
         binding.menuReviews.setOnClickListener(openReviews)
         binding.cardBentoRating.setOnClickListener(openReviews)
+        binding.cardBentoFeedback.setOnClickListener(openReviews)
+
+        // Bento Listings -> MyListingsActivity
+        binding.cardBentoListings.setOnClickListener {
+            startActivity(Intent(requireContext(), MyListingsActivity::class.java))
+        }
+
+        // Bento Response Time -> Toast
+        binding.cardBentoResponse.setOnClickListener {
+            Toast.makeText(requireContext(), "Tốc độ phản hồi trung bình: ~5 phút (Rất nhanh)", Toast.LENGTH_SHORT).show()
+        }
 
         // Địa chỉ KTX
         binding.menuAddressDorm.setOnClickListener {
@@ -103,9 +114,9 @@ class ProfileFragment : Fragment() {
             startActivity(intent)
         }
 
-        // Cài đặt
+        // Cài đặt -> Mở cài đặt tài khoản bảo mật
         binding.btnSettings.setOnClickListener {
-            Toast.makeText(requireContext(), "Mở Cài đặt ứng dụng", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(requireContext(), AccountSecurityActivity::class.java))
         }
 
         // Đăng xuất

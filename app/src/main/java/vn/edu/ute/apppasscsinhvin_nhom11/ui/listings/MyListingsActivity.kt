@@ -373,12 +373,12 @@ class MyListingsActivity : AppCompatActivity() {
                 itemBinding.btnActionSecondary.text = item.btnSecondaryText
                 item.btnSecondaryIconRes?.let { itemBinding.btnActionSecondary.setIconResource(it) }
                 itemBinding.btnActionSecondary.setOnClickListener {
-                    if (item.btnSecondaryText == "Sửa tin" && (item.id == "3" || item.title.contains("Đèn bàn") || item.statusTab == "REVISION")) {
-                        val intent = Intent(this, EditListingActivity::class.java)
-                        startActivity(intent)
-                    } else {
-                        Toast.makeText(this, "${item.btnSecondaryText}: ${item.title}", Toast.LENGTH_SHORT).show()
+                    val intent = Intent(this, EditListingActivity::class.java).apply {
+                        putExtra("EXTRA_LISTING_ID", item.id)
+                        putExtra("EXTRA_LISTING_TITLE", item.title)
+                        putExtra("EXTRA_LISTING_PRICE", item.price)
                     }
+                    startActivity(intent)
                 }
             } else {
                 itemBinding.btnActionSecondary.visibility = View.GONE
@@ -407,6 +407,16 @@ class MyListingsActivity : AppCompatActivity() {
             // Options menu click
             itemBinding.btnListingOptions.setOnClickListener {
                 Toast.makeText(this, "Tùy chọn bài viết: ${item.title}", Toast.LENGTH_SHORT).show()
+            }
+
+            // Click card to view details
+            itemBinding.root.setOnClickListener {
+                val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity::class.java).apply {
+                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_TITLE, item.title)
+                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_CONDITION, item.badgeText)
+                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_IMAGE_RES, item.imageRes)
+                }
+                startActivity(intent)
             }
 
             binding.containerMyListings.addView(itemBinding.root)

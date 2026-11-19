@@ -172,17 +172,39 @@ class ProductDetailActivity : AppCompatActivity() {
         }
 
         binding.cardRel1.setOnClickListener {
-            Toast.makeText(this, "Xem: Giáo trình Đại số tuyến tính", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, ProductDetailActivity::class.java).apply {
+                putExtra(EXTRA_TITLE, "Giáo trình Đại số tuyến tính")
+                putExtra(EXTRA_PRICE, 45000L)
+                putExtra(EXTRA_ORIGINAL_PRICE, 90000L)
+                putExtra(EXTRA_CONDITION, "Mới 90%")
+                putExtra(EXTRA_LOCATION, "KTX Khu A")
+                putExtra(EXTRA_IMAGE_RES, R.drawable.img_search_res_1)
+            }
+            startActivity(intent)
         }
         binding.cardRel2.setOnClickListener {
             val trackBottomSheet = TrackItemBottomSheetFragment.newInstance()
             trackBottomSheet.show(supportFragmentManager, TrackItemBottomSheetFragment.TAG)
         }
         binding.cardRel3.setOnClickListener {
-            Toast.makeText(this, "Xem: Vở bài tập Vật lý đại cương 1 (🎁 Tặng 0đ)", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, ProductDetailActivity::class.java).apply {
+                putExtra(EXTRA_TITLE, "Vở bài tập Vật lý đại cương 1")
+                putExtra(EXTRA_PRICE, 0L)
+                putExtra(EXTRA_CONDITION, "Tặng 0đ")
+                putExtra(EXTRA_LOCATION, "Cổng KTX")
+                putExtra(EXTRA_IMAGE_RES, R.drawable.img_product_tai_lieu_triet)
+            }
+            startActivity(intent)
         }
         binding.cardRel4.setOnClickListener {
-            Toast.makeText(this, "Xem: Combo Đề thi & Đáp án Giải tích", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, ProductDetailActivity::class.java).apply {
+                putExtra(EXTRA_TITLE, "Combo Đề thi & Đáp án Giải tích")
+                putExtra(EXTRA_PRICE, 35000L)
+                putExtra(EXTRA_CONDITION, "Tốt")
+                putExtra(EXTRA_LOCATION, "Thư viện trung tâm")
+                putExtra(EXTRA_IMAGE_RES, R.drawable.img_search_res_5)
+            }
+            startActivity(intent)
         }
     }
 

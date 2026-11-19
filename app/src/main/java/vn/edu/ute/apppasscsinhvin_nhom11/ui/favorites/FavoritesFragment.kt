@@ -37,6 +37,10 @@ class FavoritesFragment : Fragment() {
 
         setupFavoriteList()
         setupFilterChips()
+
+        binding.btnFavExploreNow.setOnClickListener {
+            (activity as? vn.edu.ute.apppasscsinhvin_nhom11.MainActivity)?.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNavigation)?.selectedItemId = R.id.nav_home
+        }
     }
 
     private fun setupFavoriteList() {

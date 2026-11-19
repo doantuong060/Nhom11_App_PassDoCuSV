@@ -78,13 +78,18 @@ class ChatInboxFragment : Fragment() {
             startActivity(intent)
         }
 
-        setupChatThreads()
+        binding.chipChatAll.setOnClickListener { setupChatThreads(sampleChats) }
+        binding.chipChatBuying.setOnClickListener { setupChatThreads(sampleChats.take(2)) }
+        binding.chipChatSelling.setOnClickListener { setupChatThreads(sampleChats.takeLast(2)) }
+        binding.chipChatAppointments.setOnClickListener { setupChatThreads(sampleChats.filter { it.hasAppointment }) }
+
+        setupChatThreads(sampleChats)
     }
 
-    private fun setupChatThreads() {
+    private fun setupChatThreads(chats: List<ChatThreadItem>) {
         binding.containerChatThreads.removeAllViews()
 
-        for (item in sampleChats) {
+        for (item in chats) {
             val itemBinding = ItemChatThreadBinding.inflate(LayoutInflater.from(requireContext()), binding.containerChatThreads, false)
             itemBinding.tvSenderName.text = item.name
             itemBinding.ivSenderAvatar.setImageResource(item.avatarRes)

@@ -289,11 +289,15 @@
 
                 <!-- Bento 2: Active Listings -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardBentoListings"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"
                     android:layout_marginStart="4dp"
                     android:layout_marginBottom="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="1dp"
@@ -346,10 +350,14 @@
 
                 <!-- Bento 3: Positive Feedback -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardBentoFeedback"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"
                     android:layout_marginEnd="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="1dp"
@@ -402,10 +410,14 @@
 
                 <!-- Bento 4: Response Time -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardBentoResponse"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"
                     android:layout_marginStart="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="1dp"

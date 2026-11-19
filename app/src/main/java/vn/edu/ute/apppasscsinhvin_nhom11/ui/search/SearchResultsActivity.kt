@@ -224,7 +224,8 @@ class SearchResultsActivity : AppCompatActivity() {
         }
 
         binding.btnFallbackPostRequest.setOnClickListener {
-            Toast.makeText(this, "Mở giao diện Đăng tin tìm đồ sinh viên", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.PostBuyDemandActivity::class.java)
+            startActivity(intent)
         }
     }
 

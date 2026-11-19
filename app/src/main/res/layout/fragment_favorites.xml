@@ -205,6 +205,16 @@
                     android:text="Thả tim những món đồ bạn quan tâm để xem lại sau nhé!"
                     android:textColor="#6D7A71"
                     android:textSize="13sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFavExploreNow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:backgroundTint="#0D6C4B"
+                    android:text="Khám phá ngay"
+                    android:textColor="#FFFFFF"
+                    app:cornerRadius="10dp" />
             </LinearLayout>
 
         </LinearLayout>
