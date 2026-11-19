@@ -78,34 +78,25 @@ class ChoosePostTypeBottomSheetFragment : BottomSheetDialogFragment() {
 
         // 1. Tùy chọn: Đăng một món
         binding.cardPostSingle.setOnClickListener {
+            dismiss()
             if (!isVerified) {
                 Toast.makeText(
                     requireContext(),
-                    "🔒 Cần xác minh thẻ sinh viên để đăng bán món này!",
+                    "Đang mở màn hình Đăng một món (Demo)...",
                     Toast.LENGTH_SHORT
                 ).show()
-            } else {
-                dismiss()
-                onPostSingleSelected?.invoke()
             }
+            onPostSingleSelected?.invoke()
         }
 
-        // 2. Tùy chọn: Tạo combo
+        // 2. Tùy chọn: Tạo combo (Mở trực tiếp màn hình Tạo Combo Bước 1)
         binding.cardPostCombo.setOnClickListener {
-            if (!isVerified) {
-                Toast.makeText(
-                    requireContext(),
-                    "🔒 Cần xác minh thẻ sinh viên để tạo combo thanh lý đồ!",
-                    Toast.LENGTH_SHORT
-                ).show()
+            dismiss()
+            if (onPostComboSelected != null) {
+                onPostComboSelected?.invoke()
             } else {
-                dismiss()
-                if (onPostComboSelected != null) {
-                    onPostComboSelected?.invoke()
-                } else {
-                    val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.CreateComboStep1Activity::class.java)
-                    startActivity(intent)
-                }
+                val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.CreateComboStep1Activity::class.java)
+                startActivity(intent)
             }
         }
 
