@@ -15,6 +15,7 @@ import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityProductDetailBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemDetailGalleryImageBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.chat.DirectChatActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.profile.SellerProfileActivity
 import java.text.DecimalFormat
 
 class ProductDetailActivity : AppCompatActivity() {
@@ -140,7 +141,8 @@ class ProductDetailActivity : AppCompatActivity() {
 
         // Seller profile
         binding.btnViewSellerProfile.setOnClickListener {
-            Toast.makeText(this, "Mở Hồ sơ người bán: Trần Hoàng Nam (K66 CNTT)", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, SellerProfileActivity::class.java)
+            startActivity(intent)
         }
 
         // Contact Seller
