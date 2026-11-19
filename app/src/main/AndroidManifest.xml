@@ -191,6 +191,12 @@
             android:name=".ui.help.HelpAndCommunityGuidelinesActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.review.TransactionReviewActivity"
+            android:exported="false"
+            android:theme="@style/Theme.TransparentModalActivity"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

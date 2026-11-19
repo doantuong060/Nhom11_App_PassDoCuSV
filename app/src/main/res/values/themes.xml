@@ -66,4 +66,12 @@
     <style name="CustomBottomSheetStyle" parent="Widget.Design.BottomSheet.Modal">
         <item name="android:background">@android:color/transparent</item>
     </style>
+
+    <!-- Translucent Modal Activity Theme for Bottom-Sheet Lookalike Activities -->
+    <style name="Theme.TransparentModalActivity" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">#80000000</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:statusBarColor">#80000000</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+    </style>
 </resources>

@@ -79,4 +79,11 @@ class MainActivity : AppCompatActivity() {
             .replace(R.id.fragmentContainer, fragment)
             .commit()
     }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val targetTab = intent.getIntExtra("EXTRA_TARGET_TAB", R.id.nav_home)
+        binding.bottomNavigation.selectedItemId = targetTab
+    }
 }

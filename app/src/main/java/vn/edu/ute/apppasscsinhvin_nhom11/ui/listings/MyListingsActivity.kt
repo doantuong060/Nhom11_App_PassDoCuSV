@@ -19,6 +19,7 @@ import com.google.android.material.card.MaterialCardView
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityMyListingsBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemMyListingBinding
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.review.TransactionReviewActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.search.FilterBottomSheetFragment
 
 class MyListingsActivity : AppCompatActivity() {
@@ -473,7 +474,6 @@ class MyListingsActivity : AppCompatActivity() {
         btnCancelMarkSold?.setOnClickListener { dialog.dismiss() }
 
         btnConfirmMarkSold?.setOnClickListener {
-            Toast.makeText(this, "✓ Đã đánh dấu bán thành công cho $selectedBuyerName!", Toast.LENGTH_SHORT).show()
             val index = allListings.indexOfFirst { it.id == item.id }
             if (index != -1) {
                 allListings[index] = item.copy(
@@ -487,6 +487,14 @@ class MyListingsActivity : AppCompatActivity() {
                 renderListings()
             }
             dialog.dismiss()
+
+            // Nối nút Xác nhận đã bán sang giao diện Đánh giá giao dịch
+            val reviewIntent = Intent(this, TransactionReviewActivity::class.java).apply {
+                putExtra(TransactionReviewActivity.EXTRA_PRODUCT_TITLE, item.title)
+                putExtra(TransactionReviewActivity.EXTRA_PRODUCT_PRICE, item.price)
+                putExtra(TransactionReviewActivity.EXTRA_PARTNER_NAME, selectedBuyerName)
+            }
+            startActivity(reviewIntent)
         }
 
         dialog.show()
