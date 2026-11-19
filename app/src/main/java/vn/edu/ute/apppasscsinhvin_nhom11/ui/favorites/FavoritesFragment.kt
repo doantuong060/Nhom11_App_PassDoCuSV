@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
+import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.adapter.ProductAdapter
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.FragmentFavoritesBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.model.Product
@@ -19,7 +20,8 @@ class FavoritesFragment : Fragment() {
     private val binding get() = _binding!!
 
     private lateinit var productAdapter: ProductAdapter
-    private val favoriteList = mutableListOf<Product>()
+    private val allFavorites = mutableListOf<Product>()
+    private val displayedFavorites = mutableListOf<Product>()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -34,11 +36,12 @@ class FavoritesFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         setupFavoriteList()
+        setupFilterChips()
     }
 
     private fun setupFavoriteList() {
-        favoriteList.clear()
-        favoriteList.addAll(
+        allFavorites.clear()
+        allFavorites.addAll(
             listOf(
                 Product(
                     id = "fav1",
@@ -50,7 +53,8 @@ class FavoritesFragment : Fragment() {
                     isVerifiedSeller = true,
                     isFavorite = true,
                     location = "Sảnh Thư viện",
-                    timeAgo = "15p trước"
+                    timeAgo = "15p trước",
+                    imageResId = R.drawable.img_product_giai_tich
                 ),
                 Product(
                     id = "fav2",
@@ -62,7 +66,8 @@ class FavoritesFragment : Fragment() {
                     isVerifiedSeller = true,
                     isFavorite = true,
                     location = "Giảng đường B",
-                    timeAgo = "1 giờ trước"
+                    timeAgo = "1 giờ trước",
+                    imageResId = R.drawable.img_search_res_2
                 ),
                 Product(
                     id = "fav3",
@@ -74,7 +79,8 @@ class FavoritesFragment : Fragment() {
                     isVerifiedSeller = true,
                     isFavorite = true,
                     location = "Ký túc xá",
-                    timeAgo = "Hôm qua"
+                    timeAgo = "Hôm qua",
+                    imageResId = R.drawable.img_product_noi_com_dien
                 ),
                 Product(
                     id = "fav4",
@@ -84,34 +90,38 @@ class FavoritesFragment : Fragment() {
                     isVerifiedSeller = true,
                     isFavorite = true,
                     location = "Sảnh A1",
-                    timeAgo = "Hôm nay"
+                    timeAgo = "Hôm nay",
+                    imageResId = R.drawable.img_product_ban_hoc_gap
                 )
             )
         )
 
+        displayedFavorites.clear()
+        displayedFavorites.addAll(allFavorites)
+
         productAdapter = ProductAdapter(
-            products = favoriteList,
+            products = displayedFavorites,
             onProductClick = { product ->
                 val intent = Intent(requireContext(), ProductDetailActivity::class.java).apply {
                     putExtra(ProductDetailActivity.EXTRA_TITLE, product.title)
                     putExtra(ProductDetailActivity.EXTRA_PRICE, product.price)
                     putExtra(ProductDetailActivity.EXTRA_ORIGINAL_PRICE, product.originalPrice ?: 0L)
-                    putExtra(ProductDetailActivity.EXTRA_DISCOUNT, product.discountPercent ?: 0)
                     putExtra(ProductDetailActivity.EXTRA_CONDITION, product.condition)
                     putExtra(ProductDetailActivity.EXTRA_LOCATION, product.location)
+                    putExtra(ProductDetailActivity.EXTRA_IMAGE_RES, product.imageResId ?: R.drawable.img_product_giai_tich)
                 }
                 startActivity(intent)
             },
             onFavoriteToggle = { product, isFav ->
                 if (!isFav) {
-                    favoriteList.remove(product)
+                    allFavorites.remove(product)
+                    displayedFavorites.remove(product)
                     productAdapter.notifyDataSetChanged()
-                    binding.tvFavCountBadge.text = "${favoriteList.size} món đang lưu"
-                    if (favoriteList.isEmpty()) {
+                    binding.tvFavCountBadge.text = "${displayedFavorites.size} món đang lưu"
+                    if (displayedFavorites.isEmpty()) {
                         binding.layoutFavEmptyState.visibility = View.VISIBLE
-                        binding.rvFavorites.visibility = View.GONE
                     }
-                    Toast.makeText(requireContext(), "Đã bỏ ${product.title} khỏi Yêu thích", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Đã gỡ ${product.title} khỏi Yêu thích", Toast.LENGTH_SHORT).show()
                 }
             }
         )
@@ -120,6 +130,51 @@ class FavoritesFragment : Fragment() {
             layoutManager = GridLayoutManager(requireContext(), 2)
             adapter = productAdapter
         }
+    }
+
+    private fun setupFilterChips() {
+        binding.chipFavAll.setOnClickListener {
+            filterFavorites("ALL")
+        }
+
+        binding.chipFavBooks.setOnClickListener {
+            filterFavorites("BOOKS")
+        }
+
+        binding.chipFavDorm.setOnClickListener {
+            filterFavorites("DORM")
+        }
+
+        binding.chipFavDiscount.setOnClickListener {
+            filterFavorites("DISCOUNT")
+        }
+    }
+
+    private fun filterFavorites(filterType: String) {
+        displayedFavorites.clear()
+        when (filterType) {
+            "ALL" -> {
+                displayedFavorites.addAll(allFavorites)
+            }
+            "BOOKS" -> {
+                // Chỉ hiện sách giáo trình
+                displayedFavorites.addAll(allFavorites.filter { it.title.contains("giáo trình", ignoreCase = true) || it.title.contains("sách", ignoreCase = true) })
+                Toast.makeText(requireContext(), "Đang hiển thị danh mục Sách & Giáo trình", Toast.LENGTH_SHORT).show()
+            }
+            "DORM" -> {
+                // Hiện thiết bị KTX
+                displayedFavorites.addAll(allFavorites.filter { !it.title.contains("giáo trình", ignoreCase = true) && !it.title.contains("sách", ignoreCase = true) })
+                Toast.makeText(requireContext(), "Đang hiển thị danh mục Thiết bị KTX", Toast.LENGTH_SHORT).show()
+            }
+            "DISCOUNT" -> {
+                displayedFavorites.addAll(allFavorites.filter { (it.discountPercent ?: 0) > 0 })
+                Toast.makeText(requireContext(), "Đang hiển thị món đồ Đang giảm giá", Toast.LENGTH_SHORT).show()
+            }
+        }
+        productAdapter.notifyDataSetChanged()
+        binding.tvFavCountBadge.text = "${displayedFavorites.size} món đang lưu"
+
+        binding.layoutFavEmptyState.visibility = if (displayedFavorites.isEmpty()) View.VISIBLE else View.GONE
     }
 
     override fun onDestroyView() {

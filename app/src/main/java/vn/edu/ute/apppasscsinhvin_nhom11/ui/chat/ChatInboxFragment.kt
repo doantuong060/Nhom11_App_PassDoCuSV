@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import vn.edu.ute.apppasscsinhvin_nhom11.R
 import androidx.fragment.app.Fragment
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.FragmentChatInboxBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemChatThreadBinding
@@ -21,7 +22,8 @@ class ChatInboxFragment : Fragment() {
         val time: String,
         val hasAppointment: Boolean = false,
         val appointmentTime: String = "",
-        val isUnread: Boolean = false
+        val isUnread: Boolean = false,
+        val avatarRes: Int = R.drawable.img_detail_seller_avatar
     )
 
     private val sampleChats = listOf(
@@ -32,14 +34,16 @@ class ChatInboxFragment : Fragment() {
             time = "15:30",
             hasAppointment = true,
             appointmentTime = "📅 Hẹn 16:00",
-            isUnread = true
+            isUnread = true,
+            avatarRes = R.drawable.img_detail_seller_avatar
         ),
         ChatThreadItem(
             name = "Lê Minh Anh",
             productTitle = "Máy tính Casio fx-580VN X",
             lastMessage = "Sách còn mới 95% không bạn ơi?",
             time = "14:15",
-            isUnread = true
+            isUnread = true,
+            avatarRes = R.drawable.img_avatar_le_minh_anh
         ),
         ChatThreadItem(
             name = "Nguyễn Văn Hùng",
@@ -78,6 +82,8 @@ class ChatInboxFragment : Fragment() {
         for (item in sampleChats) {
             val itemBinding = ItemChatThreadBinding.inflate(LayoutInflater.from(requireContext()), binding.containerChatThreads, false)
             itemBinding.tvSenderName.text = item.name
+            itemBinding.ivSenderAvatar.setImageResource(item.avatarRes)
+            itemBinding.ivSenderAvatar.setPadding(0, 0, 0, 0)
             itemBinding.tvProductContextTag.text = item.productTitle
             itemBinding.tvLastMessage.text = item.lastMessage
             itemBinding.tvChatTimestamp.text = item.time

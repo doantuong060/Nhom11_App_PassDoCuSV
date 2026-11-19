@@ -60,7 +60,7 @@ class HomeFragment : Fragment() {
         )
 
         categoryAdapter = CategoryAdapter(categories) { selectedCategory ->
-            Toast.makeText(requireContext(), "Danh mục: ${selectedCategory.name}", Toast.LENGTH_SHORT).show()
+            filterProductsByCategory(selectedCategory.id, selectedCategory.name)
         }
 
         binding.rvCategories.apply {
@@ -88,9 +88,57 @@ class HomeFragment : Fragment() {
         }
     }
 
-    private fun setupProducts() {
+    private val allProductsMaster = mutableListOf<Product>()
+
+    private fun filterProductsByCategory(categoryId: String, categoryName: String) {
         productList.clear()
-        productList.addAll(
+        when (categoryId) {
+            "all" -> {
+                productList.addAll(allProductsMaster)
+                Toast.makeText(requireContext(), "Hiển thị tất cả sản phẩm", Toast.LENGTH_SHORT).show()
+            }
+            "books" -> {
+                // Nếu ấn vào sách thì phải hiện sách
+                productList.addAll(allProductsMaster.filter {
+                    it.title.contains("giáo trình", ignoreCase = true) ||
+                    it.title.contains("sách", ignoreCase = true) ||
+                    it.title.contains("tài liệu", ignoreCase = true) ||
+                    it.title.contains("triết", ignoreCase = true)
+                })
+                Toast.makeText(requireContext(), "Hiển thị: Sách & Giáo trình sinh viên", Toast.LENGTH_SHORT).show()
+            }
+            "electronics" -> {
+                productList.addAll(allProductsMaster.filter {
+                    it.title.contains("tai nghe", ignoreCase = true) ||
+                    it.title.contains("máy tính", ignoreCase = true) ||
+                    it.title.contains("casio", ignoreCase = true)
+                })
+                Toast.makeText(requireContext(), "Hiển thị: Đồ điện tử & Phụ kiện", Toast.LENGTH_SHORT).show()
+            }
+            "dorm" -> {
+                productList.addAll(allProductsMaster.filter {
+                    it.title.contains("nồi cơm", ignoreCase = true) ||
+                    it.title.contains("bình giữ nhiệt", ignoreCase = true)
+                })
+                Toast.makeText(requireContext(), "Hiển thị: Đồ dùng KTX & Gia dụng", Toast.LENGTH_SHORT).show()
+            }
+            "tools" -> {
+                productList.addAll(allProductsMaster.filter {
+                    it.title.contains("bàn học", ignoreCase = true) ||
+                    it.title.contains("dụng cụ", ignoreCase = true)
+                })
+                Toast.makeText(requireContext(), "Hiển thị: Dụng cụ học tập sinh viên", Toast.LENGTH_SHORT).show()
+            }
+            else -> {
+                productList.addAll(allProductsMaster)
+            }
+        }
+        productAdapter.notifyDataSetChanged()
+    }
+
+    private fun setupProducts() {
+        allProductsMaster.clear()
+        allProductsMaster.addAll(
             listOf(
                 Product(
                     id = "p1",
@@ -181,6 +229,9 @@ class HomeFragment : Fragment() {
                 Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
             }
         )
+
+        productList.clear()
+        productList.addAll(allProductsMaster)
 
         binding.rvProducts.apply {
             layoutManager = GridLayoutManager(requireContext(), 2)

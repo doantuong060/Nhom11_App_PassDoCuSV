@@ -6,12 +6,40 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.FragmentPostProductBinding
 
 class PostProductFragment : Fragment() {
 
     private var _binding: FragmentPostProductBinding? = null
     private val binding get() = _binding!!
+
+    private var currentSelectedCategory = "BOOKS" // BOOKS, TECH, DORM, TOOLS
+    private var photoIndex = 0
+
+    private val bookImages = listOf(
+        R.drawable.img_product_giai_tich,
+        R.drawable.img_listing_de_cuong,
+        R.drawable.img_search_res_1,
+        R.drawable.img_detail_giai_tich_1
+    )
+
+    private val techImages = listOf(
+        R.drawable.img_search_res_2,
+        R.drawable.img_product_tai_nghe,
+        R.drawable.img_listing_tai_nghe_sony
+    )
+
+    private val dormImages = listOf(
+        R.drawable.img_product_noi_com_dien,
+        R.drawable.img_product_binh_giu_nhiet,
+        R.drawable.img_listing_binh_giu_nhiet
+    )
+
+    private val toolsImages = listOf(
+        R.drawable.img_product_ban_hoc_gap,
+        R.drawable.img_listing_ban_gap
+    )
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -25,17 +53,95 @@ class PostProductFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.layoutUploadPhotos.setOnClickListener {
-            Toast.makeText(requireContext(), "Mở thư viện ảnh hoặc Camera để chụp món đồ", Toast.LENGTH_SHORT).show()
+        setupCategorySelection()
+        setupPhotoEvents()
+        setupSubmitEvents()
+    }
+
+    private fun setupCategorySelection() {
+        // Mặc định chọn Sách & Giáo trình -> hiện ảnh sách
+        updateCategoryPreview("BOOKS")
+
+        binding.chipCatBooks.setOnClickListener {
+            updateCategoryPreview("BOOKS")
         }
 
+        binding.chipCatTech.setOnClickListener {
+            updateCategoryPreview("TECH")
+        }
+
+        binding.chipCatDorm.setOnClickListener {
+            updateCategoryPreview("DORM")
+        }
+
+        binding.chipCatTools.setOnClickListener {
+            updateCategoryPreview("TOOLS")
+        }
+    }
+
+    private fun updateCategoryPreview(category: String) {
+        currentSelectedCategory = category
+        photoIndex = 0
+
+        when (category) {
+            "BOOKS" -> {
+                binding.ivUploadedPreview.setImageResource(bookImages[0])
+                binding.tvPhotoCategoryBadge.text = "📚 Ảnh thật: Sách & Giáo trình"
+                binding.etPostTitle.setText("Giáo trình Giải tích 1 & 2 – NXB ĐHQG")
+                binding.etPostPrice.setText("45000")
+                Toast.makeText(requireContext(), "Đã chọn danh mục: Sách & Giáo trình (Ảnh sách tự động tải)", Toast.LENGTH_SHORT).show()
+            }
+            "TECH" -> {
+                binding.ivUploadedPreview.setImageResource(techImages[0])
+                binding.tvPhotoCategoryBadge.text = "💻 Ảnh thật: Đồ điện tử & Phụ kiện"
+                binding.etPostTitle.setText("Máy tính Casio fx-580VN X")
+                binding.etPostPrice.setText("320000")
+                Toast.makeText(requireContext(), "Đã chọn danh mục: Đồ điện tử (Ảnh máy tính/tai nghe tự động tải)", Toast.LENGTH_SHORT).show()
+            }
+            "DORM" -> {
+                binding.ivUploadedPreview.setImageResource(dormImages[0])
+                binding.tvPhotoCategoryBadge.text = "🍳 Ảnh thật: Đồ dùng KTX & Gia dụng"
+                binding.etPostTitle.setText("Nồi cơm điện mini 1L Lock&Lock")
+                binding.etPostPrice.setText("180000")
+                Toast.makeText(requireContext(), "Đã chọn danh mục: Đồ dùng KTX (Ảnh nồi cơm điện tự động tải)", Toast.LENGTH_SHORT).show()
+            }
+            "TOOLS" -> {
+                binding.ivUploadedPreview.setImageResource(toolsImages[0])
+                binding.tvPhotoCategoryBadge.text = "✏️ Ảnh thật: Dụng cụ học tập"
+                binding.etPostTitle.setText("Bàn học gấp gọn sinh viên chân sắt")
+                binding.etPostPrice.setText("220000")
+                Toast.makeText(requireContext(), "Đã chọn danh mục: Dụng cụ học tập (Ảnh bàn học tự động tải)", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun setupPhotoEvents() {
+        val cyclePhoto = {
+            val list = when (currentSelectedCategory) {
+                "BOOKS" -> bookImages
+                "TECH" -> techImages
+                "DORM" -> dormImages
+                "TOOLS" -> toolsImages
+                else -> bookImages
+            }
+            photoIndex = (photoIndex + 1) % list.size
+            binding.ivUploadedPreview.setImageResource(list[photoIndex])
+            Toast.makeText(requireContext(), "Đã đổi sang ảnh thật số ${photoIndex + 1}", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.cardPhotoPreview.setOnClickListener { cyclePhoto() }
+        binding.btnChangePhoto.setOnClickListener { cyclePhoto() }
+        binding.layoutUploadPhotos.setOnClickListener { cyclePhoto() }
+    }
+
+    private fun setupSubmitEvents() {
         binding.switchGiveFree.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 binding.etPostPrice.setText("0")
                 binding.etPostPrice.isEnabled = false
             } else {
                 binding.etPostPrice.isEnabled = true
-                binding.etPostPrice.text.clear()
+                binding.etPostPrice.setText("45000")
             }
         }
 
@@ -53,10 +159,7 @@ class PostProductFragment : Fragment() {
                 return@setOnClickListener
             }
 
-            Toast.makeText(requireContext(), "🎉 Đã gửi tin đăng! Tin của bạn đang chờ hiển thị trên campus.", Toast.LENGTH_LONG).show()
-            binding.etPostTitle.text.clear()
-            binding.etPostPrice.text.clear()
-            binding.etPostDescription.text.clear()
+            Toast.makeText(requireContext(), "🎉 Đã gửi tin đăng: $title! Món đồ đang được hiển thị cho sinh viên trường.", Toast.LENGTH_LONG).show()
         }
     }
 
