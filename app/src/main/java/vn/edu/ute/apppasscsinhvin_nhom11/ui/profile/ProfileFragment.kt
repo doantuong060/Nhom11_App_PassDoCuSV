@@ -1,11 +1,13 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.ui.profile
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
@@ -18,6 +20,17 @@ class ProfileFragment : Fragment() {
 
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
+
+    private val editProfileLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val updatedName = result.data?.getStringExtra("UPDATED_NAME")
+            if (!updatedName.isNullOrEmpty()) {
+                binding.tvProfileName.text = updatedName
+            }
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -50,15 +63,18 @@ class ProfileFragment : Fragment() {
 
         // Đổi ảnh đại diện
         binding.btnChangeAvatar.setOnClickListener {
-            Toast.makeText(requireContext(), "Mở thư viện ảnh để đổi ảnh đại diện", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), EditStudentProfileActivity::class.java)
+            editProfileLauncher.launch(intent)
         }
 
-        // Chỉnh sửa tên / hồ sơ
+        // Chỉnh sửa thông tin sinh viên / hồ sơ
         binding.btnEditProfileName.setOnClickListener {
-            Toast.makeText(requireContext(), "Chỉnh sửa tên hiển thị: Lê Minh Anh", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), EditStudentProfileActivity::class.java)
+            editProfileLauncher.launch(intent)
         }
         binding.menuEditProfile.setOnClickListener {
-            Toast.makeText(requireContext(), "Chỉnh sửa thông tin cá nhân", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), EditStudentProfileActivity::class.java)
+            editProfileLauncher.launch(intent)
         }
 
         // Đánh giá
