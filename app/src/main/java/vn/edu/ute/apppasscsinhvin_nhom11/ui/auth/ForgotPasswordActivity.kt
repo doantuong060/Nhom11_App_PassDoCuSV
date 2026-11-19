@@ -82,17 +82,11 @@ class ForgotPasswordActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // Giả lập gửi OTP thành công và hiển thị bước tiếp theo
-            AlertDialog.Builder(this)
-                .setTitle("Đã gửi mã xác nhận! 📩")
-                .setMessage("Mã xác thực 6 chữ số (OTP) đã được gửi đến:\n$email\n\nMã có hiệu lực trong vòng 60 giây. Vui lòng kiểm tra hòm thư đến hoặc thư rác.")
-                .setPositiveButton("Nhập mã OTP") { _, _ ->
-                    showOtpInputDialog(email)
-                }
-                .setNegativeButton("Gửi lại mã") { _, _ ->
-                    Toast.makeText(this, "Đã gửi lại mã OTP đến $email", Toast.LENGTH_SHORT).show()
-                }
-                .show()
+            Toast.makeText(this, "Đã gửi mã xác thực 6 số đến $email", Toast.LENGTH_SHORT).show()
+            val intent = android.content.Intent(this, VerifyOtpForgotPasswordActivity::class.java).apply {
+                putExtra("EXTRA_EMAIL", email)
+            }
+            startActivity(intent)
         }
     }
 
