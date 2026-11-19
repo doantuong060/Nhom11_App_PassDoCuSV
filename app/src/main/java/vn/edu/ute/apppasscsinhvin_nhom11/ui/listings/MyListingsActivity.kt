@@ -8,10 +8,14 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityMyListingsBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemMyListingBinding
@@ -48,7 +52,7 @@ class MyListingsActivity : AppCompatActivity() {
         val isDimmed: Boolean = false
     )
 
-    private val allListings = listOf(
+    private val allListings = mutableListOf(
         // Card 1: Active Standard
         ListingModel(
             id = "1",
@@ -368,7 +372,12 @@ class MyListingsActivity : AppCompatActivity() {
                 itemBinding.btnActionSecondary.text = item.btnSecondaryText
                 item.btnSecondaryIconRes?.let { itemBinding.btnActionSecondary.setIconResource(it) }
                 itemBinding.btnActionSecondary.setOnClickListener {
-                    Toast.makeText(this, "${item.btnSecondaryText}: ${item.title}", Toast.LENGTH_SHORT).show()
+                    if (item.btnSecondaryText == "Sửa tin" && (item.id == "3" || item.title.contains("Đèn bàn") || item.statusTab == "REVISION")) {
+                        val intent = Intent(this, EditListingActivity::class.java)
+                        startActivity(intent)
+                    } else {
+                        Toast.makeText(this, "${item.btnSecondaryText}: ${item.title}", Toast.LENGTH_SHORT).show()
+                    }
                 }
             } else {
                 itemBinding.btnActionSecondary.visibility = View.GONE
@@ -384,7 +393,11 @@ class MyListingsActivity : AppCompatActivity() {
                     itemBinding.btnActionPrimary.setIconTint(android.content.res.ColorStateList.valueOf(item.btnPrimaryTextColor))
                 }
                 itemBinding.btnActionPrimary.setOnClickListener {
-                    Toast.makeText(this, "Thực hiện: ${item.btnPrimaryText} - ${item.title}", Toast.LENGTH_SHORT).show()
+                    if (item.btnPrimaryText == "Đánh dấu đã bán") {
+                        showMarkAsSoldBottomSheet(item)
+                    } else {
+                        Toast.makeText(this, "Thực hiện: ${item.btnPrimaryText} - ${item.title}", Toast.LENGTH_SHORT).show()
+                    }
                 }
             } else {
                 itemBinding.btnActionPrimary.visibility = View.GONE
@@ -397,5 +410,85 @@ class MyListingsActivity : AppCompatActivity() {
 
             binding.containerMyListings.addView(itemBinding.root)
         }
+    }
+
+    private fun showMarkAsSoldBottomSheet(item: ListingModel) {
+        val bottomSheetView = layoutInflater.inflate(R.layout.bottom_sheet_mark_as_sold, null)
+        val dialog = BottomSheetDialog(this, R.style.CustomBottomSheetDialogTheme)
+        dialog.setContentView(bottomSheetView)
+
+        val ivSoldProductThumb = bottomSheetView.findViewById<ImageView>(R.id.ivSoldProductThumb)
+        val tvSoldProductTitle = bottomSheetView.findViewById<TextView>(R.id.tvSoldProductTitle)
+        val tvSoldProductPrice = bottomSheetView.findViewById<TextView>(R.id.tvSoldProductPrice)
+        val tvSoldProductLocation = bottomSheetView.findViewById<TextView>(R.id.tvSoldProductLocation)
+        val btnCloseMarkSold = bottomSheetView.findViewById<ImageView>(R.id.btnCloseMarkSold)
+
+        val cardBuyer1 = bottomSheetView.findViewById<MaterialCardView>(R.id.cardBuyer1)
+        val cardBuyer2 = bottomSheetView.findViewById<MaterialCardView>(R.id.cardBuyer2)
+        val cardBuyer3 = bottomSheetView.findViewById<MaterialCardView>(R.id.cardBuyer3)
+        val cardBuyer4 = bottomSheetView.findViewById<MaterialCardView>(R.id.cardBuyer4)
+
+        val ivRadioBuyer1 = bottomSheetView.findViewById<ImageView>(R.id.ivRadioBuyer1)
+        val ivRadioBuyer2 = bottomSheetView.findViewById<ImageView>(R.id.ivRadioBuyer2)
+        val ivRadioBuyer3 = bottomSheetView.findViewById<ImageView>(R.id.ivRadioBuyer3)
+        val ivRadioBuyer4 = bottomSheetView.findViewById<ImageView>(R.id.ivRadioBuyer4)
+
+        val btnConfirmMarkSold = bottomSheetView.findViewById<MaterialButton>(R.id.btnConfirmMarkSold)
+        val btnCancelMarkSold = bottomSheetView.findViewById<TextView>(R.id.btnCancelMarkSold)
+
+        ivSoldProductThumb?.setImageResource(item.imageRes)
+        tvSoldProductTitle?.text = item.title
+        tvSoldProductPrice?.text = item.price
+        tvSoldProductLocation?.text = item.locationTime
+
+        var selectedBuyerName = "Trần Hoàng Nam"
+
+        fun updateBuyerSelection(index: Int) {
+            val cards = listOf(cardBuyer1, cardBuyer2, cardBuyer3, cardBuyer4)
+            val radios = listOf(ivRadioBuyer1, ivRadioBuyer2, ivRadioBuyer3, ivRadioBuyer4)
+            val names = listOf("Trần Hoàng Nam", "Lê Minh Thảo", "Vũ Hải Đăng", "Bán ngoài UniTrade")
+
+            for (i in cards.indices) {
+                if (i == index) {
+                    cards[i]?.setCardBackgroundColor(Color.parseColor("#F0FDF4"))
+                    cards[i]?.strokeColor = Color.parseColor("#86EFAC")
+                    cards[i]?.strokeWidth = (1.5 * resources.displayMetrics.density).toInt()
+                    radios[i]?.setImageResource(R.drawable.ic_radio_checked_green)
+                    selectedBuyerName = names[i]
+                } else {
+                    cards[i]?.setCardBackgroundColor(Color.WHITE)
+                    cards[i]?.strokeColor = Color.parseColor("#E2E8F0")
+                    cards[i]?.strokeWidth = (1 * resources.displayMetrics.density).toInt()
+                    radios[i]?.setImageResource(R.drawable.ic_radio_unchecked_gray)
+                }
+            }
+        }
+
+        cardBuyer1?.setOnClickListener { updateBuyerSelection(0) }
+        cardBuyer2?.setOnClickListener { updateBuyerSelection(1) }
+        cardBuyer3?.setOnClickListener { updateBuyerSelection(2) }
+        cardBuyer4?.setOnClickListener { updateBuyerSelection(3) }
+
+        btnCloseMarkSold?.setOnClickListener { dialog.dismiss() }
+        btnCancelMarkSold?.setOnClickListener { dialog.dismiss() }
+
+        btnConfirmMarkSold?.setOnClickListener {
+            Toast.makeText(this, "✓ Đã đánh dấu bán thành công cho $selectedBuyerName!", Toast.LENGTH_SHORT).show()
+            val index = allListings.indexOfFirst { it.id == item.id }
+            if (index != -1) {
+                allListings[index] = item.copy(
+                    statusTab = "SOLD",
+                    badgeText = "Đã bán",
+                    badgeBgColor = Color.parseColor("#475569"),
+                    btnPrimaryText = null,
+                    btnSecondaryText = "Đăng lại",
+                    isDimmed = true
+                )
+                renderListings()
+            }
+            dialog.dismiss()
+        }
+
+        dialog.show()
     }
 }
