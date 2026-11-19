@@ -4,41 +4,66 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="#F8FAF9"
+    android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <!-- Top Header -->
+    <!-- 1. TOP APP BAR -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/top_app_bar_height"
-        android:background="@color/surface"
-        android:elevation="@dimen/elevation_sm"
+        android:layout_height="56dp"
+        android:background="#FFFFFF"
+        android:elevation="1dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="16dp">
-
-        <ImageButton
-            android:id="@+id/btnBackChat"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Quay lại"
-            android:padding="8dp"
-            android:src="@drawable/ic_arrow_back" />
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
 
         <ImageView
+            android:id="@+id/btnBackChat"
             android:layout_width="36dp"
             android:layout_height="36dp"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="10dp"
-            android:background="@drawable/bg_icon_circle"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Back"
             android:padding="6dp"
-            android:src="@drawable/ic_person" />
+            android:src="@drawable/ic_arrow_back"
+            app:tint="#0F172A" />
 
+        <!-- Avatar SV with online dot -->
+        <FrameLayout
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="4dp">
+
+            <FrameLayout
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_circle_dot_green"
+                android:backgroundTint="#A7F3D0">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:text="SV"
+                    android:textColor="#005237"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
+            <View
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:layout_gravity="bottom|end"
+                android:background="@drawable/bg_circle_dot_green"
+                android:backgroundTint="#00B16A" />
+        </FrameLayout>
+
+        <!-- User info -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -53,47 +78,83 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Trần Hoàng Nam"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_size_body"
+                    android:textColor="#0F172A"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <ImageView
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
                     android:layout_marginStart="4dp"
-                    android:src="@drawable/ic_verified" />
+                    android:src="@drawable/ic_check_circle"
+                    app:tint="#005237" />
             </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="K20 • Bách Khoa • Đang trực tuyến"
-                android:textColor="@color/primary"
-                android:textSize="10sp" />
+                android:text="● Trực tuyến"
+                android:textColor="#005237"
+                android:textSize="11sp" />
         </LinearLayout>
+
+        <!-- 3-dots Menu Button -->
+        <ImageView
+            android:id="@+id/btnChatMoreOptions"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="6dp"
+            android:src="@drawable/ic_more_vert"
+            app:tint="#475569" />
+
+        <!-- User Profile Avatar Button -->
+        <FrameLayout
+            android:id="@+id/btnChatUserProfile"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_circle_dot_green"
+            android:backgroundTint="#005237">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_person"
+                app:tint="#FFFFFF" />
+        </FrameLayout>
     </LinearLayout>
 
-    <!-- Sticky Product Context Bar -->
+    <!-- 2. STICKY PRODUCT BAR (XEM TIN) -->
     <LinearLayout
-        android:id="@+id/layoutProductContext"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface"
+        android:background="#FFFFFF"
         android:elevation="1dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
+        android:paddingStart="14dp"
         android:paddingTop="8dp"
-        android:paddingEnd="16dp"
+        android:paddingEnd="14dp"
         android:paddingBottom="8dp">
 
-        <ImageView
-            android:id="@+id/ivProductThumbChat"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="@drawable/bg_bento_item"
-            android:scaleType="centerCrop"
-            android:src="@drawable/img_listing_giai_tich" />
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            app:cardCornerRadius="8dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <ImageView
+                android:id="@+id/ivProductThumbChat"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:src="@drawable/img_listing_giai_tich" />
+        </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -108,114 +169,88 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Giáo trình Giải tích 1 &amp; 2 – NXB ĐHQG"
-                android:textColor="@color/text_primary"
-                android:textSize="@dimen/text_size_body_sm"
+                android:text="Combo Sách Giải tích 1 &amp; 2"
+                android:textColor="#0F172A"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tvChatProductPrice"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="45.000đ"
-                android:textColor="@color/primary"
-                android:textSize="@dimen/text_size_body_sm"
-                android:textStyle="bold" />
+                android:layout_marginTop="2dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvChatProductPrice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="100.000đ"
+                    android:textColor="#005237"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <!-- Condition Tag -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_badge_emerald_pill"
+                    android:backgroundTint="#D1FADF"
+                    android:paddingStart="6dp"
+                    android:paddingTop="1dp"
+                    android:paddingEnd="6dp"
+                    android:paddingBottom="1dp"
+                    android:text="Tình trạng: Tốt"
+                    android:textColor="#027A48"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnBookAppointmentInChat"
-            style="@style/Widget.UniTrade.Button.Primary"
+        <!-- Nút Xem tin -->
+        <TextView
+            android:id="@+id/btnViewListingDetail"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:minHeight="34dp"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_profile_input"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:text="Hẹn gặp"
-            android:textSize="11sp"
-            app:cornerRadius="@dimen/radius_pill" />
+            android:text="Xem tin ↗"
+            android:textColor="#005237"
+            android:textSize="12sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Chat Messages Stream -->
+    <!-- 3. CHAT MESSAGES STREAM -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scrollChatMessages"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:overScrollMode="never"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp">
+        android:fillViewport="true"
+        android:overScrollMode="never">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
+            android:paddingStart="14dp"
             android:paddingTop="12dp"
+            android:paddingEnd="14dp"
             android:paddingBottom="12dp">
 
-            <!-- Safety Banner -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_banner_safe_trade"
-                android:gravity="center"
-                android:text="🛡️ Lưu ý: Kiểm tra sách trực tiếp tại sảnh trường trước khi thanh toán. Không chuyển cọc trước."
-                android:textColor="@color/warning"
-                android:textSize="11sp" />
-
-            <!-- Time Separator -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="16dp"
-                android:text="Hôm nay 15:20"
-                android:textColor="@color/text_tertiary"
-                android:textSize="10sp" />
-
-            <!-- Message 1 (Seller - Left) -->
+            <!-- SAFETY BANNER -->
             <LinearLayout
+                android:id="@+id/layoutSafetyBanner"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="start"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="60dp"
-                    android:background="@drawable/bg_chat_bubble_other"
-                    android:text="Chào bạn, sách Giải tích 1&amp;2 mình vẫn còn nhé!"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_size_body_sm" />
-            </LinearLayout>
-
-            <!-- Message 2 (Me - Right) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="end"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="60dp"
-                    android:background="@drawable/bg_chat_bubble_me"
-                    android:text="Chào bạn, chiều nay 16h bạn có ở sảnh Thư viện không mình qua lấy sách?"
-                    android:textColor="@color/white"
-                    android:textSize="@dimen/text_size_body_sm" />
-            </LinearLayout>
-
-            <!-- Appointment Card In Stream -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_appointment_card"
-                android:orientation="vertical">
+                android:background="@drawable/bg_banner_orange_alert"
+                android:orientation="vertical"
+                android:padding="10dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -224,42 +259,358 @@
                     android:orientation="horizontal">
 
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_marginEnd="8dp"
-                        android:src="@drawable/ic_calendar" />
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginEnd="6dp"
+                        android:src="@drawable/ic_shield_check"
+                        app:tint="#7C2D12" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="LỊCH HẸN GIAO DỊCH NỘI KHU"
-                        android:textColor="@color/primary"
-                        android:textSize="@dimen/text_size_caption"
+                        android:text="An toàn giao dịch nội khu UniTrade"
+                        android:textColor="#7C2D12"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
+
+                    <ImageView
+                        android:id="@+id/btnCloseSafetyBanner"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:padding="3dp"
+                        android:src="@drawable/ic_close"
+                        app:tint="#7C2D12" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="Không chuyển cọc hoặc thanh toán trước. Kiểm tra tình trạng sách trực tiếp tại sảnh KTX hoặc giảng đường trước khi thanh toán."
+                    android:textColor="#9A3412"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- TIME SEPARATOR -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_profile_input"
+                android:paddingStart="12dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="3dp"
+                android:text="Hôm nay, 15:30"
+                android:textColor="#64748B"
+                android:textSize="11sp" />
+
+            <!-- MESSAGE 1 (ME - RIGHT) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="end"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="60dp"
+                    android:background="@drawable/bg_chat_bubble_me_emerald"
+                    android:lineSpacingExtra="3dp"
+                    android:padding="12dp"
+                    android:text="Chào Nam, bộ sách Giải tích 1 &amp; 2 này còn đủ đề cương và bài tập đi kèm không bạn? Có bị rách trang nào không?"
+                    android:textColor="#064E3B"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="15:32 ✔✔"
+                    android:textColor="#047857"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <!-- MESSAGE 2 (SELLER - LEFT) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="start"
+                android:orientation="horizontal">
+
+                <!-- Avatar TH -->
+                <FrameLayout
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_circle_dot_green"
+                    android:backgroundTint="#005237">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_badge_verified"
-                        android:text="Đã xác nhận"
-                        android:textColor="@color/badge_verified_text"
-                        android:textSize="9sp"
+                        android:layout_gravity="center"
+                        android:text="TH"
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
                         android:textStyle="bold" />
-                </LinearLayout>
+                </FrameLayout>
 
-                <TextView
-                    android:id="@+id/tvAppointmentDetailChat"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="⏰ 16:00 Hôm nay • 📍 Sảnh KTX Khu A, ĐH Bách Khoa"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_size_body_sm"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Trần Hoàng Nam"
+                        android:textColor="#64748B"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:layout_marginEnd="40dp"
+                        android:background="@drawable/bg_chat_bubble_other_soft"
+                        android:lineSpacingExtra="3dp"
+                        android:padding="12dp"
+                        android:text="Chào bạn! Sách còn rất mới nhé, chỉ highlight vài trang công thức quan trọng thôi. Đề cương kèm lời giải chi tiết mình tặng kèm luôn nha."
+                        android:textColor="#1E293B"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="2dp"
+                        android:layout_marginTop="2dp"
+                        android:text="15:34"
+                        android:textColor="#64748B"
+                        android:textSize="10sp" />
+                </LinearLayout>
             </LinearLayout>
 
-            <!-- Message 3 (Seller - Left) -->
+            <!-- MESSAGE 3 (ME - RIGHT) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="end"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="60dp"
+                    android:background="@drawable/bg_chat_bubble_me_emerald"
+                    android:lineSpacingExtra="3dp"
+                    android:padding="12dp"
+                    android:text="Tuyệt quá! Chiều nay tầm 16h bạn rảnh ra sảnh KTX gặp được không?"
+                    android:textColor="#064E3B"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:text="15:36 ✔✔"
+                    android:textColor="#047857"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <!-- 4. APPOINTMENT CARD: LỊCH HẸN GẶP TRỰC TIẾP -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardDirectAppointment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
+                app:strokeColor="#E2E8F0"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <!-- Header row of card -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_circle_dot_green"
+                            android:backgroundTint="#D1FADF">
+
+                            <ImageView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_calendar"
+                                app:tint="#005237" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="LỊCH HẸN GẶP TRỰC TIẾP"
+                                android:textColor="#0F172A"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Giao dịch sinh viên ĐHQG"
+                                android:textColor="#64748B"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <!-- Tag: Chờ xác nhận -->
+                        <TextView
+                            android:id="@+id/tvAppointmentStatusTag"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_badge_emerald_pill"
+                            android:backgroundTint="#FFEDD5"
+                            android:paddingStart="8dp"
+                            android:paddingTop="3dp"
+                            android:paddingEnd="8dp"
+                            android:paddingBottom="3dp"
+                            android:text="● Chờ xác nhận"
+                            android:textColor="#C2410C"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- Details Box -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_speed_review_box"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+
+                        <TextView
+                            android:id="@+id/tvAppointmentTime"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🕒 16:00 hôm nay"
+                            android:textColor="#0F172A"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvAppointmentDetailChat"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="📍 Sảnh KTX sinh viên · Gần bàn bảo vệ"
+                            android:textColor="#334155"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="🛡️ Khu vực công cộng an toàn camera 24/7. Không vào phòng riêng."
+                            android:textColor="#047857"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <!-- Actions Row -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <!-- Nút Xác nhận hẹn -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnConfirmAppointmentInChat"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_marginEnd="8dp"
+                            android:backgroundTint="#005237"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
+                            android:text="✓ Xác nhận hẹn"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="19dp" />
+
+                        <!-- Nút Đổi giờ -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnRescheduleAppointmentInChat"
+                            style="@style/Widget.MaterialComponents.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_marginEnd="8dp"
+                            android:backgroundTint="#F1F5F9"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
+                            android:text="Đổi giờ"
+                            android:textAllCaps="false"
+                            android:textColor="#1E293B"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="19dp" />
+
+                        <!-- Nút Từ chối -->
+                        <TextView
+                            android:id="@+id/btnDeclineAppointmentInChat"
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:text="Từ chối"
+                            android:textColor="#DC2626"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- MESSAGE 4 (SELLER - LEFT) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -267,18 +618,113 @@
                 android:gravity="start"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/tvLatestSellerMessage"
-                    android:layout_width="wrap_content"
+                <FrameLayout
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_circle_dot_green"
+                    android:backgroundTint="#005237">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="TH"
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="60dp"
-                    android:background="@drawable/bg_chat_bubble_other"
-                    android:text="Ok bạn nhé, mình đang soạn sách mang xuống đây."
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_size_body_sm" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Trần Hoàng Nam"
+                        android:textColor="#64748B"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/tvLatestSellerMessage"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:layout_marginEnd="40dp"
+                        android:background="@drawable/bg_chat_bubble_other_soft"
+                        android:lineSpacingExtra="3dp"
+                        android:padding="12dp"
+                        android:text="Ok bạn nhé, mình đang soạn sách mang xuống đây."
+                        android:textColor="#1E293B"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="2dp"
+                        android:layout_marginTop="2dp"
+                        android:text="15:38"
+                        android:textColor="#64748B"
+                        android:textSize="10sp" />
+                </LinearLayout>
             </LinearLayout>
 
-            <!-- Extra Dynamic Sent Message Container -->
+            <!-- TYPING INDICATOR (SELLER) -->
+            <LinearLayout
+                android:id="@+id/layoutTypingIndicator"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="start"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_circle_dot_green"
+                    android:backgroundTint="#005237">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="TH"
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_chat_bubble_other_soft"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="● ● ●"
+                        android:textColor="#005237"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="Nam đang nhập..."
+                        android:textColor="#64748B"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- DYNAMIC SENT MESSAGES CONTAINER -->
             <LinearLayout
                 android:id="@+id/containerDynamicMessages"
                 android:layout_width="match_parent"
@@ -288,109 +734,198 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Quick Reply Chips -->
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/surface"
-        android:paddingStart="12dp"
-        android:paddingTop="6dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="6dp"
-        android:scrollbars="none">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/chipQuickReply1"
-                android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_trend_chip"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:text="📍 Mình đã đến điểm hẹn"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/chipQuickReply2"
-                android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_trend_chip"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:text="⏱️ Tới trễ 5 phút nhé"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/chipQuickReply3"
-                android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:background="@drawable/bg_trend_chip"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:text="💵 Đã chuẩn bị sẵn tiền mặt"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
-        </LinearLayout>
-    </HorizontalScrollView>
-
-    <!-- Bottom Chat Input Bar -->
+    <!-- 4. BOTTOM AREA: QUICK ACTION CHIPS & INPUT -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/surface"
+        android:background="#FFFFFF"
         android:elevation="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
+        android:orientation="vertical"
         android:paddingTop="8dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="12dp">
+        android:paddingBottom="10dp">
 
-        <ImageButton
-            android:id="@+id/btnAttachFile"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Đính kèm ảnh"
-            android:padding="8dp"
-            android:src="@drawable/ic_attach_file" />
-
-        <EditText
-            android:id="@+id/etMessageInput"
-            android:layout_width="0dp"
-            android:layout_height="42dp"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_search_pill"
-            android:hint="Nhập tin nhắn trao đổi..."
-            android:inputType="textCapSentences"
-            android:maxLines="3"
+        <!-- QUICK REPLY CHIPS ROW -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:overScrollMode="never"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_tertiary"
-            android:textSize="@dimen/text_size_body_sm" />
+            android:scrollbars="none">
 
-        <ImageButton
-            android:id="@+id/btnSendMessage"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/bg_icon_circle"
-            android:contentDescription="Gửi"
-            android:padding="8dp"
-            android:src="@drawable/ic_send" />
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <!-- Chip 1: Hẹn gặp -->
+                <TextView
+                    android:id="@+id/chipAppointment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_badge_emerald_pill"
+                    android:backgroundTint="#005237"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="📅 Hẹn gặp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <!-- Chip 2: Còn hàng không? -->
+                <TextView
+                    android:id="@+id/chipStock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_profile_input"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="Còn hàng không?"
+                    android:textColor="#334155"
+                    android:textSize="12sp" />
+
+                <!-- Chip 3: Có thể bớt giá không? -->
+                <TextView
+                    android:id="@+id/chipBargain"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_profile_input"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="Có thể bớt giá không?"
+                    android:textColor="#334155"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- INPUT BAR -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <!-- Plus attachment button -->
+            <ImageView
+                android:id="@+id/btnAddAttachment"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="5dp"
+                android:src="@drawable/ic_add_circle"
+                app:tint="#64748B" />
+
+            <!-- Gallery icon -->
+            <ImageView
+                android:id="@+id/btnAttachGallery"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="2dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="5dp"
+                android:src="@drawable/ic_photo_library"
+                app:tint="#64748B" />
+
+            <!-- Camera icon -->
+            <ImageView
+                android:id="@+id/btnAttachCamera"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="2dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="5dp"
+                android:src="@drawable/ic_camera"
+                app:tint="#64748B" />
+
+            <!-- Text Input Container -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_profile_input"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="8dp">
+
+                <EditText
+                    android:id="@+id/etMessageInput"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="Nhắn cho người bán..."
+                    android:imeOptions="actionSend"
+                    android:inputType="textCapSentences"
+                    android:textColor="#0F172A"
+                    android:textSize="13sp" />
+
+                <!-- Emoji Icon -->
+                <ImageView
+                    android:id="@+id/btnEmoji"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="3dp"
+                    android:src="@drawable/ic_emoji_smile"
+                    app:tint="#64748B" />
+
+                <!-- Voice Mic Icon -->
+                <ImageView
+                    android:id="@+id/btnVoice"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_marginStart="2dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="3dp"
+                    android:src="@drawable/ic_mic_voice"
+                    app:tint="#64748B" />
+            </LinearLayout>
+
+            <!-- Send Button -->
+            <FrameLayout
+                android:id="@+id/btnSendMessage"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_circle_dot_green"
+                android:backgroundTint="#005237"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_send"
+                    app:tint="#FFFFFF" />
+            </FrameLayout>
+        </LinearLayout>
     </LinearLayout>
 
 </LinearLayout>

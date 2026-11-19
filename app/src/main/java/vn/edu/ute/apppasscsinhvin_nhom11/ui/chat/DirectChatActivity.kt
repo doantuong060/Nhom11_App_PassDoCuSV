@@ -1,14 +1,25 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.ui.chat
 
+import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
+import android.view.View
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.google.android.material.button.MaterialButton
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityDirectChatBinding
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity
 
 class DirectChatActivity : AppCompatActivity() {
 
@@ -19,8 +30,14 @@ class DirectChatActivity : AppCompatActivity() {
         binding = ActivityDirectChatBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val seller = intent.getStringExtra(EXTRA_SELLER_NAME) ?: intent.getStringExtra("CHAT_USER_NAME") ?: "Trần Hoàng Nam"
-        val product = intent.getStringExtra(EXTRA_PRODUCT_TITLE) ?: intent.getStringExtra("CHAT_ITEM_TITLE") ?: "Giáo trình Giải tích 1 & 2"
+        val seller = intent.getStringExtra(EXTRA_SELLER_NAME)
+            ?: intent.getStringExtra("CHAT_USER_NAME")
+            ?: "Trần Hoàng Nam"
+
+        val product = intent.getStringExtra(EXTRA_PRODUCT_TITLE)
+            ?: intent.getStringExtra("CHAT_ITEM_TITLE")
+            ?: "Combo Sách Giải tích 1 & 2"
+
         val latestMsg = intent.getStringExtra("EXTRA_LATEST_MESSAGE")
         val location = intent.getStringExtra("EXTRA_LOCATION")
 
@@ -31,7 +48,7 @@ class DirectChatActivity : AppCompatActivity() {
             binding.tvLatestSellerMessage.text = latestMsg
         }
         if (!location.isNullOrEmpty()) {
-            binding.tvAppointmentDetailChat.text = "⏰ 16:00 Hôm nay • 📍 $location"
+            binding.tvAppointmentDetailChat.text = "📍 $location"
         }
 
         setupClickEvents()
@@ -42,37 +59,143 @@ class DirectChatActivity : AppCompatActivity() {
             finish()
         }
 
-        binding.btnBookAppointmentInChat.setOnClickListener {
-            Toast.makeText(this, "Mở popup Đặt lịch hẹn giao dịch", Toast.LENGTH_SHORT).show()
+        // More options menu
+        binding.btnChatMoreOptions.setOnClickListener {
+            val options = arrayOf(
+                "Xem trang cá nhân của Nam",
+                "Ghim đoạn hội thoại",
+                "Tắt thông báo tin nhắn",
+                "Báo cáo người bán"
+            )
+            AlertDialog.Builder(this)
+                .setTitle("Tùy chọn cuộc trò chuyện")
+                .setItems(options) { _, which ->
+                    when (which) {
+                        0 -> Toast.makeText(this, "Mở trang cá nhân: Trần Hoàng Nam", Toast.LENGTH_SHORT).show()
+                        1 -> Toast.makeText(this, "Đã ghim đoạn chat lên đầu danh sách!", Toast.LENGTH_SHORT).show()
+                        2 -> Toast.makeText(this, "Đã tắt thông báo tin nhắn", Toast.LENGTH_SHORT).show()
+                        3 -> Toast.makeText(this, "Đã gửi yêu cầu kiểm tra tài khoản người bán", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                .setNegativeButton("Đóng", null)
+                .show()
         }
 
-        binding.btnAttachFile.setOnClickListener {
-            Toast.makeText(this, "Chọn ảnh thật hoặc video ngắn món đồ", Toast.LENGTH_SHORT).show()
+        binding.btnChatUserProfile.setOnClickListener {
+            Toast.makeText(this, "Hồ sơ sinh viên: Trần Hoàng Nam (K66 - ĐH Bách Khoa)", Toast.LENGTH_SHORT).show()
         }
 
+        // Xem tin chi tiết
+        binding.btnViewListingDetail.setOnClickListener {
+            val intent = Intent(this, ProductDetailActivity::class.java).apply {
+                putExtra("PRODUCT_TITLE", binding.tvChatProductTitle.text.toString())
+                putExtra("PRODUCT_PRICE", binding.tvChatProductPrice.text.toString())
+            }
+            startActivity(intent)
+        }
+
+        // Close safety banner
+        binding.btnCloseSafetyBanner.setOnClickListener {
+            binding.layoutSafetyBanner.visibility = View.GONE
+        }
+
+        // Appointment Card Actions
+        binding.btnConfirmAppointmentInChat.setOnClickListener {
+            binding.tvAppointmentStatusTag.text = "✓ Đã xác nhận"
+            binding.tvAppointmentStatusTag.backgroundTintList =
+                android.content.res.ColorStateList.valueOf(Color.parseColor("#D1FADF"))
+            binding.tvAppointmentStatusTag.setTextColor(Color.parseColor("#027A48"))
+
+            binding.btnConfirmAppointmentInChat.text = "✓ Đã xác nhận"
+            binding.btnConfirmAppointmentInChat.isEnabled = false
+            binding.btnConfirmAppointmentInChat.backgroundTintList =
+                android.content.res.ColorStateList.valueOf(Color.parseColor("#047857"))
+
+            Toast.makeText(this, "✓ Bạn đã xác nhận lịch hẹn 16:00 tại sảnh KTX!", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.btnRescheduleAppointmentInChat.setOnClickListener {
+            val times = arrayOf("16:30 Hôm nay", "17:00 Hôm nay", "Trưa mai (11h30 tại Căn tin KTX)")
+            AlertDialog.Builder(this)
+                .setTitle("Chọn giờ hẹn mới")
+                .setItems(times) { _, which ->
+                    binding.tvAppointmentTime.text = "🕒 ${times[which]}"
+                    binding.tvAppointmentStatusTag.text = "● Chờ xác nhận lại"
+                    Toast.makeText(this, "Đã đề xuất đổi giờ sang: ${times[which]}", Toast.LENGTH_SHORT).show()
+                    sendBubble("Nam ơi, mình đổi giờ hẹn sang ${times[which]} được không bạn?")
+                }
+                .setNegativeButton("Hủy", null)
+                .show()
+        }
+
+        binding.btnDeclineAppointmentInChat.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Từ chối lịch hẹn")
+                .setMessage("Bạn có chắc chắn muốn hủy lịch hẹn lúc 16:00 này?")
+                .setPositiveButton("Xác nhận hủy") { _, _ ->
+                    binding.tvAppointmentStatusTag.text = "✕ Đã từ chối"
+                    binding.tvAppointmentStatusTag.backgroundTintList =
+                        android.content.res.ColorStateList.valueOf(Color.parseColor("#FEE2E2"))
+                    binding.tvAppointmentStatusTag.setTextColor(Color.parseColor("#DC2626"))
+                    binding.btnConfirmAppointmentInChat.visibility = View.GONE
+                    binding.btnRescheduleAppointmentInChat.visibility = View.GONE
+                    Toast.makeText(this, "Đã hủy lịch hẹn", Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton("Quay lại", null)
+                .show()
+        }
+
+        // Quick Reply Chips
+        binding.chipAppointment.setOnClickListener {
+            sendBubble("📅 Chiều nay bạn có tiện hẹn gặp ở sảnh KTX không?")
+        }
+
+        binding.chipStock.setOnClickListener {
+            sendBubble("Bạn ơi bộ sách này còn hàng không?")
+        }
+
+        binding.chipBargain.setOnClickListener {
+            sendBubble("Bạn có thể bớt giá một chút cho sinh viên năm nhất được không?")
+        }
+
+        // Attachments
+        binding.btnAddAttachment.setOnClickListener {
+            Toast.makeText(this, "Chọn file tài liệu hoặc vị trí KTX đính kèm...", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.btnAttachGallery.setOnClickListener {
+            Toast.makeText(this, "Mở thư viện ảnh gửi cho người bán...", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.btnAttachCamera.setOnClickListener {
+            Toast.makeText(this, "Mở máy ảnh chụp nhanh...", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.btnEmoji.setOnClickListener {
+            Toast.makeText(this, "Chọn biểu tượng cảm xúc 😊", Toast.LENGTH_SHORT).show()
+        }
+
+        binding.btnVoice.setOnClickListener {
+            Toast.makeText(this, "Đang ghi âm tin nhắn thoại... 🎙️", Toast.LENGTH_SHORT).show()
+        }
+
+        // Send button
         binding.btnSendMessage.setOnClickListener {
             val text = binding.etMessageInput.text.toString().trim()
             if (text.isNotEmpty()) {
                 sendBubble(text)
                 binding.etMessageInput.text.clear()
+
+                // Giả lập Nam phản hồi sau 2s
+                Handler(Looper.getMainLooper()).postDelayed({
+                    receiveSellerReply("Ok bạn nha! Mình đã ghi nhận tin nhắn của bạn.")
+                }, 2000)
             }
-        }
-
-        binding.chipQuickReply1.setOnClickListener {
-            sendBubble("📍 Mình đã đến điểm hẹn ở sảnh rồi nha!")
-        }
-
-        binding.chipQuickReply2.setOnClickListener {
-            sendBubble("⏱️ Mình tới trễ khoảng 5 phút nhé, thông cảm giúp mình!")
-        }
-
-        binding.chipQuickReply3.setOnClickListener {
-            sendBubble("💵 Mình đã chuẩn bị sẵn tiền mặt rồi nhé.")
         }
     }
 
     private fun sendBubble(msg: String) {
-        val row = LinearLayout(this).apply {
+        val bubbleCol = LinearLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -80,19 +203,131 @@ class DirectChatActivity : AppCompatActivity() {
                 topMargin = 16
             }
             gravity = Gravity.END
+            orientation = LinearLayout.VERTICAL
         }
 
-        val tv = TextView(this).apply {
+        val tvMsg = TextView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                marginStart = 120
+            }
             text = msg
-            setTextColor(ContextCompat.getColor(this@DirectChatActivity, R.color.white))
-            setBackgroundResource(R.drawable.bg_chat_bubble_me)
-            textSize = 14f
+            setTextColor(Color.parseColor("#064E3B"))
+            setBackgroundResource(R.drawable.bg_chat_bubble_me_emerald)
+            textSize = 13f
+            setPadding(32, 24, 32, 24)
         }
 
-        row.addView(tv)
+        val tvMeta = TextView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = 4
+                marginEnd = 6
+            }
+            text = "Vừa xong ✔✔"
+            setTextColor(Color.parseColor("#047857"))
+            textSize = 10f
+        }
+
+        bubbleCol.addView(tvMsg)
+        bubbleCol.addView(tvMeta)
+        binding.containerDynamicMessages.addView(bubbleCol)
+
+        binding.scrollChatMessages.post {
+            binding.scrollChatMessages.fullScroll(View.FOCUS_DOWN)
+        }
+    }
+
+    private fun receiveSellerReply(replyMsg: String) {
+        val row = LinearLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = 16
+            }
+            gravity = Gravity.START
+            orientation = LinearLayout.HORIZONTAL
+        }
+
+        // Avatar TH
+        val avatar = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                (32 * resources.displayMetrics.density).toInt(),
+                (32 * resources.displayMetrics.density).toInt()
+            ).apply {
+                marginEnd = (8 * resources.displayMetrics.density).toInt()
+            }
+            setBackgroundResource(R.drawable.bg_circle_dot_green)
+            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#005237"))
+
+            val tv = TextView(this@DirectChatActivity).apply {
+                text = "TH"
+                setTextColor(Color.WHITE)
+                textSize = 11f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+            }
+            addView(tv)
+        }
+
+        val col = LinearLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1f
+            )
+            orientation = LinearLayout.VERTICAL
+        }
+
+        val tvName = TextView(this).apply {
+            text = "Trần Hoàng Nam"
+            setTextColor(Color.parseColor("#64748B"))
+            textSize = 11f
+        }
+
+        val tvMsg = TextView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = 4
+                marginEnd = 80
+            }
+            text = replyMsg
+            setTextColor(Color.parseColor("#1E293B"))
+            setBackgroundResource(R.drawable.bg_chat_bubble_other_soft)
+            textSize = 13f
+            setPadding(32, 24, 32, 24)
+        }
+
+        val tvTime = TextView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = 4
+                marginStart = 6
+            }
+            text = "Vừa xong"
+            setTextColor(Color.parseColor("#64748B"))
+            textSize = 10f
+        }
+
+        col.addView(tvName)
+        col.addView(tvMsg)
+        col.addView(tvTime)
+
+        row.addView(avatar)
+        row.addView(col)
+
         binding.containerDynamicMessages.addView(row)
         binding.scrollChatMessages.post {
-            binding.scrollChatMessages.fullScroll(android.view.View.FOCUS_DOWN)
+            binding.scrollChatMessages.fullScroll(View.FOCUS_DOWN)
         }
     }
 
