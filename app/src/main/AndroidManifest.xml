@@ -56,6 +56,11 @@
             android:name=".ui.admin.AdminListingModerationActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.combo.CreateComboStep1Activity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

@@ -103,11 +103,8 @@ class ChoosePostTypeBottomSheetFragment : BottomSheetDialogFragment() {
                 if (onPostComboSelected != null) {
                     onPostComboSelected?.invoke()
                 } else {
-                    Toast.makeText(
-                        requireContext(),
-                        "Đang mở tính năng Tạo Combo đồ cũ...",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.CreateComboStep1Activity::class.java)
+                    startActivity(intent)
                 }
             }
         }
