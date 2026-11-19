@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/nen_bang_chon_bo_goc_tren"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="42dp"
+    app:enableEdgeToEdge="true">
+
+    <!-- Thanh gạch ngang nhỏ ở trên cùng để người dùng biết có thể vuốt xuống -->
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/nen_nhan_bo_tron"
+        android:backgroundTint="#C4D0C9" />
+
+    <!-- Hàng tiêu đề chính và nút X đóng bảng -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Bạn muốn đăng gì hôm nay?"
+            android:textColor="#111827"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/nutDongBang"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/nen_nhan_bo_tron"
+            android:backgroundTint="#EEF2FF"
+            android:contentDescription="Đóng bảng chọn"
+            android:padding="8dp"
+            android:src="@drawable/ic_dong_24"
+            app:tint="#374151" />
+    </LinearLayout>
+
+    <!-- Dòng mô tả hướng dẫn bên dưới tiêu đề -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="20dp"
+        android:lineSpacingExtra="2dp"
+        android:text="Chọn hình thức đăng phù hợp với nhu cầu trao đổi của bạn trong trường"
+        android:textColor="#4B5563"
+        android:textSize="14sp" />
+
+    <!-- THẺ 1: ĐĂNG MỘT MÓN -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/theDangMotMon"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="14dp"
+        android:clickable="true"
+        android:focusable="true"
+        app:cardBackgroundColor="#F9FCFA"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="1dp"
+        app:strokeColor="#E6F4EC"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <!-- Ô vuông chứa biểu tượng khối hộp -->
+            <FrameLayout
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/nen_khung_bieu_tuong"
+                android:backgroundTint="#D1FAE5">
+
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_khoi_hop_24"
+                    app:tint="#059669" />
+            </FrameLayout>
+
+            <!-- Nội dung chữ ở giữa -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Đăng một món"
+                        android:textColor="#111827"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/nen_nhan_bo_tron"
+                        android:backgroundTint="#6EE7B7"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="3dp"
+                        android:text="Phổ biến"
+                        android:textColor="#065F46"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="Dành cho một món đồ cũ, giáo trình hoặc phụ kiện cá nhân."
+                    android:textColor="#4B5563"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- Mũi tên chỉ sang phải -->
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_mui_ten_phai_24"
+                app:tint="#6B7280" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- THẺ 2: TẠO COMBO -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/theTaoCombo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="14dp"
+        android:clickable="true"
+        android:focusable="true"
+        app:cardBackgroundColor="#FFFCF8"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="1dp"
+        app:strokeColor="#FEF3C7"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <!-- Ô vuông chứa biểu tượng chồng lớp -->
+            <FrameLayout
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/nen_khung_bieu_tuong"
+                android:backgroundTint="#FDE6C4">
+
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_chong_lop_24"
+                    app:tint="#B45309" />
+            </FrameLayout>
+
+            <!-- Nội dung chữ ở giữa -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tạo combo"
+                        android:textColor="#111827"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/nen_nhan_bo_tron"
+                        android:backgroundTint="#FDE6C4"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="3dp"
+                        android:text="Mới · Thanh lý nhanh"
+                        android:textColor="#92400E"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="Gom từ 2 đến 10 món bán chung một giá ưu đãi, thanh lý nhanh."
+                    android:textColor="#4B5563"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_mui_ten_phai_24"
+                app:tint="#6B7280" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- THẺ 3: ĐĂNG NHU CẦU CẦN MUA -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/theDangNhuCauMua"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="20dp"
+        android:clickable="true"
+        android:focusable="true"
+        app:cardBackgroundColor="#FAFBFD"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="1dp"
+        app:strokeColor="#E0E7FF"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <!-- Ô vuông chứa biểu tượng tìm kiếm -->
+            <FrameLayout
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/nen_khung_bieu_tuong"
+                android:backgroundTint="#DBEAFE">
+
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_tim_kiem_24"
+                    app:tint="#1D4ED8" />
+            </FrameLayout>
+
+            <!-- Nội dung chữ ở giữa -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Đăng nhu cầu cần mua"
+                        android:textColor="#111827"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/nen_nhan_bo_tron"
+                        android:backgroundTint="#DBEAFE"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="3dp"
+                        android:text="Tìm đồ nhanh"
+                        android:textColor="#1E40AF"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="Đăng món bạn đang tìm và giá tối đa, nhận gợi ý khi có bạn đăng bán."
+                    android:textColor="#4B5563"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_mui_ten_phai_24"
+                app:tint="#6B7280" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Nút Hủy màu xanh nhạt ở dưới -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/nutHuy"
+        style="@style/Widget.Material3.Button.UnelevatedButton"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="Hủy"
+        android:textAllCaps="false"
+        android:textColor="#111827"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        app:backgroundTint="#E2E8F8"
+        app:cornerRadius="26dp" />
+
+    <!-- Dòng cam kết bảo vệ quyền lợi ở đáy bảng -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/ic_khien_bao_ve_16"
+            app:tint="#059669" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="Bảo vệ quyền lợi trao đổi nội bộ sinh viên"
+            android:textColor="#6B7280"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+</LinearLayout>
