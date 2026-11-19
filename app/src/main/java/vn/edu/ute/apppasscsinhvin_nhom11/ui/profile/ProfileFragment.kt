@@ -73,7 +73,8 @@ class ProfileFragment : Fragment() {
 
         // Đổi mật khẩu & bảo mật
         binding.menuSecurity.setOnClickListener {
-            Toast.makeText(requireContext(), "Mở màn hình Đổi mật khẩu & Bảo mật tài khoản", Toast.LENGTH_SHORT).show()
+            val intent = Intent(requireContext(), AccountSecurityActivity::class.java)
+            startActivity(intent)
         }
 
         // Trợ giúp & quy tắc

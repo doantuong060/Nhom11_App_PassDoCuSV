@@ -161,6 +161,11 @@
             android:name=".ui.post.SingleListingSubmittedSuccessActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.profile.AccountSecurityActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
