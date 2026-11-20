@@ -104,11 +104,21 @@ class ComboDetailActiveActivity : AppCompatActivity() {
         }
 
         btnMenuMore.setOnClickListener {
-            val options = arrayOf("Báo cáo tin đăng", "Ẩn bài đăng này", "Sao chép liên kết")
+            val options = arrayOf("Quản lý danh sách combo & nhu cầu", "Báo cáo tin đăng", "Ẩn bài đăng này", "Sao chép liên kết")
             AlertDialog.Builder(this)
                 .setTitle("Tùy chọn bài đăng")
                 .setItems(options) { _, which ->
-                    Toast.makeText(this, "${options[which]} thành công!", Toast.LENGTH_SHORT).show()
+                    when (which) {
+                        0 -> {
+                            val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.ComboAndDemandsActivity::class.java).apply {
+                                putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.ComboAndDemandsActivity.EXTRA_TARGET_TAB, 1)
+                            }
+                            startActivity(intent)
+                        }
+                        else -> {
+                            Toast.makeText(this, "${options[which]} thành công!", Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 }
                 .show()
         }
