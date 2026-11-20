@@ -178,6 +178,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvDemandTagVisibility"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
@@ -190,6 +191,7 @@
                         android:textSize="11sp" />
 
                     <TextView
+                        android:id="@+id/tvDemandTagDuration"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
@@ -197,7 +199,7 @@
                         android:includeFontPadding="false"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="2dp"
-                        android:text="⏳ Còn 12 ngày"
+                        android:text="⏳ Còn 14 ngày"
                         android:textColor="#334155"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -225,6 +227,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/tvDemandCategory"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"
@@ -250,6 +253,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/tvDemandCondition"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"
@@ -275,6 +279,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/tvDemandMaxPrice"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"
@@ -300,6 +305,7 @@
                             android:textSize="12sp" />
 
                         <TextView
+                            android:id="@+id/tvDemandLocation"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"

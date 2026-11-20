@@ -109,11 +109,14 @@
 
             <!-- THẺ THÔNG TIN NHU CẦU -->
             <LinearLayout
+                android:id="@+id/cardDemandSummary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:background="@drawable/bg_demand_item_card"
+                android:clickable="true"
                 android:elevation="1dp"
+                android:focusable="true"
                 android:orientation="vertical"
                 android:padding="16dp">
 

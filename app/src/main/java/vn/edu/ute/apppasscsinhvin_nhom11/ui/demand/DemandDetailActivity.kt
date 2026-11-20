@@ -21,6 +21,14 @@ class DemandDetailActivity : AppCompatActivity() {
     private lateinit var btnMenuTop: ImageView
     private lateinit var switchDemandNotice: SwitchCompat
 
+    private lateinit var tvDemandTitle: TextView
+    private lateinit var tvDemandTagVisibility: TextView
+    private lateinit var tvDemandTagDuration: TextView
+    private lateinit var tvDemandCategory: TextView
+    private lateinit var tvDemandCondition: TextView
+    private lateinit var tvDemandMaxPrice: TextView
+    private lateinit var tvDemandLocation: TextView
+
     private lateinit var btnSortSuggestions: TextView
 
     private lateinit var cardSuggestion1: LinearLayout
@@ -50,6 +58,7 @@ class DemandDetailActivity : AppCompatActivity() {
         setContentView(R.layout.activity_demand_detail)
 
         initViews()
+        setupData()
         setupListeners()
     }
 
@@ -57,6 +66,14 @@ class DemandDetailActivity : AppCompatActivity() {
         btnBack = findViewById(R.id.btnBack)
         btnMenuTop = findViewById(R.id.btnMenuTop)
         switchDemandNotice = findViewById(R.id.switchDemandNotice)
+
+        tvDemandTitle = findViewById(R.id.tvDemandTitle)
+        tvDemandTagVisibility = findViewById(R.id.tvDemandTagVisibility)
+        tvDemandTagDuration = findViewById(R.id.tvDemandTagDuration)
+        tvDemandCategory = findViewById(R.id.tvDemandCategory)
+        tvDemandCondition = findViewById(R.id.tvDemandCondition)
+        tvDemandMaxPrice = findViewById(R.id.tvDemandMaxPrice)
+        tvDemandLocation = findViewById(R.id.tvDemandLocation)
 
         btnSortSuggestions = findViewById(R.id.btnSortSuggestions)
 
@@ -83,98 +100,126 @@ class DemandDetailActivity : AppCompatActivity() {
         btnMarkBought = findViewById(R.id.btnMarkBought)
     }
 
+    private fun setupData() {
+        val itemName = intent.getStringExtra(EXTRA_ITEM_NAME)
+        val maxPrice = intent.getStringExtra(EXTRA_MAX_PRICE)
+        val category = intent.getStringExtra(EXTRA_CATEGORY)
+        val condition = intent.getStringExtra(EXTRA_CONDITION)
+        val scopeDuration = intent.getStringExtra(EXTRA_SCOPE_DURATION)
+        val visibility = intent.getStringExtra(EXTRA_VISIBILITY)
+
+        if (!itemName.isNullOrEmpty()) {
+            tvDemandTitle.text = itemName
+        }
+        if (!maxPrice.isNullOrEmpty()) {
+            tvDemandMaxPrice.text = if (maxPrice.startsWith("Dưới")) maxPrice else "Dưới $maxPrice"
+        }
+        if (!category.isNullOrEmpty()) {
+            tvDemandCategory.text = category
+        }
+        if (!condition.isNullOrEmpty()) {
+            tvDemandCondition.text = condition
+        }
+        if (!scopeDuration.isNullOrEmpty()) {
+            tvDemandLocation.text = scopeDuration
+            val parts = scopeDuration.split("·")
+            if (parts.size > 1) {
+                tvDemandTagDuration.text = "⏳ Còn ${parts[1].trim()}"
+            }
+        }
+        if (!visibility.isNullOrEmpty()) {
+            tvDemandTagVisibility.text = if (visibility.contains("Công khai", ignoreCase = true)) "🌐 Công khai" else "🔒 Riêng tư"
+        }
+    }
+
     private fun setupListeners() {
         btnBack.setOnClickListener { finish() }
 
         btnMenuTop.setOnClickListener {
-            val options = arrayOf("Chỉnh sửa tiêu chí tìm kiếm", "Tạm dừng quét thông báo", "Chia sẻ nhu cầu", "Xóa nhu cầu này")
+            val options = arrayOf(
+                "Xem tất cả nhu cầu & combo",
+                "Chỉnh sửa tiêu chí tìm kiếm",
+                "Tạm dừng quét thông báo",
+                "Chia sẻ nhu cầu",
+                "Xóa nhu cầu này"
+            )
             AlertDialog.Builder(this)
                 .setTitle("Tùy chọn nhu cầu")
                 .setItems(options) { _, which ->
-                    Toast.makeText(this, "${options[which]} thành công!", Toast.LENGTH_SHORT).show()
+                    when (which) {
+                        0 -> {
+                            val intent = Intent(this, ComboAndDemandsActivity::class.java).apply {
+                                putExtra(ComboAndDemandsActivity.EXTRA_TARGET_TAB, 0)
+                            }
+                            startActivity(intent)
+                        }
+                        else -> {
+                            Toast.makeText(this, "${options[which]} thành công!", Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 }
                 .show()
         }
 
         switchDemandNotice.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
-                Toast.makeText(this, "Đã bật nhận thông báo khi có món mới!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Đã bật thông báo khi có sinh viên đăng bán phù hợp!", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(this, "Đã tắt thông báo cho nhu cầu này.", Toast.LENGTH_SHORT).show()
             }
         }
 
         btnSortSuggestions.setOnClickListener {
-            val sortOptions = arrayOf("Khoảng cách gần nhất (Cùng KTX)", "Giá thấp nhất trước", "Đăng mới nhất", "Mức độ khớp từ khóa cao nhất")
+            val sortOptions = arrayOf("Giá từ thấp đến cao", "Độ mới ưu tiên", "Khoảng cách gần nhất (Campus)", "Thời gian đăng gần nhất")
             AlertDialog.Builder(this)
                 .setTitle("Sắp xếp gợi ý")
                 .setItems(sortOptions) { _, which ->
-                    Toast.makeText(this, "Đang lọc: ${sortOptions[which]}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Đã sắp xếp theo: ${sortOptions[which]}", Toast.LENGTH_SHORT).show()
                 }
                 .show()
         }
 
-        // Bỏ qua gợi ý không phù hợp
-        btnDismissSug1.setOnClickListener {
-            cardSuggestion1.visibility = View.GONE
-            Toast.makeText(this, "Đã ẩn gợi ý Giáo trình Giải tích 1 & 2", Toast.LENGTH_SHORT).show()
+        // Bỏ qua gợi ý
+        val dismissAction = { card: LinearLayout, title: String ->
+            card.visibility = View.GONE
+            Toast.makeText(this, "Đã ẩn gợi ý: $title", Toast.LENGTH_SHORT).show()
         }
-        btnDismissSug2.setOnClickListener {
-            cardSuggestion2.visibility = View.GONE
-            Toast.makeText(this, "Đã ẩn gợi ý Combo đề cương ôn thi", Toast.LENGTH_SHORT).show()
-        }
-        btnDismissSug3.setOnClickListener {
-            cardSuggestion3.visibility = View.GONE
-            Toast.makeText(this, "Đã ẩn gợi ý Tái bản chuẩn bìa gập", Toast.LENGTH_SHORT).show()
-        }
+        btnDismissSug1.setOnClickListener { dismissAction(cardSuggestion1, "Giáo trình Giải tích 1 (Bách Khoa)") }
+        btnDismissSug2.setOnClickListener { dismissAction(cardSuggestion2, "Sách Giải tích 1 + Bộ đề thi cuối kỳ") }
+        btnDismissSug3.setOnClickListener { dismissAction(cardSuggestion3, "Combo Giải tích 1 và 2 (Bìa mới)") }
 
-        // Xem chi tiết từng món gợi ý
-        btnViewProduct1.setOnClickListener {
+        // Mở xem chi tiết sản phẩm từ gợi ý
+        val openProduct = { title: String, price: String ->
             val intent = Intent(this, ProductDetailActivity::class.java).apply {
-                putExtra(ProductDetailActivity.EXTRA_TITLE, "Giáo trình Giải tích 1 (Tập 1 & 2) – NXB Giáo Dục")
-                putExtra(ProductDetailActivity.EXTRA_PRICE, 65000L)
-                putExtra(ProductDetailActivity.EXTRA_ORIGINAL_PRICE, 80000L)
+                putExtra("PRODUCT_TITLE", title)
+                putExtra("PRODUCT_PRICE", price)
             }
             startActivity(intent)
         }
-        btnViewProduct2.setOnClickListener {
-            val intent = Intent(this, ProductDetailActivity::class.java).apply {
-                putExtra(ProductDetailActivity.EXTRA_TITLE, "Combo Giáo trình Giải tích 1 + Bộ đề cương ôn thi K66")
-                putExtra(ProductDetailActivity.EXTRA_PRICE, 75000L)
+        btnViewProduct1.setOnClickListener { openProduct("Giáo trình Giải tích 1 (Bách Khoa)", "50.000 đ") }
+        btnViewProduct2.setOnClickListener { openProduct("Sách Giải tích 1 + Bộ đề thi cuối kỳ", "70.000 đ") }
+        btnViewProduct3.setOnClickListener { openProduct("Combo Giải tích 1 và 2 (Bìa mới)", "80.000 đ") }
+
+        // Nhắn tin trực tiếp với người bán gợi ý
+        val openChat = { sellerName: String ->
+            val intent = Intent(this, DirectChatActivity::class.java).apply {
+                putExtra("SELLER_NAME", sellerName)
+                putExtra("PRODUCT_TITLE", tvDemandTitle.text.toString())
             }
             startActivity(intent)
         }
-        btnViewProduct3.setOnClickListener {
-            val intent = Intent(this, ProductDetailActivity::class.java).apply {
-                putExtra(ProductDetailActivity.EXTRA_TITLE, "Giáo trình Giải tích 1 tái bản chuẩn – Bìa gập")
-                putExtra(ProductDetailActivity.EXTRA_PRICE, 50000L)
-            }
-            startActivity(intent)
-        }
+        btnChatProduct1.setOnClickListener { openChat("Nguyễn Văn Hùng (K66 CNTT)") }
+        btnChatProduct2.setOnClickListener { openChat("Phạm Thảo Vy (K67 Kinh tế)") }
+        btnChatProduct3.setOnClickListener { openChat("Lê Quốc Tuấn (K65 Cơ khí)") }
 
-        // Nhắn tin cho người bán từng món gợi ý
-        btnChatProduct1.setOnClickListener {
-            openChatWithSeller("Trần Hoàng Nam", "Giáo trình Giải tích 1 (Tập 1 & 2)")
-        }
-        btnChatProduct2.setOnClickListener {
-            openChatWithSeller("Nguyễn Văn Hải", "Combo Giáo trình Giải tích 1 + Đề cương K66")
-        }
-        btnChatProduct3.setOnClickListener {
-            openChatWithSeller("Phạm Thị Mai", "Giáo trình Giải tích 1 tái bản chuẩn")
-        }
+        itemChatSeller1.setOnClickListener { openChat("Nguyễn Văn Hùng") }
+        itemChatSeller2.setOnClickListener { openChat("Phạm Thảo Vy") }
 
-        // Nhắn tin với người bán đã chủ động nhắn cho bạn
-        itemChatSeller1.setOnClickListener {
-            openChatWithSeller("Trần Hoàng Nam", "Giáo trình Giải tích 1")
-        }
-        itemChatSeller2.setOnClickListener {
-            openChatWithSeller("Lê Minh Thảo", "Giáo trình Giải tích 1")
-        }
         btnOpenAllChat.setOnClickListener {
-            openChatWithSeller("Trần Hoàng Nam", "Giáo trình Giải tích 1")
+            Toast.makeText(this, "Mở toàn bộ 3 cuộc trò chuyện...", Toast.LENGTH_SHORT).show()
         }
 
-        // Fixed Bottom Bar Actions
+        // Đóng nhu cầu
         btnCloseDemand.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Đóng nhu cầu")
@@ -183,16 +228,17 @@ class DemandDetailActivity : AppCompatActivity() {
                     Toast.makeText(this, "Đã đóng nhu cầu tìm kiếm!", Toast.LENGTH_SHORT).show()
                     finish()
                 }
-                .setNegativeButton("Hủy", null)
+                .setNegativeButton("Giữ lại", null)
                 .show()
         }
 
+        // Đánh dấu đã mua được rồi
         btnMarkBought.setOnClickListener {
             AlertDialog.Builder(this)
-                .setTitle("Đã mua được rồi 🎉")
-                .setMessage("Chúc mừng bạn đã tìm được sách phù hợp! Nhu cầu sẽ được chuyển vào mục Đã mua.")
-                .setPositiveButton("Xác nhận") { _, _ ->
-                    Toast.makeText(this, "Đã cập nhật trạng thái: Đã mua thành công!", Toast.LENGTH_SHORT).show()
+                .setTitle("Đã mua được món này?")
+                .setMessage("Chúc mừng bạn! UniTrade sẽ chuyển nhu cầu sang trạng thái 'Đã mua' và chúc bạn học tốt.")
+                .setPositiveButton("Xác nhận đã mua") { _, _ ->
+                    Toast.makeText(this, "Đã chuyển sang mục 'Đã mua được'!", Toast.LENGTH_SHORT).show()
                     finish()
                 }
                 .setNegativeButton("Hủy", null)
@@ -200,18 +246,12 @@ class DemandDetailActivity : AppCompatActivity() {
         }
     }
 
-    private fun openChatWithSeller(sellerName: String, productTitle: String) {
-        val avatar = when (sellerName) {
-            "Lê Minh Anh" -> R.drawable.img_avatar_le_minh_anh
-            "Nguyễn Văn Hùng" -> R.drawable.img_avatar_nguyen_van_hung
-            "Phạm Thảo Vy" -> R.drawable.img_avatar_pham_thao_vy
-            else -> R.drawable.img_detail_seller_avatar
-        }
-        val intent = Intent(this, DirectChatActivity::class.java).apply {
-            putExtra(DirectChatActivity.EXTRA_SELLER_NAME, sellerName)
-            putExtra(DirectChatActivity.EXTRA_PRODUCT_TITLE, productTitle)
-            putExtra(DirectChatActivity.EXTRA_SELLER_AVATAR, avatar)
-        }
-        startActivity(intent)
+    companion object {
+        const val EXTRA_ITEM_NAME = "extra_item_name"
+        const val EXTRA_MAX_PRICE = "extra_max_price"
+        const val EXTRA_CATEGORY = "extra_category"
+        const val EXTRA_CONDITION = "extra_condition"
+        const val EXTRA_SCOPE_DURATION = "extra_scope_duration"
+        const val EXTRA_VISIBILITY = "extra_visibility"
     }
 }
