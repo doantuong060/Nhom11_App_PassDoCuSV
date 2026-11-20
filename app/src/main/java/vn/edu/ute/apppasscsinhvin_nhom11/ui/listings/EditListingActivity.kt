@@ -68,6 +68,35 @@ class EditListingActivity : AppCompatActivity() {
 
         initViews()
         setupListeners()
+        bindIntentData()
+    }
+
+    private fun bindIntentData() {
+        val layoutAdminWarningBanner = findViewById<LinearLayout>(R.id.layoutAdminWarningBanner)
+        val tvAdminWarningDesc = findViewById<TextView>(R.id.tvAdminWarningDesc)
+
+        val revisionNote = intent.getStringExtra("EXTRA_REVISION_NOTE")
+        if (!revisionNote.isNullOrEmpty()) {
+            layoutAdminWarningBanner.visibility = View.VISIBLE
+            tvAdminWarningDesc.text = revisionNote
+        } else {
+            val titleExtra = intent.getStringExtra("EXTRA_LISTING_TITLE")
+            if (titleExtra != null && !titleExtra.contains("Đèn bàn")) {
+                layoutAdminWarningBanner.visibility = View.GONE
+                overlayBlurWarning.visibility = View.GONE
+                layoutBlurIndicator.visibility = View.GONE
+            }
+        }
+
+        val titleExtra = intent.getStringExtra("EXTRA_LISTING_TITLE")
+        if (!titleExtra.isNullOrEmpty()) {
+            edtListingTitle.setText(titleExtra)
+        }
+        val priceExtra = intent.getStringExtra("EXTRA_LISTING_PRICE")
+        if (!priceExtra.isNullOrEmpty()) {
+            val cleanPrice = priceExtra.replace("₫", "").replace("đ", "").replace(".", "").replace(",", "").trim()
+            edtPrice.setText(cleanPrice)
+        }
     }
 
     private fun initViews() {

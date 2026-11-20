@@ -58,6 +58,7 @@
 
             <!-- 1. WARNING BANNER TỪ QUẢN TRỊ VIÊN -->
             <LinearLayout
+                android:id="@+id/layoutAdminWarningBanner"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_banner_red_alert"
@@ -111,6 +112,7 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvAdminWarningDesc"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"

@@ -19,9 +19,12 @@ import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import androidx.appcompat.app.AlertDialog
+import vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityMyListingsBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemMyListingBinding
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.post.ChoosePostTypeBottomSheetFragment
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.review.TransactionReviewActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.search.FilterBottomSheetFragment
 
@@ -283,11 +286,11 @@ class MyListingsActivity : AppCompatActivity() {
         }
 
         binding.btnQuickAddHeader.setOnClickListener {
-            Toast.makeText(this, "Mở màn hình đăng bài mới", Toast.LENGTH_SHORT).show()
+            showChoosePostTypeBottomSheet()
         }
 
         binding.fabPostNewItem.setOnClickListener {
-            Toast.makeText(this, "Mở giao diện đăng tin bán đồ cũ sinh viên", Toast.LENGTH_SHORT).show()
+            showChoosePostTypeBottomSheet()
         }
     }
 
@@ -394,12 +397,11 @@ class MyListingsActivity : AppCompatActivity() {
                 itemBinding.btnActionSecondary.text = item.btnSecondaryText
                 item.btnSecondaryIconRes?.let { itemBinding.btnActionSecondary.setIconResource(it) }
                 itemBinding.btnActionSecondary.setOnClickListener {
-                    val intent = Intent(this, EditListingActivity::class.java).apply {
-                        putExtra("EXTRA_LISTING_ID", item.id)
-                        putExtra("EXTRA_LISTING_TITLE", item.title)
-                        putExtra("EXTRA_LISTING_PRICE", item.price)
+                    when (item.btnSecondaryText) {
+                        "Xóa bài" -> confirmDeleteListing(item)
+                        "Sửa tin", "Sửa bài" -> openEditListing(item)
+                        else -> openEditListing(item)
                     }
-                    startActivity(intent)
                 }
             } else {
                 itemBinding.btnActionSecondary.visibility = View.GONE
@@ -415,10 +417,14 @@ class MyListingsActivity : AppCompatActivity() {
                     itemBinding.btnActionPrimary.setIconTint(android.content.res.ColorStateList.valueOf(item.btnPrimaryTextColor))
                 }
                 itemBinding.btnActionPrimary.setOnClickListener {
-                    if (item.btnPrimaryText == "Đánh dấu đã bán") {
-                        showMarkAsSoldBottomSheet(item)
-                    } else {
-                        Toast.makeText(this, "Thực hiện: ${item.btnPrimaryText} - ${item.title}", Toast.LENGTH_SHORT).show()
+                    when (item.btnPrimaryText) {
+                        "Sửa ngay" -> openEditListing(item)
+                        "Đánh dấu đã bán" -> showMarkAsSoldBottomSheet(item)
+                        "Đánh dấu đã tặng" -> confirmMarkAsGiven(item)
+                        "Hủy đăng tin" -> confirmCancelPendingListing(item)
+                        "Đăng lại tin tương tự" -> repostListing(item)
+                        "Gửi khiếu nại" -> showAppealDialog(item)
+                        else -> Toast.makeText(this, "Thực hiện: ${item.btnPrimaryText} - ${item.title}", Toast.LENGTH_SHORT).show()
                     }
                 }
             } else {
@@ -427,7 +433,17 @@ class MyListingsActivity : AppCompatActivity() {
 
             // Options menu click
             itemBinding.btnListingOptions.setOnClickListener {
-                Toast.makeText(this, "Tùy chọn bài viết: ${item.title}", Toast.LENGTH_SHORT).show()
+                val options = arrayOf("Chỉnh sửa bài đăng", "Xóa bài đăng này", "Sao chép liên kết")
+                AlertDialog.Builder(this)
+                    .setTitle(item.title)
+                    .setItems(options) { _, which ->
+                        when (which) {
+                            0 -> openEditListing(item)
+                            1 -> confirmDeleteListing(item)
+                            2 -> Toast.makeText(this, "Đã sao chép liên kết bài đăng!", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    .show()
             }
 
             // Click card to view details
@@ -442,6 +458,106 @@ class MyListingsActivity : AppCompatActivity() {
 
             binding.containerMyListings.addView(itemBinding.root)
         }
+    }
+
+    private fun showChoosePostTypeBottomSheet() {
+        val bottomSheet = ChoosePostTypeBottomSheetFragment.newInstance(isVerified = true)
+        bottomSheet.onPostSingleSelected = {
+            val intent = Intent(this, MainActivity::class.java).apply {
+                putExtra("EXTRA_TARGET_TAB", R.id.nav_sell)
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            startActivity(intent)
+        }
+        bottomSheet.onPostComboSelected = {
+            val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.CreateComboStep1Activity::class.java)
+            startActivity(intent)
+        }
+        bottomSheet.onPostBuyerRequestSelected = {
+            val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.PostBuyDemandActivity::class.java)
+            startActivity(intent)
+        }
+        bottomSheet.show(supportFragmentManager, ChoosePostTypeBottomSheetFragment.TAG)
+    }
+
+    private fun openEditListing(item: ListingModel) {
+        val intent = Intent(this, EditListingActivity::class.java).apply {
+            putExtra("EXTRA_LISTING_ID", item.id)
+            putExtra("EXTRA_LISTING_TITLE", item.title)
+            putExtra("EXTRA_LISTING_PRICE", item.price)
+            putExtra("EXTRA_REVISION_NOTE", item.noticeDesc)
+        }
+        startActivity(intent)
+    }
+
+    private fun confirmDeleteListing(item: ListingModel) {
+        AlertDialog.Builder(this)
+            .setTitle("Xác nhận xóa bài đăng")
+            .setMessage("Bạn có chắc chắn muốn xóa bài đăng \"${item.title}\"? Bài viết sau khi xóa sẽ không thể phục hồi.")
+            .setPositiveButton("Xóa bài") { _, _ ->
+                allListings.removeAll { it.id == item.id }
+                renderListings()
+                Toast.makeText(this, "Đã xóa bài đăng \"${item.title}\" thành công!", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Hủy", null)
+            .show()
+    }
+
+    private fun confirmCancelPendingListing(item: ListingModel) {
+        AlertDialog.Builder(this)
+            .setTitle("Hủy đăng tin")
+            .setMessage("Bạn có chắc muốn hủy đăng tin \"${item.title}\" đang chờ duyệt?")
+            .setPositiveButton("Hủy đăng") { _, _ ->
+                allListings.removeAll { it.id == item.id }
+                renderListings()
+                Toast.makeText(this, "Đã hủy đăng tin thành công!", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Không", null)
+            .show()
+    }
+
+    private fun confirmMarkAsGiven(item: ListingModel) {
+        AlertDialog.Builder(this)
+            .setTitle("Đánh dấu đã tặng")
+            .setMessage("Xác nhận bạn đã trao tặng món đồ này cho bạn sinh viên khác?")
+            .setPositiveButton("Xác nhận") { _, _ ->
+                val index = allListings.indexOfFirst { it.id == item.id }
+                if (index != -1) {
+                    allListings[index] = allListings[index].copy(
+                        badgeText = "ĐÃ TẶNG",
+                        badgeBgColor = Color.parseColor("#F5F5F5"),
+                        badgeTextColor = Color.parseColor("#141E19"),
+                        statusTab = "SOLD",
+                        btnSecondaryText = null,
+                        btnPrimaryText = "Đăng lại tin tương tự",
+                        isDimmed = true
+                    )
+                    renderListings()
+                    Toast.makeText(this, "🎉 Đã đánh dấu bài đăng được trao tặng thành công!", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Hủy", null)
+            .show()
+    }
+
+    private fun repostListing(item: ListingModel) {
+        val intent = Intent(this, EditListingActivity::class.java).apply {
+            putExtra("EXTRA_LISTING_TITLE", item.title)
+            putExtra("EXTRA_LISTING_PRICE", item.price)
+        }
+        startActivity(intent)
+        Toast.makeText(this, "Đang mở trình tạo tin đăng cho \"${item.title}\"...", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showAppealDialog(item: ListingModel) {
+        AlertDialog.Builder(this)
+            .setTitle("Gửi khiếu nại bài viết")
+            .setMessage("Gửi yêu cầu Ban Quản Trị xem xét lại việc gỡ bài \"${item.title}\"?")
+            .setPositiveButton("Gửi khiếu nại") { _, _ ->
+                Toast.makeText(this, "Đã gửi khiếu nại đến BQT UniTrade. Kết quả sẽ phản hồi qua Thông báo!", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Đóng", null)
+            .show()
     }
 
     private fun showMarkAsSoldBottomSheet(item: ListingModel) {
