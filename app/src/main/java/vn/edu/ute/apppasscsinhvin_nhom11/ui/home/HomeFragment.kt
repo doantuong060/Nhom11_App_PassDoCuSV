@@ -227,7 +227,8 @@ class HomeFragment : Fragment() {
                 startActivity(intent)
             },
             onFavoriteToggle = { product, isFav ->
-                val msg = if (isFav) "Đã lưu vào Yêu thích" else "Đã bỏ Yêu thích"
+                vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.setFavorite(product, isFav)
+                val msg = if (isFav) "Đã lưu vào danh sách Yêu thích" else "Đã gỡ khỏi Yêu thích"
                 Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
             }
         )

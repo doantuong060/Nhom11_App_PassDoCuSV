@@ -147,7 +147,19 @@ class ProductDetailActivity : AppCompatActivity() {
 
         val toggleFavoriteAction = {
             isFavorite = !isFavorite
-            vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.setFavorite(productId, productTitle, isFavorite)
+            val currentProduct = vn.edu.ute.apppasscsinhvin_nhom11.model.Product(
+                id = productId.ifEmpty { "prod_${productTitle.hashCode()}" },
+                title = productTitle,
+                price = intent.getLongExtra(EXTRA_PRICE, 100000L),
+                originalPrice = intent.getLongExtra(EXTRA_ORIGINAL_PRICE, 0L).takeIf { it > 0 },
+                discountPercent = intent.getIntExtra(EXTRA_DISCOUNT, 0).takeIf { it > 0 },
+                condition = intent.getStringExtra(EXTRA_CONDITION) ?: "Tốt",
+                location = intent.getStringExtra(EXTRA_LOCATION) ?: "Ký túc xá",
+                timeAgo = "Vừa xong",
+                imageResId = intent.getIntExtra(EXTRA_IMAGE_RES, R.drawable.img_product_giai_tich),
+                isFavorite = isFavorite
+            )
+            vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.setFavorite(currentProduct, isFavorite)
             updateFavoriteUI(isFavorite)
             val msg = if (isFavorite) "Đã lưu vào danh sách Yêu thích" else "Đã gỡ khỏi danh sách Yêu thích"
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()

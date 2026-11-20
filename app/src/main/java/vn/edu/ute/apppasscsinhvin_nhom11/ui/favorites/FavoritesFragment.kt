@@ -22,6 +22,7 @@ class FavoritesFragment : Fragment() {
     private lateinit var productAdapter: ProductAdapter
     private val allFavorites = mutableListOf<Product>()
     private val displayedFavorites = mutableListOf<Product>()
+    private var currentFilterType: String = "ALL"
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -45,60 +46,7 @@ class FavoritesFragment : Fragment() {
 
     private fun setupFavoriteList() {
         allFavorites.clear()
-        allFavorites.addAll(
-            listOf(
-                Product(
-                    id = "fav1",
-                    title = "Giáo trình Giải tích 1 & 2 – NXB ĐHQG",
-                    price = 45000,
-                    originalPrice = 120000,
-                    discountPercent = 62,
-                    condition = "Mới 95%",
-                    isVerifiedSeller = true,
-                    isFavorite = true,
-                    location = "Sảnh Thư viện",
-                    timeAgo = "15p trước",
-                    imageResId = R.drawable.img_product_giai_tich
-                ),
-                Product(
-                    id = "fav2",
-                    title = "Máy tính Casio fx-580VN X",
-                    price = 320000,
-                    originalPrice = 650000,
-                    discountPercent = 51,
-                    condition = "Tốt",
-                    isVerifiedSeller = true,
-                    isFavorite = true,
-                    location = "Giảng đường B",
-                    timeAgo = "1 giờ trước",
-                    imageResId = R.drawable.img_search_res_2
-                ),
-                Product(
-                    id = "fav3",
-                    title = "Nồi cơm điện mini 1L Lock&Lock",
-                    price = 180000,
-                    originalPrice = 350000,
-                    discountPercent = 48,
-                    condition = "Tốt",
-                    isVerifiedSeller = true,
-                    isFavorite = true,
-                    location = "Ký túc xá",
-                    timeAgo = "Hôm qua",
-                    imageResId = R.drawable.img_product_noi_com_dien
-                ),
-                Product(
-                    id = "fav4",
-                    title = "Bàn học gấp gọn sinh viên",
-                    price = 220000,
-                    condition = "Như mới",
-                    isVerifiedSeller = true,
-                    isFavorite = true,
-                    location = "Sảnh A1",
-                    timeAgo = "Hôm nay",
-                    imageResId = R.drawable.img_product_ban_hoc_gap
-                )
-            )
-        )
+        allFavorites.addAll(vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.getAllFavorites())
 
         displayedFavorites.clear()
         displayedFavorites.addAll(allFavorites)
@@ -119,9 +67,10 @@ class FavoritesFragment : Fragment() {
                 startActivity(intent)
             },
             onFavoriteToggle = { product, isFav ->
+                vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.setFavorite(product, isFav)
                 if (!isFav) {
-                    allFavorites.remove(product)
-                    displayedFavorites.remove(product)
+                    allFavorites.removeAll { it.title == product.title || it.id == product.id }
+                    displayedFavorites.removeAll { it.title == product.title || it.id == product.id }
                     productAdapter.notifyDataSetChanged()
                     binding.tvFavCountBadge.text = "${displayedFavorites.size} món đang lưu"
                     if (displayedFavorites.isEmpty()) {
@@ -186,11 +135,9 @@ class FavoritesFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         if (::productAdapter.isInitialized) {
-            displayedFavorites.clear()
-            displayedFavorites.addAll(allFavorites.filter { vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.isFavorite(it) })
-            productAdapter.notifyDataSetChanged()
-            binding.tvFavCountBadge.text = "${displayedFavorites.size} món đang lưu"
-            binding.layoutFavEmptyState.visibility = if (displayedFavorites.isEmpty()) View.VISIBLE else View.GONE
+            allFavorites.clear()
+            allFavorites.addAll(vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.getAllFavorites())
+            filterFavorites(currentFilterType)
         }
     }
 
