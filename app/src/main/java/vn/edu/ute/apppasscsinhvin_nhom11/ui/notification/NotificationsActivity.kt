@@ -205,6 +205,11 @@ class NotificationsActivity : AppCompatActivity() {
             val intent = Intent(this, StudentVerifiedSuccessActivity::class.java)
             startActivity(intent)
         }
+        cardNotify5.setOnLongClickListener {
+            val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerificationRejectedActivity::class.java)
+            startActivity(intent)
+            true
+        }
 
         // Thẻ 6: Sản phẩm yêu thích giảm giá -> Xem Casio fx-580
         cardNotify6.setOnClickListener {

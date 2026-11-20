@@ -398,7 +398,7 @@
                 <FrameLayout
                     android:layout_width="38dp"
                     android:layout_height="38dp"
-                    android:background="@drawable/bg_badge_gift_pill"
+                    android:background="@drawable/bg_circle_avatar_green"
                     android:backgroundTint="#005C3B">
 
                     <ImageView

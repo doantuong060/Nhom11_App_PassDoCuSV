@@ -114,25 +114,36 @@ class VerificationPendingStatusActivity : AppCompatActivity() {
 
         // Hủy yêu cầu hoặc cập nhật ảnh mới
         btnCancelOrUpdatePhoto.setOnClickListener {
-            val options = arrayOf("Cập nhật lại ảnh chụp thẻ mới", "Hủy yêu cầu xét duyệt hồ sơ này")
+            val options = arrayOf(
+                "Cập nhật lại ảnh chụp thẻ mới",
+                "Xem trạng thái hồ sơ bị từ chối (Mô phỏng)",
+                "Hủy yêu cầu xét duyệt hồ sơ này"
+            )
             AlertDialog.Builder(this)
                 .setTitle("Tùy chọn hồ sơ")
                 .setItems(options) { _, which ->
-                    if (which == 0) {
-                        Toast.makeText(this, "Quay lại màn hình chụp lại thẻ sinh viên...", Toast.LENGTH_SHORT).show()
-                        val intent = Intent(this, StudentVerificationActivity::class.java)
-                        startActivity(intent)
-                        finish()
-                    } else {
-                        AlertDialog.Builder(this)
-                            .setTitle("Xác nhận hủy yêu cầu")
-                            .setMessage("Bạn có chắc chắn muốn hủy yêu cầu xác minh sinh viên #UN-241088?")
-                            .setPositiveButton("Xác nhận hủy") { _, _ ->
-                                Toast.makeText(this, "Đã hủy yêu cầu xét duyệt hồ sơ thành công!", Toast.LENGTH_SHORT).show()
-                                finish()
-                            }
-                            .setNegativeButton("Không", null)
-                            .show()
+                    when (which) {
+                        0 -> {
+                            Toast.makeText(this, "Quay lại màn hình chụp lại thẻ sinh viên...", Toast.LENGTH_SHORT).show()
+                            val intent = Intent(this, StudentVerificationActivity::class.java)
+                            startActivity(intent)
+                            finish()
+                        }
+                        1 -> {
+                            val intent = Intent(this, StudentVerificationRejectedActivity::class.java)
+                            startActivity(intent)
+                        }
+                        else -> {
+                            AlertDialog.Builder(this)
+                                .setTitle("Xác nhận hủy yêu cầu")
+                                .setMessage("Bạn có chắc chắn muốn hủy yêu cầu xác minh sinh viên #UN-241088?")
+                                .setPositiveButton("Xác nhận hủy") { _, _ ->
+                                    Toast.makeText(this, "Đã hủy yêu cầu xét duyệt hồ sơ thành công!", Toast.LENGTH_SHORT).show()
+                                    finish()
+                                }
+                                .setNegativeButton("Không", null)
+                                .show()
+                        }
                     }
                 }
                 .show()

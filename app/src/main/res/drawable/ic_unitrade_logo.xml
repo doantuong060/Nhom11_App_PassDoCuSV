@@ -3,10 +3,10 @@
     android:height="48dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
-    <!-- Nền bo góc xanh Emerald UniTrade -->
+    <!-- Nền bo góc mềm mại xanh Emerald UniTrade -->
     <path
         android:fillColor="#006947"
-        android:pathData="M12,0 L36,0 C42.63,0 48,5.37 48,12 L48,36 C48,42.63 42.63,48 36,48 L12,48 C5.37,48 0,42.63 0,36 L0,12 C0,5.37 5.37,0 12,0 Z"/>
+        android:pathData="M16,0 L32,0 C40.84,0 48,7.16 48,16 L48,32 C48,40.84 40.84,48 32,48 L16,48 C7.16,48 0,40.84 0,32 L0,16 C0,7.16 7.16,0 16,0 Z"/>
 
     <!-- Mũ cử nhân sinh viên UniTrade màu trắng sắc nét -->
     <path

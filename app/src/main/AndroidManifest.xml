@@ -4,6 +4,7 @@
 
     <application
         android:allowBackup="true"
+        android:hardwareAccelerated="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
@@ -154,6 +155,11 @@
 
         <activity
             android:name=".ui.auth.StudentVerifiedSuccessActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.auth.StudentVerificationRejectedActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 

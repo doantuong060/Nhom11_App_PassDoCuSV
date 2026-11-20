@@ -219,11 +219,12 @@
                         <TextView
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:background="@drawable/bg_badge_gray_soft"
+                            android:background="@drawable/bg_circle_dot_green"
+                            android:backgroundTint="#CBD5E1"
                             android:gravity="center"
                             android:includeFontPadding="false"
                             android:text="2"
-                            android:textColor="#64748B"
+                            android:textColor="#475569"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -784,7 +785,7 @@
                 <FrameLayout
                     android:layout_width="36dp"
                     android:layout_height="36dp"
-                    android:background="@drawable/bg_badge_gift_pill"
+                    android:background="@drawable/bg_circle_avatar_green"
                     android:backgroundTint="#6EE7B7">
 
                     <ImageView

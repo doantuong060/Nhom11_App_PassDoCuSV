@@ -71,7 +71,7 @@
                         android:layout_width="36dp"
                         android:layout_height="36dp"
                         android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_badge_gift_pill"
+                        android:background="@drawable/bg_circle_avatar_green"
                         android:backgroundTint="#005C3B">
 
                         <ImageView
@@ -204,7 +204,7 @@
                     <FrameLayout
                         android:layout_width="36dp"
                         android:layout_height="36dp"
-                        android:background="@drawable/bg_empty_state_box"
+                        android:background="@drawable/bg_circle_avatar_green"
                         android:backgroundTint="#D1FAE5">
 
                         <ImageView
@@ -344,7 +344,7 @@
                     <FrameLayout
                         android:layout_width="36dp"
                         android:layout_height="36dp"
-                        android:background="@drawable/bg_empty_state_box"
+                        android:background="@drawable/bg_circle_avatar_green"
                         android:backgroundTint="#D1FAE5">
 
                         <ImageView
@@ -401,7 +401,7 @@
                         <FrameLayout
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/bg_segmented_selected">
+                            android:background="@drawable/bg_circle_white">
 
                             <ImageView
                                 android:layout_width="20dp"
@@ -422,7 +422,7 @@
                         <FrameLayout
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/bg_segmented_selected">
+                            android:background="@drawable/bg_circle_white">
 
                             <ImageView
                                 android:layout_width="20dp"
@@ -823,7 +823,7 @@
                 <FrameLayout
                     android:layout_width="36dp"
                     android:layout_height="36dp"
-                    android:background="@drawable/bg_badge_gift_pill"
+                    android:background="@drawable/bg_circle_avatar_green"
                     android:backgroundTint="#A7F3D0">
 
                     <ImageView

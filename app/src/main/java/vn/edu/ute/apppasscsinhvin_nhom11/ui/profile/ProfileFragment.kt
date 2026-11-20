@@ -69,6 +69,11 @@ class ProfileFragment : Fragment() {
             val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerifiedSuccessActivity::class.java)
             startActivity(intent)
         }
+        binding.menuUniversityVerification.setOnLongClickListener {
+            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerificationRejectedActivity::class.java)
+            startActivity(intent)
+            true
+        }
 
         // Đổi ảnh đại diện
         binding.btnChangeAvatar.setOnClickListener {
