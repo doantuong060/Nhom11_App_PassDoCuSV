@@ -26,19 +26,22 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val statusBars = insets.getInsets(WindowInsetsCompat.Type.statusBars())
             // Top and horizontal padding for root container (status bar safe)
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
-
-            // CRITICAL FIX: Ensure BottomNavigationView is padded with systemBars.bottom
-            // and dynamically expands its height so the Android system navigation bar
-            // (3-button or gesture pill) NEVER covers the bottom navigation items!
-            val baseNavHeight = resources.getDimensionPixelSize(R.dimen.bottom_nav_height)
-            binding.bottomNavigation.setPadding(0, 0, 0, systemBars.bottom)
-            binding.bottomNavigation.layoutParams.height = baseNavHeight + systemBars.bottom
-            binding.bottomNavigation.requestLayout()
-
+            v.setPadding(statusBars.left, statusBars.top, statusBars.right, 0)
             insets
+        }
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNavigation) { view, insets ->
+            val navBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            val baseNavHeight = resources.getDimensionPixelSize(R.dimen.bottom_nav_height)
+            view.setPadding(0, 0, 0, navBars.bottom)
+            val params = view.layoutParams
+            if (params.height != baseNavHeight + navBars.bottom) {
+                params.height = baseNavHeight + navBars.bottom
+                view.layoutParams = params
+            }
+            WindowInsetsCompat.CONSUMED
         }
 
         setupBottomNavigation()

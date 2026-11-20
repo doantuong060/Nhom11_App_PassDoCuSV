@@ -44,7 +44,7 @@
     <dimen name="button_height_lg">52dp</dimen>
     <dimen name="input_field_height">52dp</dimen>
     <dimen name="top_app_bar_height">56dp</dimen>
-    <dimen name="bottom_nav_height">64dp</dimen>
+    <dimen name="bottom_nav_height">72dp</dimen>
     <dimen name="badge_height">24dp</dimen>
     <dimen name="chip_height">32dp</dimen>
     <dimen name="avatar_sm">32dp</dimen>
