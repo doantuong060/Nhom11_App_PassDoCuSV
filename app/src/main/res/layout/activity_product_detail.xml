@@ -378,6 +378,7 @@ NXB Giáo Dục"
                         android:padding="12dp">
 
                         <TextView
+                            android:id="@+id/tvSpecKey1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Số tập"
@@ -385,6 +386,7 @@ NXB Giáo Dục"
                             android:textSize="11sp" />
 
                         <TextView
+                            android:id="@+id/tvSpecVal1"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
@@ -405,6 +407,7 @@ NXB Giáo Dục"
                         android:padding="12dp">
 
                         <TextView
+                            android:id="@+id/tvSpecKey2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Năm xuất bản"
@@ -412,6 +415,7 @@ NXB Giáo Dục"
                             android:textSize="11sp" />
 
                         <TextView
+                            android:id="@+id/tvSpecVal2"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
@@ -440,6 +444,7 @@ NXB Giáo Dục"
                         android:padding="12dp">
 
                         <TextView
+                            android:id="@+id/tvSpecKey3"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Nhà xuất bản"
@@ -447,6 +452,7 @@ NXB Giáo Dục"
                             android:textSize="11sp" />
 
                         <TextView
+                            android:id="@+id/tvSpecVal3"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
@@ -467,6 +473,7 @@ NXB Giáo Dục"
                         android:padding="12dp">
 
                         <TextView
+                            android:id="@+id/tvSpecKey4"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Ngành / Khối"
@@ -474,6 +481,7 @@ NXB Giáo Dục"
                             android:textSize="11sp" />
 
                         <TextView
+                            android:id="@+id/tvSpecVal4"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
