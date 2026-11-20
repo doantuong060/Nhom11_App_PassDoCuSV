@@ -27,6 +27,8 @@ class ProductDetailActivity : AppCompatActivity() {
     private lateinit var binding: ActivityProductDetailBinding
     private var isFavorite = false
     private var favoriteCount = 12
+    private var productId: String = ""
+    private var productTitle: String = ""
     private var isDescriptionExpanded = true
 
     private val galleryImages = listOf(
@@ -82,11 +84,20 @@ class ProductDetailActivity : AppCompatActivity() {
     class GalleryViewHolder(val binding: ItemDetailGalleryImageBinding) : RecyclerView.ViewHolder(binding.root)
 
     private fun setupDataFromIntent() {
+        productId = intent.getStringExtra(EXTRA_ID) ?: ""
         val title = intent.getStringExtra(EXTRA_TITLE) ?: "Giáo trình Giải tích (Tập 1 & 2) - NXB Giáo Dục"
+        productTitle = title
         val price = intent.getLongExtra(EXTRA_PRICE, 100000L)
         val originalPrice = intent.getLongExtra(EXTRA_ORIGINAL_PRICE, 240000L)
         val condition = intent.getStringExtra(EXTRA_CONDITION) ?: "Tốt"
         val location = intent.getStringExtra(EXTRA_LOCATION) ?: "Ký túc xá A"
+
+        isFavorite = if (intent.hasExtra(EXTRA_IS_FAVORITE)) {
+            intent.getBooleanExtra(EXTRA_IS_FAVORITE, false)
+        } else {
+            vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.isFavorite(productId, productTitle)
+        }
+        updateFavoriteUI(isFavorite)
 
         binding.tvDetailTitle.text = title
         binding.tvDetailConditionTag.text = "Tình trạng: $condition"
@@ -107,6 +118,19 @@ class ProductDetailActivity : AppCompatActivity() {
         }
     }
 
+    private fun updateFavoriteUI(isFav: Boolean) {
+        if (isFav) {
+            binding.btnFavoriteDetail.setImageResource(R.drawable.ic_favorite_filled)
+            binding.ivFavoriteBottomIcon.setImageResource(R.drawable.ic_favorite_filled)
+            binding.ivFavoriteBottomIcon.setColorFilter(Color.parseColor("#BA1A1A"))
+        } else {
+            binding.btnFavoriteDetail.setImageResource(R.drawable.ic_favorite_border)
+            binding.ivFavoriteBottomIcon.setImageResource(R.drawable.ic_favorite_border)
+            binding.ivFavoriteBottomIcon.setColorFilter(Color.parseColor("#3D4A42"))
+        }
+        binding.tvFavoriteCount.text = (if (isFav) favoriteCount + 1 else favoriteCount).toString()
+    }
+
     private fun setupClickEvents() {
         binding.btnBackDetail.setOnClickListener {
             finish()
@@ -123,20 +147,10 @@ class ProductDetailActivity : AppCompatActivity() {
 
         val toggleFavoriteAction = {
             isFavorite = !isFavorite
-            if (isFavorite) {
-                favoriteCount++
-                binding.btnFavoriteDetail.setImageResource(R.drawable.ic_favorite_filled)
-                binding.ivFavoriteBottomIcon.setImageResource(R.drawable.ic_favorite_filled)
-                binding.ivFavoriteBottomIcon.setColorFilter(Color.parseColor("#BA1A1A"))
-                Toast.makeText(this, "Đã lưu vào danh sách Yêu thích", Toast.LENGTH_SHORT).show()
-            } else {
-                favoriteCount--
-                binding.btnFavoriteDetail.setImageResource(R.drawable.ic_favorite_border)
-                binding.ivFavoriteBottomIcon.setImageResource(R.drawable.ic_favorite_border)
-                binding.ivFavoriteBottomIcon.setColorFilter(Color.parseColor("#3D4A42"))
-                Toast.makeText(this, "Đã gỡ khỏi danh sách Yêu thích", Toast.LENGTH_SHORT).show()
-            }
-            binding.tvFavoriteCount.text = favoriteCount.toString()
+            vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.setFavorite(productId, productTitle, isFavorite)
+            updateFavoriteUI(isFavorite)
+            val msg = if (isFavorite) "Đã lưu vào danh sách Yêu thích" else "Đã gỡ khỏi danh sách Yêu thích"
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
 
         binding.btnFavoriteDetail.setOnClickListener { toggleFavoriteAction() }
@@ -223,6 +237,8 @@ class ProductDetailActivity : AppCompatActivity() {
     }
 
     companion object {
+        const val EXTRA_ID = "extra_id"
+        const val EXTRA_IS_FAVORITE = "extra_is_favorite"
         const val EXTRA_TITLE = "extra_title"
         const val EXTRA_PRICE = "extra_price"
         const val EXTRA_ORIGINAL_PRICE = "extra_original_price"

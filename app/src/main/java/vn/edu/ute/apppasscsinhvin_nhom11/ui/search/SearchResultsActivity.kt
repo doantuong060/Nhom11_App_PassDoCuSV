@@ -124,11 +124,13 @@ class SearchResultsActivity : AppCompatActivity() {
             products = searchResultsList,
             onProductClick = { product ->
                 val intent = Intent(this, ProductDetailActivity::class.java).apply {
+                    putExtra(ProductDetailActivity.EXTRA_ID, product.id)
                     putExtra(ProductDetailActivity.EXTRA_TITLE, product.title)
                     putExtra(ProductDetailActivity.EXTRA_PRICE, product.price)
                     putExtra(ProductDetailActivity.EXTRA_ORIGINAL_PRICE, product.originalPrice ?: 0L)
                     putExtra(ProductDetailActivity.EXTRA_CONDITION, product.condition)
                     putExtra(ProductDetailActivity.EXTRA_LOCATION, product.location)
+                    putExtra(ProductDetailActivity.EXTRA_IS_FAVORITE, vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.isFavorite(product))
                     putExtra(ProductDetailActivity.EXTRA_IMAGE_RES, product.imageResId ?: R.drawable.img_detail_giai_tich_1)
                 }
                 startActivity(intent)
@@ -236,6 +238,13 @@ class SearchResultsActivity : AppCompatActivity() {
         binding.btnFallbackPostRequest.setOnClickListener {
             val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.PostBuyDemandActivity::class.java)
             startActivity(intent)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::productAdapter.isInitialized) {
+            productAdapter.notifyDataSetChanged()
         }
     }
 

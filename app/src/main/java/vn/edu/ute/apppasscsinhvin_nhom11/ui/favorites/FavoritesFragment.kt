@@ -107,11 +107,13 @@ class FavoritesFragment : Fragment() {
             products = displayedFavorites,
             onProductClick = { product ->
                 val intent = Intent(requireContext(), ProductDetailActivity::class.java).apply {
+                    putExtra(ProductDetailActivity.EXTRA_ID, product.id)
                     putExtra(ProductDetailActivity.EXTRA_TITLE, product.title)
                     putExtra(ProductDetailActivity.EXTRA_PRICE, product.price)
                     putExtra(ProductDetailActivity.EXTRA_ORIGINAL_PRICE, product.originalPrice ?: 0L)
                     putExtra(ProductDetailActivity.EXTRA_CONDITION, product.condition)
                     putExtra(ProductDetailActivity.EXTRA_LOCATION, product.location)
+                    putExtra(ProductDetailActivity.EXTRA_IS_FAVORITE, vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.isFavorite(product))
                     putExtra(ProductDetailActivity.EXTRA_IMAGE_RES, product.imageResId ?: R.drawable.img_product_giai_tich)
                 }
                 startActivity(intent)
@@ -179,6 +181,17 @@ class FavoritesFragment : Fragment() {
         binding.tvFavCountBadge.text = "${displayedFavorites.size} món đang lưu"
 
         binding.layoutFavEmptyState.visibility = if (displayedFavorites.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::productAdapter.isInitialized) {
+            displayedFavorites.clear()
+            displayedFavorites.addAll(allFavorites.filter { vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.isFavorite(it) })
+            productAdapter.notifyDataSetChanged()
+            binding.tvFavCountBadge.text = "${displayedFavorites.size} món đang lưu"
+            binding.layoutFavEmptyState.visibility = if (displayedFavorites.isEmpty()) View.VISIBLE else View.GONE
+        }
     }
 
     override fun onDestroyView() {

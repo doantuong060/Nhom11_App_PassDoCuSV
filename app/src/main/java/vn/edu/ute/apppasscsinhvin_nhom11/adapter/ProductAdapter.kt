@@ -64,11 +64,13 @@ class ProductAdapter(
             }
 
             // Favorite Icon
-            updateFavoriteIcon(product.isFavorite)
+            val isFav = vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.isFavorite(product)
+            product.isFavorite = isFav
+            updateFavoriteIcon(isFav)
             binding.btnFavorite.setOnClickListener {
-                product.isFavorite = !product.isFavorite
-                updateFavoriteIcon(product.isFavorite)
-                onFavoriteToggle(product, product.isFavorite)
+                val newState = vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.toggleFavorite(product)
+                updateFavoriteIcon(newState)
+                onFavoriteToggle(product, newState)
             }
 
             // Card Click
