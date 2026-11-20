@@ -37,6 +37,107 @@ class HomeFragment : Fragment() {
     private var currentCategoryId: String = "all"
     private var currentHubId: String? = null
 
+    private var currentPage = 1
+    private val maxPages = 3
+
+    private val extraProductsPool = listOf(
+        Product(
+            id = "p9",
+            title = "Máy tính Casio fx-580VN X",
+            price = 380000,
+            originalPrice = 650000,
+            discountPercent = 42,
+            condition = "Như mới 98%",
+            isVerifiedSeller = true,
+            location = "Thư viện ĐH Bách khoa",
+            timeAgo = "5h trước",
+            imageResId = R.drawable.img_search_res_2
+        ),
+        Product(
+            id = "p10",
+            title = "Giáo trình Đại số tuyến tính",
+            price = 45000,
+            originalPrice = 90000,
+            discountPercent = 50,
+            condition = "Tốt 90%",
+            isVerifiedSeller = true,
+            location = "Ký túc xá khu A",
+            timeAgo = "6h trước",
+            imageResId = R.drawable.img_detail_rel_1
+        ),
+        Product(
+            id = "p11",
+            title = "Vở bài tập Vật lý đại cương 1",
+            price = 0,
+            condition = "Khá",
+            isVerifiedSeller = false,
+            isFree = true,
+            location = "Cổng KTX",
+            timeAgo = "7h trước",
+            imageResId = R.drawable.img_detail_rel_3
+        ),
+        Product(
+            id = "p12",
+            title = "Combo Đề thi & Đáp án Giải tích",
+            price = 30000,
+            originalPrice = 60000,
+            discountPercent = 50,
+            condition = "Tốt",
+            isVerifiedSeller = true,
+            location = "Ký túc xá khu B",
+            timeAgo = "8h trước",
+            imageResId = R.drawable.img_detail_rel_4
+        ),
+        Product(
+            id = "p13",
+            title = "Giáo trình Lập trình C++ & Hướng đối tượng",
+            price = 65000,
+            originalPrice = 120000,
+            discountPercent = 46,
+            condition = "Như mới",
+            isVerifiedSeller = true,
+            location = "Sảnh A1",
+            timeAgo = "10h trước",
+            imageResId = R.drawable.img_search_res_1
+        ),
+        Product(
+            id = "p14",
+            title = "Đèn học LED chống cận cắm USB",
+            price = 85000,
+            originalPrice = 160000,
+            discountPercent = 47,
+            condition = "Tốt",
+            isVerifiedSeller = false,
+            location = "Ký túc xá",
+            timeAgo = "Hôm qua",
+            imageResId = R.drawable.img_combo_lamp
+        ),
+        Product(
+            id = "p15",
+            title = "Combo Giáo trình Năm 1 Tân sinh viên",
+            price = 150000,
+            originalPrice = 280000,
+            discountPercent = 46,
+            condition = "Tốt",
+            isVerifiedSeller = true,
+            location = "Xưởng cơ khí UTE Đà Nẵng",
+            timeAgo = "Hôm qua",
+            imageResId = R.drawable.img_search_res_5
+        ),
+        Product(
+            id = "p16",
+            title = "Áo khoác đồng phục trường ĐHBK size L",
+            price = 90000,
+            originalPrice = 180000,
+            discountPercent = 50,
+            condition = "Mới 95%",
+            isVerifiedSeller = true,
+            location = "Căng tin",
+            timeAgo = "2 ngày trước",
+            imageResId = R.drawable.img_search_res_6
+        )
+    )
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -486,9 +587,47 @@ class HomeFragment : Fragment() {
             showCampusMapBottomSheet()
         }
 
-        // Load more
+        // Load more products
         binding.btnLoadMore.setOnClickListener {
-            Toast.makeText(requireContext(), "Đang tải thêm sản phẩm sinh viên...", Toast.LENGTH_SHORT).show()
+            loadMoreProducts()
+        }
+    }
+
+    private fun loadMoreProducts() {
+        val nextBatch = when (currentPage) {
+            1 -> extraProductsPool.take(4)
+            2 -> extraProductsPool.drop(4).take(4)
+            else -> emptyList()
+        }
+
+        if (nextBatch.isNotEmpty()) {
+            binding.btnLoadMore.isEnabled = false
+            binding.btnLoadMore.text = "Đang tải thêm sản phẩm..."
+
+            // Simulate quick smooth loading
+            binding.root.postDelayed({
+                if (_binding == null) return@postDelayed
+                allProductsMaster.addAll(nextBatch)
+                currentPage++
+                applyFilters()
+
+                if (currentPage >= maxPages) {
+                    binding.btnLoadMore.isEnabled = false
+                    binding.btnLoadMore.text = "✓ Đã hiển thị tất cả sản phẩm"
+                    binding.btnLoadMore.strokeColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#94A3B8"))
+                    binding.btnLoadMore.setTextColor(android.graphics.Color.parseColor("#64748B"))
+                    binding.btnLoadMore.setIconResource(0)
+                } else {
+                    binding.btnLoadMore.isEnabled = true
+                    binding.btnLoadMore.text = "Tải thêm sản phẩm sinh viên"
+                }
+
+                Toast.makeText(requireContext(), "✓ Đã tải thêm ${nextBatch.size} sản phẩm mới!", Toast.LENGTH_SHORT).show()
+            }, 300)
+        } else {
+            binding.btnLoadMore.isEnabled = false
+            binding.btnLoadMore.text = "✓ Đã hiển thị tất cả sản phẩm"
+            Toast.makeText(requireContext(), "Đã hiển thị toàn bộ bài đăng hiện có", Toast.LENGTH_SHORT).show()
         }
     }
 
