@@ -105,9 +105,13 @@ class ProfileFragment : Fragment() {
             Toast.makeText(requireContext(), "Tốc độ phản hồi trung bình: ~5 phút (Rất nhanh)", Toast.LENGTH_SHORT).show()
         }
 
-        // Địa chỉ KTX
+        // Đổi địa chỉ giao dịch ưu tiên
+        val savedPref = requireContext().getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
+        val currentAddress = savedPref.getString("preferred_address", "KTX Bách Khoa") ?: "KTX Bách Khoa"
+        binding.tvProfilePreferredAddress.text = currentAddress
+
         binding.menuAddressDorm.setOnClickListener {
-            Toast.makeText(requireContext(), "Địa chỉ giao dịch ưu tiên: KTX Bách Khoa", Toast.LENGTH_SHORT).show()
+            showPreferredAddressDialog()
         }
 
         // Đổi mật khẩu & bảo mật
@@ -134,6 +138,66 @@ class ProfileFragment : Fragment() {
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
         }
+    }
+
+    private fun showPreferredAddressDialog() {
+        val addresses = arrayOf(
+            "KTX Bách Khoa (497 Hòa Hảo, Q.10)",
+            "KTX Khu A – ĐHQG TP.HCM (Sảnh D5 - D6)",
+            "KTX Khu B – ĐHQG TP.HCM (Sảnh BA1 - BA2)",
+            "Thư viện Trung tâm ĐHQG TP.HCM",
+            "Trường ĐH Sư phạm Kỹ thuật (Số 1 Võ Văn Ngân, Thủ Đức)",
+            "Trường ĐH Khoa học Tự nhiên (Linh Trung, Thủ Đức)",
+            "Nhà Văn hóa Sinh viên ĐHQG (Khu đô thị ĐHQG)",
+            "Nhập địa chỉ / KTX khác..."
+        )
+
+        val prefs = requireContext().getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
+        val current = prefs.getString("preferred_address", "KTX Bách Khoa") ?: "KTX Bách Khoa"
+        var selectedIdx = addresses.indexOfFirst { it.startsWith(current) || current.startsWith(it) }
+        if (selectedIdx < 0) selectedIdx = 0
+
+        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle("Chọn địa chỉ giao dịch ưu tiên")
+            .setSingleChoiceItems(addresses, selectedIdx) { dialog, which ->
+                if (which == addresses.size - 1) {
+                    dialog.dismiss()
+                    showCustomAddressInputDialog()
+                } else {
+                    val chosen = addresses[which]
+                    savePreferredAddress(chosen)
+                    dialog.dismiss()
+                }
+            }
+            .setNegativeButton("Hủy", null)
+            .show()
+    }
+
+    private fun showCustomAddressInputDialog() {
+        val input = android.widget.EditText(requireContext()).apply {
+            hint = "Ví dụ: Phòng 304, KTX Khu B, Tòa B3..."
+            setPadding(48, 32, 48, 32)
+        }
+        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle("Nhập địa chỉ giao dịch ưu tiên")
+            .setView(input)
+            .setPositiveButton("Lưu") { _, _ ->
+                val custom = input.text.toString().trim()
+                if (custom.isNotEmpty()) {
+                    savePreferredAddress(custom)
+                } else {
+                    Toast.makeText(requireContext(), "Địa chỉ không được để trống", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Hủy", null)
+            .show()
+    }
+
+    private fun savePreferredAddress(address: String) {
+        val prefs = requireContext().getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
+        prefs.edit().putString("preferred_address", address).apply()
+        binding.tvProfilePreferredAddress.text = address
+        Toast.makeText(requireContext(), "✓ Đã cập nhật địa chỉ giao dịch ưu tiên: $address", Toast.LENGTH_SHORT).show()
     }
 
     override fun onResume() {
