@@ -6,7 +6,6 @@
     android:id="@+id/rootVerificationPending"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
     android:background="#F2F9F5">
 
     <androidx.core.widget.NestedScrollView
@@ -75,7 +74,7 @@
                         android:layout_width="36dp"
                         android:layout_height="36dp"
                         android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_badge_gift_pill"
+                        android:background="@drawable/bg_circle_avatar_green"
                         android:backgroundTint="#005C3B">
 
                         <ImageView
@@ -217,22 +216,28 @@
                                 android:layout_height="wrap_content">
 
                                 <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:includeFontPadding="false"
-                                    android:text="Gửi hồ sơ thẻ SV"
-                                    android:textColor="#0F172A"
-                                    android:textSize="13sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
+                                    android:id="@+id/tvStep1Status"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_alignParentEnd="true"
                                     android:includeFontPadding="false"
+                                    android:singleLine="true"
                                     android:text="Hoàn tất"
                                     android:textColor="#047857"
                                     android:textSize="11sp" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_toStartOf="@id/tvStep1Status"
+                                    android:layout_marginEnd="8dp"
+                                    android:includeFontPadding="false"
+                                    android:singleLine="true"
+                                    android:ellipsize="end"
+                                    android:text="Gửi hồ sơ thẻ SV"
+                                    android:textColor="#0F172A"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
                             </RelativeLayout>
 
                             <TextView
@@ -276,30 +281,38 @@
                                 android:layout_height="wrap_content">
 
                                 <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:includeFontPadding="false"
-                                    android:text="Hệ thống đối soát tự động"
-                                    android:textColor="#0F172A"
-                                    android:textSize="13sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
+                                    android:id="@+id/tvStep2Status"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_alignParentEnd="true"
                                     android:includeFontPadding="false"
+                                    android:singleLine="true"
                                     android:text="Hoàn tất"
                                     android:textColor="#047857"
                                     android:textSize="11sp" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_toStartOf="@id/tvStep2Status"
+                                    android:layout_marginEnd="8dp"
+                                    android:includeFontPadding="false"
+                                    android:singleLine="true"
+                                    android:ellipsize="end"
+                                    android:text="Hệ thống đối soát tự động"
+                                    android:textColor="#0F172A"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
                             </RelativeLayout>
 
-                            <!-- Thanh ngang màu xanh accent theo thiết kế -->
-                            <View
-                                android:layout_width="match_parent"
-                                android:layout_height="3dp"
-                                android:layout_marginTop="6dp"
-                                android:background="#005C3B" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:includeFontPadding="false"
+                                android:text="Khớp thông tin OCR &amp; MSSV hợp lệ"
+                                android:textColor="#64748B"
+                                android:textSize="11sp" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -320,30 +333,18 @@
                         android:focusable="true"
                         android:orientation="horizontal">
 
-                        <LinearLayout
+                        <FrameLayout
                             android:layout_width="22dp"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_horizontal"
-                            android:orientation="vertical">
+                            android:layout_height="22dp"
+                            android:background="@drawable/bg_circle_hourglass_peach">
 
-                            <FrameLayout
-                                android:layout_width="22dp"
-                                android:layout_height="22dp"
-                                android:background="@drawable/bg_circle_hourglass_peach">
-
-                                <ImageView
-                                    android:layout_width="14dp"
-                                    android:layout_height="14dp"
-                                    android:layout_gravity="center"
-                                    android:src="@drawable/ic_more_horiz"
-                                    app:tint="#8A5A20" />
-                            </FrameLayout>
-
-                            <View
-                                android:layout_width="2dp"
+                            <ImageView
+                                android:layout_width="14dp"
                                 android:layout_height="14dp"
-                                android:background="#CBD5E1" />
-                        </LinearLayout>
+                                android:layout_gravity="center"
+                                android:src="@drawable/ic_more_horiz"
+                                app:tint="#8A5A20" />
+                        </FrameLayout>
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -357,24 +358,29 @@
                                 android:layout_height="wrap_content">
 
                                 <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:includeFontPadding="false"
-                                    android:text="Admin &amp; Moderator duyệt"
-                                    android:textColor="#8A5A20"
-                                    android:textSize="13sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
+                                    android:id="@+id/tvStep3Status"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_alignParentEnd="true"
                                     android:gravity="end"
                                     android:includeFontPadding="false"
-                                    android:lineSpacingExtra="1dp"
-                                    android:text="Đang tiến&#10;hành"
+                                    android:singleLine="true"
+                                    android:text="Đang tiến hành"
                                     android:textColor="#8A5A20"
-                                    android:textSize="10sp" />
+                                    android:textSize="11sp" />
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_toStartOf="@id/tvStep3Status"
+                                    android:layout_marginEnd="8dp"
+                                    android:includeFontPadding="false"
+                                    android:singleLine="true"
+                                    android:ellipsize="end"
+                                    android:text="Admin &amp; Moderator duyệt"
+                                    android:textColor="#8A5A20"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
                             </RelativeLayout>
 
                             <TextView
