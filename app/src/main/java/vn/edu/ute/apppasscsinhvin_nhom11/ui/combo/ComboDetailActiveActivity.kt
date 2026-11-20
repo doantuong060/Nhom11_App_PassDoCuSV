@@ -79,8 +79,16 @@ class ComboDetailActiveActivity : AppCompatActivity() {
             startActivity(Intent.createChooser(sendIntent, "Chia sẻ combo này"))
         }
 
+        isFavorite = vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.isFavorite(tvComboTitle.text.toString())
+        if (isFavorite) {
+            ivFavoriteIcon.setImageResource(R.drawable.ic_favorite_filled)
+            ivFavoriteIcon.setColorFilter(Color.parseColor("#E11D48"))
+            tvFavoriteCount.text = (favoriteCount + 1).toString()
+        }
+
         btnFavorite.setOnClickListener {
             isFavorite = !isFavorite
+            vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.setFavorite("combo1", tvComboTitle.text.toString(), isFavorite)
             if (isFavorite) {
                 favoriteCount++
                 ivFavoriteIcon.setImageResource(R.drawable.ic_favorite_filled)

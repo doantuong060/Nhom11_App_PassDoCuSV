@@ -214,12 +214,14 @@ class HomeFragment : Fragment() {
             products = productList,
             onProductClick = { product ->
                 val intent = Intent(requireContext(), ProductDetailActivity::class.java).apply {
+                    putExtra(ProductDetailActivity.EXTRA_ID, product.id)
                     putExtra(ProductDetailActivity.EXTRA_TITLE, product.title)
                     putExtra(ProductDetailActivity.EXTRA_PRICE, product.price)
                     product.originalPrice?.let { putExtra(ProductDetailActivity.EXTRA_ORIGINAL_PRICE, it) }
                     product.discountPercent?.let { putExtra(ProductDetailActivity.EXTRA_DISCOUNT, it) }
                     putExtra(ProductDetailActivity.EXTRA_CONDITION, product.condition)
                     putExtra(ProductDetailActivity.EXTRA_LOCATION, product.location)
+                    putExtra(ProductDetailActivity.EXTRA_IS_FAVORITE, vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.isFavorite(product))
                     product.imageResId?.let { putExtra(ProductDetailActivity.EXTRA_IMAGE_RES, it) }
                 }
                 startActivity(intent)
@@ -298,6 +300,13 @@ class HomeFragment : Fragment() {
         // Load more
         binding.btnLoadMore.setOnClickListener {
             Toast.makeText(requireContext(), "Đang tải thêm sản phẩm sinh viên...", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::productAdapter.isInitialized) {
+            productAdapter.notifyDataSetChanged()
         }
     }
 
