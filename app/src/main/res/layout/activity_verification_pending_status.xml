@@ -2,8 +2,10 @@
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootVerificationPending"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:background="#F2F9F5">
 
     <androidx.core.widget.NestedScrollView
@@ -17,12 +19,13 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
-            android:paddingTop="14dp">
+            android:paddingTop="10dp">
 
             <!-- TOP BAR -->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:gravity="center_vertical">
 
                 <ImageView
@@ -43,7 +46,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="8dp"
                     android:layout_toEndOf="@id/btnBackPending"
-                    android:includeFontPadding="false"
+                    android:includeFontPadding="true"
                     android:text="Trạng thái xác minh"
                     android:textColor="#0F172A"
                     android:textSize="18sp"

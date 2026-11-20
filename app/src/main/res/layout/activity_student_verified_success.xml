@@ -2,8 +2,10 @@
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootStudentVerifiedSuccess"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:background="#F2F9F5">
 
     <androidx.core.widget.NestedScrollView
@@ -17,12 +19,13 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
-            android:paddingTop="14dp">
+            android:paddingTop="10dp">
 
             <!-- TOP BAR -->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:gravity="center_vertical">
 
                 <ImageView
@@ -43,7 +46,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="8dp"
                     android:layout_toEndOf="@id/btnBackVerified"
-                    android:includeFontPadding="false"
+                    android:includeFontPadding="true"
                     android:text="Đã xác minh"
                     android:textColor="#0F172A"
                     android:textSize="18sp"
@@ -72,8 +75,7 @@
                         android:layout_width="36dp"
                         android:layout_height="36dp"
                         android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_badge_gift_pill"
-                        android:backgroundTint="#005C3B"
+                        android:background="@drawable/bg_circle_avatar_green"
                         android:clickable="true"
                         android:focusable="true">
 
@@ -121,7 +123,7 @@
                     android:rotation="45"
                     android:background="@drawable/bg_badge_orange_soft" />
 
-                <!-- Vòng tròn huy hiệu trung tâm -->
+                <!-- Vòng tròn huy hiệu trung tâm (HÌNH TRÒN ĐỒNG NHẤT HÀI HÒA) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -132,25 +134,23 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content">
 
-                        <!-- Quầng sáng xanh nhạt -->
+                        <!-- Quầng sáng xanh nhạt hình tròn -->
                         <View
-                            android:layout_width="92dp"
-                            android:layout_height="92dp"
+                            android:layout_width="88dp"
+                            android:layout_height="88dp"
                             android:layout_gravity="center"
-                            android:background="@drawable/bg_badge_gift_pill"
-                            android:backgroundTint="#D1FAE5" />
+                            android:background="@drawable/bg_circle_verified_outer_halo" />
 
-                        <!-- Huy hiệu xanh đậm -->
+                        <!-- Huy hiệu xanh tròn hài hòa -->
                         <FrameLayout
-                            android:layout_width="68dp"
-                            android:layout_height="68dp"
+                            android:layout_width="64dp"
+                            android:layout_height="64dp"
                             android:layout_gravity="center"
-                            android:background="@drawable/bg_badge_gift_pill"
-                            android:backgroundTint="#005C3B">
+                            android:background="@drawable/bg_circle_verified_badge">
 
                             <ImageView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_check_small_white"
                                 app:tint="#FFFFFF" />
@@ -170,8 +170,9 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"
                         android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:text="Đã xác minh sinh viên chính\nthức!"
+                        android:includeFontPadding="true"
+                        android:lineSpacingExtra="3dp"
+                        android:text="Đã xác minh sinh viên chính&#10;thức!"
                         android:textColor="#0F172A"
                         android:textSize="22sp"
                         android:textStyle="bold" />
@@ -181,8 +182,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="@drawable/bg_badge_gift_pill"
-                        android:backgroundTint="#D1FAE5"
+                        android:background="@drawable/bg_badge_school_pill"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingHorizontal="14dp"
@@ -192,15 +192,15 @@
                             android:layout_width="16dp"
                             android:layout_height="16dp"
                             android:src="@drawable/ic_school_cap"
-                            app:tint="#065F46" />
+                            app:tint="#047857" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
-                            android:includeFontPadding="false"
+                            android:includeFontPadding="true"
                             android:text="Đại học Bách khoa – ĐH Đà Nẵng"
-                            android:textColor="#065F46"
+                            android:textColor="#047857"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -591,12 +591,17 @@
                 android:layout_height="50dp"
                 android:layout_marginTop="22dp"
                 android:includeFontPadding="false"
-                android:text="✚  Đăng bán món đồ đầu tiên"
+                android:text="Đăng bán món đồ đầu tiên"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                app:backgroundTint="#005C3B"
+                app:icon="@drawable/ic_add"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconSize="20dp"
+                app:iconTint="#FFFFFF"
+                app:backgroundTint="#059669"
                 app:cornerRadius="24dp" />
 
             <!-- Nút 2: Xem hồ sơ của tôi -->
@@ -606,12 +611,17 @@
                 android:layout_height="50dp"
                 android:layout_marginTop="10dp"
                 android:includeFontPadding="false"
-                android:text="👤  Xem hồ sơ của tôi"
+                android:text="Xem hồ sơ của tôi"
                 android:textAllCaps="false"
-                android:textColor="#005C3B"
+                android:textColor="#059669"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                app:backgroundTint="#A7F3D0"
+                app:icon="@drawable/ic_person"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconSize="20dp"
+                app:iconTint="#059669"
+                app:backgroundTint="#E6F4EA"
                 app:cornerRadius="24dp" />
 
         </LinearLayout>
