@@ -26,29 +26,35 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <FrameLayout
+                <ImageView
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:background="@drawable/bg_badge_gift_pill"
-                    android:backgroundTint="#005C3B">
+                    android:contentDescription="Logo UniTrade"
+                    android:src="@drawable/ic_unitrade_logo" />
 
-                    <ImageView
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_lock_key"
-                        app:tint="#FFFFFF" />
-                </FrameLayout>
-
-                <TextView
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:includeFontPadding="false"
-                    android:text="UniTrade"
-                    android:textColor="#0F172A"
-                    android:textSize="26sp"
-                    android:textStyle="bold" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:text="UniTrade"
+                        android:textColor="#0D6C4B"
+                        android:textSize="26sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Pass đồ cũ sinh viên Đà Nẵng"
+                        android:textColor="#64748B"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- GREETING TITLE & SUBTITLE -->

@@ -94,9 +94,9 @@
                 android:layout_height="40dp"
                 android:background="@drawable/bg_icon_circle"
                 android:contentDescription="Thông báo"
-                android:padding="9dp"
+                android:padding="8dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_bell_notice" />
+                android:src="@drawable/ic_home_notification_bell" />
         </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -125,19 +125,26 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <FrameLayout
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardHomeAvatar"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
                     android:layout_marginEnd="12dp"
-                    android:background="@drawable/bg_category_pill_selected">
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardCornerRadius="22dp"
+                    app:cardElevation="1dp"
+                    app:strokeColor="#0D6C4B"
+                    app:strokeWidth="1.5dp">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_gravity="center"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_user_greeting" />
-                </FrameLayout>
+                        android:id="@+id/ivHomeAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="Avatar Lê Minh Anh"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_avatar_le_minh_anh" />
+                </com.google.android.material.card.MaterialCardView>
 
                 <LinearLayout
                     android:layout_width="0dp"

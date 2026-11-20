@@ -432,9 +432,12 @@ class HomeFragment : Fragment() {
 
     private fun setupClickListeners() {
         // Tap greeting / avatar to open Profile tab
-        binding.tvGreeting.setOnClickListener {
+        val openProfile = View.OnClickListener {
             (activity as? vn.edu.ute.apppasscsinhvin_nhom11.MainActivity)?.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNavigation)?.selectedItemId = R.id.nav_profile
         }
+        binding.tvGreeting.setOnClickListener(openProfile)
+        binding.ivHomeAvatar.setOnClickListener(openProfile)
+        binding.cardHomeAvatar.setOnClickListener(openProfile)
 
         // Search bar
         binding.layoutSearchBar.setOnClickListener {
