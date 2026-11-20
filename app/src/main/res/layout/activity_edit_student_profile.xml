@@ -24,7 +24,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
+            android:contentDescription="Quay lại"
             android:padding="6dp"
             android:src="@drawable/ic_arrow_back"
             app:tint="#0F172A" />
@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:text="Edit Student Profile"
+            android:text="Chỉnh sửa hồ sơ cá nhân"
             android:textColor="#0F172A"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -405,7 +405,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Giới thiệu ngắn (Bio)"
+                    android:text="Giới thiệu bản thân"
                     android:textColor="#475569"
                     android:textSize="13sp"
                     android:textStyle="bold" />
