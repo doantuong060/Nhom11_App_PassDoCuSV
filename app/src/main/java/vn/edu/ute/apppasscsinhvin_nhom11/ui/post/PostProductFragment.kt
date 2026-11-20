@@ -54,6 +54,15 @@ class PostProductFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.btnBackPostProduct.setOnClickListener {
+            val mainActivity = activity as? vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
+            if (mainActivity != null) {
+                mainActivity.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNavigation)?.selectedItemId = R.id.nav_home
+            } else {
+                activity?.onBackPressedDispatcher?.onBackPressed()
+            }
+        }
+
         setupCategorySelection()
         setupPhotoEvents()
         setupFreeSwitch()
