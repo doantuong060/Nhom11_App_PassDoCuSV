@@ -619,6 +619,7 @@ NXB Giáo Dục"
                                     android:textSize="11sp" />
 
                                 <TextView
+                                    android:id="@+id/tvLocationCampus"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
@@ -975,6 +976,9 @@ NXB Giáo Dục"
                             android:layout_width="160dp"
                             android:layout_height="214dp"
                             android:layout_marginEnd="12dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
                             app:cardBackgroundColor="#FFFFFF"
                             app:cardCornerRadius="16dp"
                             app:cardElevation="1dp"
@@ -991,12 +995,14 @@ NXB Giáo Dục"
                                     android:layout_height="128dp">
 
                                     <ImageView
+                                        android:id="@+id/ivRelImage1"
                                         android:layout_width="match_parent"
                                         android:layout_height="match_parent"
                                         android:scaleType="centerCrop"
                                         android:src="@drawable/img_detail_rel_1" />
 
                                     <TextView
+                                        android:id="@+id/tvRelLocation1"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_gravity="bottom|start"
@@ -1020,6 +1026,7 @@ NXB Giáo Dục"
                                     android:padding="10dp">
 
                                     <TextView
+                                        android:id="@+id/tvRelTitle1"
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
                                         android:ellipsize="end"
@@ -1030,6 +1037,7 @@ NXB Giáo Dục"
                                         android:textStyle="bold" />
 
                                     <TextView
+                                        android:id="@+id/tvRelPrice1"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="4dp"
@@ -1047,6 +1055,9 @@ NXB Giáo Dục"
                             android:layout_width="160dp"
                             android:layout_height="214dp"
                             android:layout_marginEnd="12dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
                             app:cardBackgroundColor="#FFFFFF"
                             app:cardCornerRadius="16dp"
                             app:cardElevation="1dp"
@@ -1063,12 +1074,14 @@ NXB Giáo Dục"
                                     android:layout_height="128dp">
 
                                     <ImageView
+                                        android:id="@+id/ivRelImage2"
                                         android:layout_width="match_parent"
                                         android:layout_height="match_parent"
                                         android:scaleType="centerCrop"
                                         android:src="@drawable/img_detail_rel_2" />
 
                                     <TextView
+                                        android:id="@+id/tvRelLocation2"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_gravity="bottom|start"
@@ -1092,6 +1105,7 @@ NXB Giáo Dục"
                                     android:padding="10dp">
 
                                     <TextView
+                                        android:id="@+id/tvRelTitle2"
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
                                         android:ellipsize="end"
@@ -1102,6 +1116,7 @@ NXB Giáo Dục"
                                         android:textStyle="bold" />
 
                                     <TextView
+                                        android:id="@+id/tvRelPrice2"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="4dp"
@@ -1119,6 +1134,9 @@ NXB Giáo Dục"
                             android:layout_width="160dp"
                             android:layout_height="214dp"
                             android:layout_marginEnd="12dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
                             app:cardBackgroundColor="#FFFFFF"
                             app:cardCornerRadius="16dp"
                             app:cardElevation="1dp"
@@ -1135,12 +1153,14 @@ NXB Giáo Dục"
                                     android:layout_height="128dp">
 
                                     <ImageView
+                                        android:id="@+id/ivRelImage3"
                                         android:layout_width="match_parent"
                                         android:layout_height="match_parent"
                                         android:scaleType="centerCrop"
                                         android:src="@drawable/img_detail_rel_3" />
 
                                     <TextView
+                                        android:id="@+id/tvRelLocation3"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_gravity="bottom|start"
@@ -1164,6 +1184,7 @@ NXB Giáo Dục"
                                     android:padding="10dp">
 
                                     <TextView
+                                        android:id="@+id/tvRelTitle3"
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
                                         android:ellipsize="end"
@@ -1174,6 +1195,7 @@ NXB Giáo Dục"
                                         android:textStyle="bold" />
 
                                     <TextView
+                                        android:id="@+id/tvRelPrice3"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="4dp"
@@ -1191,6 +1213,9 @@ NXB Giáo Dục"
                             android:layout_width="160dp"
                             android:layout_height="214dp"
                             android:layout_marginEnd="12dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
                             app:cardBackgroundColor="#FFFFFF"
                             app:cardCornerRadius="16dp"
                             app:cardElevation="1dp"
@@ -1207,12 +1232,14 @@ NXB Giáo Dục"
                                     android:layout_height="128dp">
 
                                     <ImageView
+                                        android:id="@+id/ivRelImage4"
                                         android:layout_width="match_parent"
                                         android:layout_height="match_parent"
                                         android:scaleType="centerCrop"
                                         android:src="@drawable/img_detail_rel_4" />
 
                                     <TextView
+                                        android:id="@+id/tvRelLocation4"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_gravity="bottom|start"
@@ -1236,6 +1263,7 @@ NXB Giáo Dục"
                                     android:padding="10dp">
 
                                     <TextView
+                                        android:id="@+id/tvRelTitle4"
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
                                         android:ellipsize="end"
@@ -1246,6 +1274,7 @@ NXB Giáo Dục"
                                         android:textStyle="bold" />
 
                                     <TextView
+                                        android:id="@+id/tvRelPrice4"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="4dp"
