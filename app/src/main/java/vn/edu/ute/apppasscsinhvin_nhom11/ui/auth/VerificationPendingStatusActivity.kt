@@ -4,9 +4,11 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.text.HtmlCompat
 import com.google.android.material.button.MaterialButton
 import vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.R
@@ -41,6 +43,12 @@ class VerificationPendingStatusActivity : AppCompatActivity() {
 
         cardPendingHero = findViewById(R.id.cardPendingHero)
         tvStatusPendingTitle = findViewById(R.id.tvStatusPendingTitle)
+        val tvStatusPendingDesc = findViewById<TextView>(R.id.tvStatusPendingDesc)
+        tvStatusPendingDesc?.text = HtmlCompat.fromHtml(
+            "Yêu cầu đã gửi lúc <b>14:32 hôm nay</b> (18 phút trước). Ban quản trị thường xét duyệt trong vòng <font color='#047857'><b>tối đa 24 giờ</b></font>.",
+            HtmlCompat.FROM_HTML_MODE_LEGACY
+        )
+
         val stepAdminApproval = findViewById<LinearLayout>(R.id.stepAdminApproval)
         stepAdminApproval?.setOnClickListener {
             Toast.makeText(this, "Hồ sơ của bạn đã được Admin phê duyệt thành công! 🎉", Toast.LENGTH_SHORT).show()

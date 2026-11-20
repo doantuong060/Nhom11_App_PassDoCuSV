@@ -90,8 +90,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:background="@drawable/bg_empty_state_box"
-                android:backgroundTint="#ECFDF5"
+                android:background="@drawable/bg_card_pending_hero_gradient"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
@@ -100,16 +99,16 @@
 
                 <!-- Icon Đồng hồ cát lớn -->
                 <FrameLayout
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:background="@drawable/bg_badge_orange_soft">
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_circle_hourglass_peach">
 
                     <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_hourglass"
-                        app:tint="#C2410C" />
+                        app:tint="#8A5A20" />
                 </FrameLayout>
 
                 <!-- Tag Đang xử lý -->
@@ -118,12 +117,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_badge_orange_soft"
+                    android:background="@drawable/bg_badge_pending_processing"
                     android:includeFontPadding="false"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="3dp"
-                    android:text="● ĐANG XỬ LÝ (Bấm để xem phê duyệt xong)"
-                    android:textColor="#C2410C"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp"
+                    android:text="● ĐANG XỬ LÝ"
+                    android:textColor="#8A5A20"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -131,20 +130,23 @@
                     android:id="@+id/tvStatusPendingTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:includeFontPadding="false"
-                    android:text="Hồ sơ đang chờ phê duyệt"
-                    android:textColor="#0F172A"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="10dp"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:lineSpacingExtra="2dp"
+                    android:text="Hồ sơ đang chờ phê&#10;duyệt"
+                    android:textColor="#0F172A"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvStatusPendingDesc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:lineSpacingExtra="3dp"
                     android:text="Yêu cầu đã gửi lúc 14:32 hôm nay (18 phút trước). Ban quản trị thường xét duyệt trong vòng tối đa 24 giờ."
                     android:textColor="#475569"
                     android:textSize="12sp" />
@@ -153,7 +155,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="18dp"
                     android:background="@drawable/bg_segmented_selected"
                     android:orientation="vertical"
                     android:padding="16dp">
@@ -168,8 +170,8 @@
                             android:layout_alignParentStart="true"
                             android:includeFontPadding="false"
                             android:text="Tiến trình xác thực"
-                            android:textColor="#0F172A"
-                            android:textSize="13sp"
+                            android:textColor="#475569"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -225,9 +227,8 @@
                                     android:layout_alignParentEnd="true"
                                     android:includeFontPadding="false"
                                     android:text="Hoàn tất"
-                                    android:textColor="#0D6C4B"
-                                    android:textSize="11sp"
-                                    android:textStyle="bold" />
+                                    android:textColor="#047857"
+                                    android:textSize="11sp" />
                             </RelativeLayout>
 
                             <TextView
@@ -246,7 +247,7 @@
                         android:layout_width="2dp"
                         android:layout_height="16dp"
                         android:layout_marginStart="10dp"
-                        android:background="#00B16A" />
+                        android:background="#CBD5E1" />
 
                     <!-- Bước 2: Hệ thống đối soát tự động -->
                     <LinearLayout
@@ -285,19 +286,16 @@
                                     android:layout_alignParentEnd="true"
                                     android:includeFontPadding="false"
                                     android:text="Hoàn tất"
-                                    android:textColor="#0D6C4B"
-                                    android:textSize="11sp"
-                                    android:textStyle="bold" />
+                                    android:textColor="#047857"
+                                    android:textSize="11sp" />
                             </RelativeLayout>
 
-                            <ProgressBar
-                                style="?android:attr/progressBarStyleHorizontal"
+                            <!-- Thanh ngang màu xanh accent theo thiết kế -->
+                            <View
                                 android:layout_width="match_parent"
-                                android:layout_height="4dp"
-                                android:layout_marginTop="4dp"
-                                android:max="100"
-                                android:progress="100"
-                                android:progressTint="#00B16A" />
+                                android:layout_height="3dp"
+                                android:layout_marginTop="6dp"
+                                android:background="#005C3B" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -306,28 +304,29 @@
                         android:layout_width="2dp"
                         android:layout_height="16dp"
                         android:layout_marginStart="10dp"
-                        android:background="#FDE68A" />
+                        android:background="#CBD5E1" />
 
                     <!-- Bước 3: Admin & Moderator duyệt -->
                     <LinearLayout
                         android:id="@+id/stepAdminApproval"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
-                        android:background="?attr/selectableItemBackground"
                         android:orientation="horizontal">
 
                         <FrameLayout
                             android:layout_width="22dp"
                             android:layout_height="22dp"
-                            android:background="@drawable/bg_badge_orange_soft">
+                            android:background="@drawable/bg_circle_hourglass_peach">
 
                             <ImageView
                                 android:layout_width="14dp"
                                 android:layout_height="14dp"
                                 android:layout_gravity="center"
-                                android:src="@drawable/ic_more_horiz" />
+                                android:src="@drawable/ic_more_horiz"
+                                app:tint="#8A5A20" />
                         </FrameLayout>
 
                         <LinearLayout
@@ -346,7 +345,7 @@
                                     android:layout_height="wrap_content"
                                     android:includeFontPadding="false"
                                     android:text="Admin &amp; Moderator duyệt"
-                                    android:textColor="#B45309"
+                                    android:textColor="#8A5A20"
                                     android:textSize="13sp"
                                     android:textStyle="bold" />
 
@@ -354,11 +353,12 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_alignParentEnd="true"
+                                    android:gravity="end"
                                     android:includeFontPadding="false"
-                                    android:text="Đang tiến hành"
-                                    android:textColor="#C2410C"
-                                    android:textSize="11sp"
-                                    android:textStyle="bold" />
+                                    android:lineSpacingExtra="1dp"
+                                    android:text="Đang tiến&#10;hành"
+                                    android:textColor="#8A5A20"
+                                    android:textSize="10sp" />
                             </RelativeLayout>
 
                             <TextView
