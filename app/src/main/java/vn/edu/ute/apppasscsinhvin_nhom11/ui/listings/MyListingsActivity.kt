@@ -356,6 +356,17 @@ class MyListingsActivity : AppCompatActivity() {
                 itemBinding.layoutNoticeBox.visibility = View.VISIBLE
                 itemBinding.tvNoticeTitle.text = item.noticeTitle
                 itemBinding.tvNoticeDesc.text = item.noticeDesc
+                if (item.statusTab == "REVISION") {
+                    itemBinding.layoutNoticeBox.setBackgroundResource(R.drawable.bg_notice_box_amber)
+                    itemBinding.ivNoticeIcon.setColorFilter(Color.parseColor("#B45309"))
+                    itemBinding.tvNoticeTitle.setTextColor(Color.parseColor("#B45309"))
+                    itemBinding.tvNoticeDesc.setTextColor(Color.parseColor("#78350F"))
+                } else {
+                    itemBinding.layoutNoticeBox.setBackgroundResource(R.drawable.bg_notice_box_red)
+                    itemBinding.ivNoticeIcon.setColorFilter(Color.parseColor("#BA1A1A"))
+                    itemBinding.tvNoticeTitle.setTextColor(Color.parseColor("#BA1A1A"))
+                    itemBinding.tvNoticeDesc.setTextColor(Color.parseColor("#93000A"))
+                }
                 if (item.noticeLink != null) {
                     itemBinding.tvNoticeLink.visibility = View.VISIBLE
                     itemBinding.tvNoticeLink.text = item.noticeLink
