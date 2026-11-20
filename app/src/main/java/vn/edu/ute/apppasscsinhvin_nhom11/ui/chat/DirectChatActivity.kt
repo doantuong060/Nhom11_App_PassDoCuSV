@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -25,6 +26,8 @@ import vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity
 class DirectChatActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityDirectChatBinding
+    private var currentSellerAvatar: Int = R.drawable.img_detail_seller_avatar
+    private var currentSellerName: String = "Trần Hoàng Nam"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,6 +37,10 @@ class DirectChatActivity : AppCompatActivity() {
         val seller = intent.getStringExtra(EXTRA_SELLER_NAME)
             ?: intent.getStringExtra("CHAT_USER_NAME")
             ?: "Trần Hoàng Nam"
+        currentSellerName = seller
+
+        val sellerAvatar = intent.getIntExtra(EXTRA_SELLER_AVATAR, R.drawable.img_detail_seller_avatar)
+        currentSellerAvatar = sellerAvatar
 
         val product = intent.getStringExtra(EXTRA_PRODUCT_TITLE)
             ?: intent.getStringExtra("CHAT_ITEM_TITLE")
@@ -44,6 +51,9 @@ class DirectChatActivity : AppCompatActivity() {
 
         binding.tvChatSellerName.text = seller
         binding.tvChatProductTitle.text = product
+        binding.ivChatSellerAvatar.setImageResource(sellerAvatar)
+        binding.tvMsgSellerName.text = seller
+        binding.ivMsgSellerAvatar.setImageResource(sellerAvatar)
 
         if (!latestMsg.isNullOrEmpty()) {
             binding.tvLatestSellerMessage.text = latestMsg
@@ -294,25 +304,28 @@ class DirectChatActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
         }
 
-        // Avatar TH
-        val avatar = FrameLayout(this).apply {
+        // Avatar Seller Card
+        val avatar = com.google.android.material.card.MaterialCardView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 (32 * resources.displayMetrics.density).toInt(),
                 (32 * resources.displayMetrics.density).toInt()
             ).apply {
                 marginEnd = (8 * resources.displayMetrics.density).toInt()
             }
-            setBackgroundResource(R.drawable.bg_circle_dot_green)
-            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#005237"))
+            radius = 16 * resources.displayMetrics.density
+            cardElevation = 0f
+            strokeWidth = (1 * resources.displayMetrics.density).toInt()
+            strokeColor = Color.parseColor("#CBD5E1")
 
-            val tv = TextView(this@DirectChatActivity).apply {
-                text = "TH"
-                setTextColor(Color.WHITE)
-                textSize = 11f
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
-                gravity = Gravity.CENTER
+            val iv = ImageView(this@DirectChatActivity).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                setImageResource(currentSellerAvatar)
             }
-            addView(tv)
+            addView(iv)
         }
 
         val col = LinearLayout(this).apply {
@@ -325,7 +338,7 @@ class DirectChatActivity : AppCompatActivity() {
         }
 
         val tvName = TextView(this).apply {
-            text = "Trần Hoàng Nam"
+            text = currentSellerName
             setTextColor(Color.parseColor("#64748B"))
             textSize = 11f
         }
@@ -374,5 +387,6 @@ class DirectChatActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_SELLER_NAME = "extra_seller_name"
         const val EXTRA_PRODUCT_TITLE = "extra_product_title"
+        const val EXTRA_SELLER_AVATAR = "extra_seller_avatar"
     }
 }

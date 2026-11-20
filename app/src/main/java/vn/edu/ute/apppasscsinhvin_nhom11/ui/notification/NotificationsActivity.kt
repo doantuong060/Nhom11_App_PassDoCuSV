@@ -164,6 +164,7 @@ class NotificationsActivity : AppCompatActivity() {
             dotUnread2.visibility = View.GONE
             val intent = Intent(this, DirectChatActivity::class.java).apply {
                 putExtra(DirectChatActivity.EXTRA_SELLER_NAME, "Trần Hoàng Nam")
+                putExtra(DirectChatActivity.EXTRA_SELLER_AVATAR, R.drawable.img_detail_seller_avatar)
                 putExtra(DirectChatActivity.EXTRA_PRODUCT_TITLE, "Giáo trình Giải tích 1 & 2 (Bách Khoa)")
                 putExtra("EXTRA_LATEST_MESSAGE", "Ok bạn nhé, mình đang soạn sách mang xuống đây.")
                 putExtra("EXTRA_LOCATION", "Sảnh KTX Khu A, ĐH Bách Khoa")

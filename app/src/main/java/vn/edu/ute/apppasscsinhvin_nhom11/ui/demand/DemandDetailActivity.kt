@@ -201,9 +201,16 @@ class DemandDetailActivity : AppCompatActivity() {
     }
 
     private fun openChatWithSeller(sellerName: String, productTitle: String) {
+        val avatar = when (sellerName) {
+            "Lê Minh Anh" -> R.drawable.img_avatar_le_minh_anh
+            "Nguyễn Văn Hùng" -> R.drawable.img_avatar_nguyen_van_hung
+            "Phạm Thảo Vy" -> R.drawable.img_avatar_pham_thao_vy
+            else -> R.drawable.img_detail_seller_avatar
+        }
         val intent = Intent(this, DirectChatActivity::class.java).apply {
-            putExtra("extra_seller_name", sellerName)
-            putExtra("extra_product_title", productTitle)
+            putExtra(DirectChatActivity.EXTRA_SELLER_NAME, sellerName)
+            putExtra(DirectChatActivity.EXTRA_PRODUCT_TITLE, productTitle)
+            putExtra(DirectChatActivity.EXTRA_SELLER_AVATAR, avatar)
         }
         startActivity(intent)
     }

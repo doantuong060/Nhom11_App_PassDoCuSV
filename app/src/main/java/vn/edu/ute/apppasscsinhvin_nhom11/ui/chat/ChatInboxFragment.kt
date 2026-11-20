@@ -50,14 +50,16 @@ class ChatInboxFragment : Fragment() {
             productTitle = "Nồi cơm điện mini Lock&Lock",
             lastMessage = "Nồi cơm điện bạn còn bán không vậy?",
             time = "Hôm qua",
-            isUnread = false
+            isUnread = false,
+            avatarRes = R.drawable.img_avatar_nguyen_van_hung
         ),
         ChatThreadItem(
             name = "Phạm Thảo Vy",
             productTitle = "Bàn học gấp gọn sinh viên",
             lastMessage = "Cảm ơn bạn nhé, bàn học dùng rất tốt!",
             time = "2 ngày",
-            isUnread = false
+            isUnread = false,
+            avatarRes = R.drawable.img_avatar_pham_thao_vy
         )
     )
 
@@ -111,6 +113,7 @@ class ChatInboxFragment : Fragment() {
                 val intent = Intent(requireContext(), DirectChatActivity::class.java).apply {
                     putExtra(DirectChatActivity.EXTRA_SELLER_NAME, item.name)
                     putExtra(DirectChatActivity.EXTRA_PRODUCT_TITLE, item.productTitle)
+                    putExtra(DirectChatActivity.EXTRA_SELLER_AVATAR, item.avatarRes)
                 }
                 startActivity(intent)
             }
