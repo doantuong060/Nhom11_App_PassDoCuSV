@@ -132,4 +132,11 @@ object FavoriteManager {
     fun getAllFavorites(): List<Product> {
         return favoriteMap.values.distinctBy { it.title }.toList()
     }
+
+    /**
+     * Trả về tổng số sản phẩm yêu thích hiện tại
+     */
+    fun getFavoriteCount(): Int {
+        return getAllFavorites().size
+    }
 }

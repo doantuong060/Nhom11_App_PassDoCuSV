@@ -712,13 +712,29 @@
                                 android:textSize="13sp" />
 
                             <TextView
+                                android:id="@+id/tvFavoriteCountSubtitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="1dp"
-                                android:text="5 tin đã lưu"
+                                android:text="4 món đang lưu"
                                 android:textColor="#6D7A71"
                                 android:textSize="11sp" />
                         </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvProfileFavCountBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:background="@drawable/bg_badge_emerald"
+                            android:paddingStart="8dp"
+                            android:paddingTop="3dp"
+                            android:paddingEnd="8dp"
+                            android:paddingBottom="3dp"
+                            android:text="4 món"
+                            android:textColor="#005237"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
 
                         <ImageView
                             android:layout_width="16dp"
