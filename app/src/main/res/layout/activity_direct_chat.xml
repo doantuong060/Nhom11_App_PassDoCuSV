@@ -31,25 +31,25 @@
 
         <!-- Avatar SV with online dot -->
         <FrameLayout
-            android:layout_width="38dp"
-            android:layout_height="38dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_marginStart="4dp">
 
-            <FrameLayout
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="@drawable/bg_circle_dot_green"
-                android:backgroundTint="#A7F3D0">
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                app:cardCornerRadius="19dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="#CBD5E1">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:text="SV"
-                    android:textColor="#005237"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-            </FrameLayout>
+                <ImageView
+                    android:id="@+id/ivChatSellerAvatar"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/img_detail_seller_avatar" />
+            </com.google.android.material.card.MaterialCardView>
 
             <View
                 android:layout_width="10dp"
@@ -348,23 +348,23 @@
                 android:gravity="start"
                 android:orientation="horizontal">
 
-                <!-- Avatar TH -->
-                <FrameLayout
+                <!-- Avatar Seller -->
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:layout_marginEnd="8dp"
-                    android:background="@drawable/bg_circle_dot_green"
-                    android:backgroundTint="#005237">
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="#CBD5E1">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:text="TH"
-                        android:textColor="#FFFFFF"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </FrameLayout>
+                    <ImageView
+                        android:id="@+id/ivMsgSellerAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_detail_seller_avatar" />
+                </com.google.android.material.card.MaterialCardView>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -373,6 +373,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tvMsgSellerName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Trần Hoàng Nam"
