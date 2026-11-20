@@ -45,6 +45,8 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        updateFavoriteCount()
+
         // Quản lý bài đăng của tôi
         binding.menuMyListings.setOnClickListener {
             val intent = Intent(requireContext(), MyListingsActivity::class.java)
@@ -132,6 +134,17 @@ class ProfileFragment : Fragment() {
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateFavoriteCount()
+    }
+
+    private fun updateFavoriteCount() {
+        val count = vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.getFavoriteCount()
+        binding.tvFavoriteCountSubtitle.text = "$count món đang lưu"
+        binding.tvProfileFavCountBadge.text = "$count món"
     }
 
     override fun onDestroyView() {
