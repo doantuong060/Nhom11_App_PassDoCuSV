@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -310,6 +311,22 @@ class ProductDetailActivity : AppCompatActivity() {
                 binding.tvSpecKey4.text = "Chuyên ngành"
                 binding.tvSpecVal4.text = "Khoa học Máy tính"
             }
+            title.contains("c++", ignoreCase = true) || title.contains("lập trình", ignoreCase = true) || title.contains("python", ignoreCase = true) -> {
+                galleryImages.addAll(listOf(
+                    if (primaryImage != 0) primaryImage else R.drawable.img_search_res_1,
+                    R.drawable.img_search_res_2,
+                    R.drawable.img_search_res_6
+                ))
+                binding.tvDetailDescription.text = "Giáo trình Lập trình C++ & Hướng đối tượng chuẩn Đại học Bách Khoa. Sách cung cấp lý thuyết chi tiết từ cơ bản đến nâng cao, có code mẫu giải thuật, bài tập thực hành kèm đĩa CD/link drive tài liệu."
+                binding.tvSpecKey1.text = "Số trang"
+                binding.tvSpecVal1.text = "340 trang"
+                binding.tvSpecKey2.text = "Ngôn ngữ"
+                binding.tvSpecVal2.text = "C++ / OOP"
+                binding.tvSpecKey3.text = "Nhà xuất bản"
+                binding.tvSpecVal3.text = "NXB Bách Khoa"
+                binding.tvSpecKey4.text = "Khối ngành"
+                binding.tvSpecVal4.text = "CNTT & Kỹ thuật"
+            }
             else -> {
                 if (primaryImage != 0) {
                     galleryImages.add(primaryImage)
@@ -484,6 +501,7 @@ class ProductDetailActivity : AppCompatActivity() {
 
         val df = DecimalFormat("#,###")
 
+        binding.cardRel1.visibility = if (selected.isNotEmpty()) View.VISIBLE else View.GONE
         if (selected.isNotEmpty()) {
             val item = selected[0]
             binding.ivRelImage1.setImageResource(item.imageRes)
@@ -495,6 +513,7 @@ class ProductDetailActivity : AppCompatActivity() {
             }
         }
 
+        binding.cardRel2.visibility = if (selected.size >= 2) View.VISIBLE else View.GONE
         if (selected.size >= 2) {
             val item = selected[1]
             binding.ivRelImage2.setImageResource(item.imageRes)
@@ -506,6 +525,7 @@ class ProductDetailActivity : AppCompatActivity() {
             }
         }
 
+        binding.cardRel3.visibility = if (selected.size >= 3) View.VISIBLE else View.GONE
         if (selected.size >= 3) {
             val item = selected[2]
             binding.ivRelImage3.setImageResource(item.imageRes)
@@ -517,6 +537,7 @@ class ProductDetailActivity : AppCompatActivity() {
             }
         }
 
+        binding.cardRel4.visibility = if (selected.size >= 4) View.VISIBLE else View.GONE
         if (selected.size >= 4) {
             val item = selected[3]
             binding.ivRelImage4.setImageResource(item.imageRes)
@@ -619,8 +640,14 @@ class ProductDetailActivity : AppCompatActivity() {
 
         // Related Items ("Tin tương tự quanh bạn")
         binding.btnViewAllRelated.setOnClickListener {
+            val query = when {
+                productTitle.contains("giáo trình", true) || productTitle.contains("sách", true) || productTitle.contains("đại số", true) || productTitle.contains("giải tích", true) -> "giáo trình"
+                productTitle.contains("casio", true) || productTitle.contains("máy tính", true) || productTitle.contains("tai nghe", true) -> "điện tử"
+                productTitle.contains("bình", true) || productTitle.contains("nồi", true) || productTitle.contains("bàn", true) -> "ký túc xá"
+                else -> "đồ dùng sinh viên"
+            }
             val intent = Intent(this, SearchResultsActivity::class.java).apply {
-                putExtra(SearchResultsActivity.EXTRA_QUERY, "đồ dùng sinh viên quanh campus")
+                putExtra(SearchResultsActivity.EXTRA_QUERY, query)
             }
             startActivity(intent)
         }

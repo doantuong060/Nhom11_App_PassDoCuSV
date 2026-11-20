@@ -2,7 +2,9 @@ package vn.edu.ute.apppasscsinhvin_nhom11.adapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemCampusHubBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.model.CampusHub
 
@@ -14,12 +16,8 @@ class CampusHubAdapter(
     private var selectedHubId: String = "hub_all"
 
     fun setSelectedHubId(hubId: String?) {
-        val targetId = hubId ?: "hub_all"
-        val prevPosition = hubs.indexOfFirst { it.id == selectedHubId }
-        val newPosition = hubs.indexOfFirst { it.id == targetId }
-        selectedHubId = targetId
-        if (prevPosition != -1) notifyItemChanged(prevPosition)
-        if (newPosition != -1) notifyItemChanged(newPosition)
+        selectedHubId = hubId ?: "hub_all"
+        notifyDataSetChanged()
     }
 
     fun getSelectedHubId(): String = selectedHubId
@@ -32,6 +30,14 @@ class CampusHubAdapter(
             val isSelected = (hub.id == selectedHubId)
             binding.layoutHubChip.isSelected = isSelected
             binding.tvHubName.isSelected = isSelected
+
+            if (isSelected) {
+                binding.layoutHubChip.setBackgroundResource(R.drawable.bg_hub_chip_selected)
+                binding.tvHubName.setTextColor(ContextCompat.getColor(binding.root.context, R.color.white))
+            } else {
+                binding.layoutHubChip.setBackgroundResource(R.drawable.bg_hub_chip)
+                binding.tvHubName.setTextColor(ContextCompat.getColor(binding.root.context, R.color.text_secondary))
+            }
 
             binding.root.setOnClickListener {
                 val newTargetId = if (selectedHubId == hub.id && hub.id != "hub_all") {
