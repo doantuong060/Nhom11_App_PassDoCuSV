@@ -150,7 +150,7 @@ class MyListingsActivity : AppCompatActivity() {
             price = "70.000 ₫",
             priceColor = Color.parseColor("#6D7A71"),
             isPriceStrikethrough = true,
-            imageRes = R.drawable.img_listing_ban_gap,
+            imageRes = R.drawable.img_listing_binh_giu_nhiet,
             badgeText = "ĐÃ BÁN",
             badgeBgColor = Color.parseColor("#F5F5F5"),
             badgeTextColor = Color.parseColor("#141E19"),

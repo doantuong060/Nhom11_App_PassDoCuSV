@@ -482,7 +482,7 @@ class HomeFragment : Fragment() {
                     isVerifiedSeller = true,
                     location = "Xưởng cơ khí UTE Đà Nẵng",
                     timeAgo = "3h trước",
-                    imageResId = R.drawable.img_search_res_3
+                    imageResId = R.drawable.img_product_dung_cu_ve
                 ),
                 Product(
                     id = "p8",

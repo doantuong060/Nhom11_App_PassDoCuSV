@@ -300,7 +300,7 @@ class ProductDetailActivity : AppCompatActivity() {
             }
             title.contains("dụng cụ", ignoreCase = true) || title.contains("thước", ignoreCase = true) || title.contains("vẽ", ignoreCase = true) -> {
                 galleryImages.addAll(listOf(
-                    if (primaryImage != 0) primaryImage else R.drawable.img_search_res_3,
+                    if (primaryImage != 0) primaryImage else R.drawable.img_product_dung_cu_ve,
                     R.drawable.img_detail_giai_tich_2
                 ))
                 binding.tvDetailDescription.text = "Bộ dụng cụ vẽ kỹ thuật bao gồm thước chữ T 60cm, eke tam giác chuẩn độ và compa kỹ thuật. Phù hợp cho sinh viên ngành Cơ khí, Xây dựng, Kiến trúc."
@@ -479,7 +479,7 @@ class ProductDetailActivity : AppCompatActivity() {
                 condition = "Tốt",
                 location = "Xưởng cơ khí UTE",
                 badge = "UTE",
-                imageRes = R.drawable.img_search_res_3
+                imageRes = R.drawable.img_product_dung_cu_ve
             ),
             RelatedItem(
                 title = "Giáo trình Cấu trúc dữ liệu & Giải thuật",

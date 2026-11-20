@@ -507,7 +507,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:includeFontPadding="false"
-                        android:text="Lê Minh Anh"
+                        android:text="Nguyễn Thị Lan Anh"
                         android:textColor="#0F172A"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -550,7 +550,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:includeFontPadding="false"
-                        android:text="2113456"
+                        android:text="2056789123"
                         android:textColor="#0F172A"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -595,7 +595,7 @@
                         android:layout_alignParentEnd="true"
                         android:gravity="end"
                         android:includeFontPadding="false"
-                        android:text="Đại học Bách khoa – ĐH Đà\nNẵng"
+                        android:text="Trường ĐH KHXH&amp;NV\n(ĐHQG-HCM)"
                         android:textColor="#0F172A"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -638,7 +638,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:includeFontPadding="false"
-                        android:text="minhanh@truong.udn.vn"
+                        android:text="lananh.nguyen@hcmussh.edu.vn"
                         android:textColor="#0F172A"
                         android:textSize="13sp" />
                 </RelativeLayout>

@@ -85,7 +85,7 @@ class VerificationPendingStatusActivity : AppCompatActivity() {
         btnHelpPending.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Quy trình phê duyệt hồ sơ")
-                .setMessage("Hồ sơ thẻ sinh viên của bạn trải qua 3 giai đoạn:\n1. Tiếp nhận hồ sơ: Tải ảnh thẻ sinh viên lên hệ thống.\n2. Đối soát tự động: Quét OCR nhận diện MSSV và trường Đại học Bách khoa.\n3. Ban kiểm duyệt xác thực: Kiểm tra niên khóa K66 và cấp Huy hiệu Verified xanh lá trong vòng 24 giờ.")
+                .setMessage("Hồ sơ thẻ sinh viên của bạn trải qua 3 giai đoạn:\n1. Tiếp nhận hồ sơ: Tải ảnh thẻ sinh viên lên hệ thống.\n2. Đối soát tự động: Quét OCR nhận diện MSSV và trường ĐH KHXH&NV (ĐHQG-HCM).\n3. Ban kiểm duyệt xác thực: Kiểm tra niên khóa K2020-2024 và cấp Huy hiệu Verified xanh lá trong vòng 24 giờ.")
                 .setPositiveButton("Đã hiểu", null)
                 .show()
         }

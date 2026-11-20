@@ -109,7 +109,7 @@ object FavoriteManager {
                     title.contains("bàn", true) -> R.drawable.img_product_ban_hoc_gap
                     title.contains("tai nghe", true) -> R.drawable.img_product_tai_nghe
                     title.contains("triết", true) -> R.drawable.img_product_tai_lieu_triet
-                    title.contains("dụng cụ", true) || title.contains("vẽ", true) -> R.drawable.img_search_res_3
+                    title.contains("dụng cụ", true) || title.contains("vẽ", true) -> R.drawable.img_product_dung_cu_ve
                     title.contains("cấu trúc", true) -> R.drawable.img_search_res_4
                     else -> R.drawable.img_product_giai_tich
                 }
