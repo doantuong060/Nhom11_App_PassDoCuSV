@@ -2,6 +2,7 @@ package vn.edu.ute.apppasscsinhvin_nhom11.ui.demand
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -19,6 +20,7 @@ class DemandSubmittedSuccessActivity : AppCompatActivity() {
     private lateinit var tvSummaryScopeDuration: TextView
     private lateinit var tvSummaryVisibility: TextView
 
+    private lateinit var cardDemandSummary: View
     private lateinit var btnViewMyDemands: MaterialButton
     private lateinit var btnBackToHome: MaterialButton
 
@@ -40,6 +42,7 @@ class DemandSubmittedSuccessActivity : AppCompatActivity() {
         tvSummaryScopeDuration = findViewById(R.id.tvSummaryScopeDuration)
         tvSummaryVisibility = findViewById(R.id.tvSummaryVisibility)
 
+        cardDemandSummary = findViewById(R.id.cardDemandSummary)
         btnViewMyDemands = findViewById(R.id.btnViewMyDemands)
         btnBackToHome = findViewById(R.id.btnBackToHome)
     }
@@ -63,30 +66,42 @@ class DemandSubmittedSuccessActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        // Nút 1: Xem nhu cầu của tôi (Chuyển sang ComboAndDemandsActivity - Tab 0)
+        val openDemandDetailAction = {
+            val intent = Intent(this, DemandDetailActivity::class.java).apply {
+                putExtra(DemandDetailActivity.EXTRA_ITEM_NAME, tvSummaryItemName.text.toString())
+                putExtra(DemandDetailActivity.EXTRA_MAX_PRICE, tvSummaryMaxPrice.text.toString())
+                putExtra(DemandDetailActivity.EXTRA_CATEGORY, tvSummaryCategory.text.toString())
+                putExtra(DemandDetailActivity.EXTRA_CONDITION, tvSummaryCondition.text.toString())
+                putExtra(DemandDetailActivity.EXTRA_SCOPE_DURATION, tvSummaryScopeDuration.text.toString())
+                putExtra(DemandDetailActivity.EXTRA_VISIBILITY, tvSummaryVisibility.text.toString())
+            }
+            startActivity(intent)
+        }
+
+        // Bấm vào thẻ tóm tắt -> Mở Chi tiết nhu cầu
+        cardDemandSummary.setOnClickListener {
+            openDemandDetailAction()
+        }
+
+        // Nút 1: Xem nhu cầu vừa đăng -> Mở Chi tiết nhu cầu
         btnViewMyDemands.setOnClickListener {
-            val intent = Intent(this, ComboAndDemandsActivity::class.java).apply {
-                putExtra(ComboAndDemandsActivity.EXTRA_TARGET_TAB, 0)
+            openDemandDetailAction()
+        }
+
+        // Nút 2: Về trang chủ
+        btnBackToHome.setOnClickListener {
+            val intent = Intent(this, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             }
             startActivity(intent)
             finish()
         }
 
-        // Nút 2: Về trang chủ
-        btnBackToHome.setOnClickListener {
-            val intent = Intent(this, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-            startActivity(intent)
-            finish()
-        }
-
-        // Xử lý nút back
+        // Xử lý nút back vật lý / cử chỉ
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val intent = Intent(this@DemandSubmittedSuccessActivity, MainActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
                 }
                 startActivity(intent)
                 finish()

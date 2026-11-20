@@ -56,6 +56,12 @@ class ProfileFragment : Fragment() {
             (activity as? MainActivity)?.findViewById<BottomNavigationView>(R.id.bottomNavigation)?.selectedItemId = R.id.nav_favorites
         }
 
+        // Nhu cầu & Combo của tôi -> Mở ComboAndDemandsActivity
+        binding.menuDemandsAndCombos.setOnClickListener {
+            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.ComboAndDemandsActivity::class.java)
+            startActivity(intent)
+        }
+
         // Thông tin trường & xác minh -> Mở Thẻ sinh viên Đã xác minh chính thức
         binding.menuUniversityVerification.setOnClickListener {
             val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerifiedSuccessActivity::class.java)
