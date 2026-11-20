@@ -3,12 +3,17 @@ package vn.edu.ute.apppasscsinhvin_nhom11.ui.combo
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.button.MaterialButton
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.chat.DirectChatActivity
@@ -18,6 +23,17 @@ class ComboDetailActiveActivity : AppCompatActivity() {
 
     private lateinit var btnBack: ImageView
     private lateinit var btnShareCombo: ImageView
+
+    private lateinit var vpComboGallery: ViewPager2
+    private lateinit var tvComboImageBadge: TextView
+    private lateinit var dotViews: List<View>
+
+    private val comboGalleryImages = listOf(
+        R.drawable.img_detail_giai_tich_1,
+        R.drawable.img_detail_rel_2,
+        R.drawable.img_combo_lamp,
+        R.drawable.img_listing_binh_giu_nhiet
+    )
 
     private lateinit var btnFavorite: LinearLayout
     private lateinit var ivFavoriteIcon: ImageView
@@ -65,6 +81,57 @@ class ComboDetailActiveActivity : AppCompatActivity() {
 
         btnTrackPrice = findViewById(R.id.btnTrackPrice)
         btnContactSeller = findViewById(R.id.btnContactSeller)
+
+        vpComboGallery = findViewById(R.id.vpComboGallery)
+        tvComboImageBadge = findViewById(R.id.tvComboImageBadge)
+        dotViews = listOf(
+            findViewById(R.id.dotCombo0),
+            findViewById(R.id.dotCombo1),
+            findViewById(R.id.dotCombo2),
+            findViewById(R.id.dotCombo3)
+        )
+        setupComboGallery()
+    }
+
+    private fun setupComboGallery() {
+        vpComboGallery.adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+                val view = LayoutInflater.from(parent.context).inflate(R.layout.item_detail_gallery_image, parent, false)
+                return object : RecyclerView.ViewHolder(view) {}
+            }
+
+            override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+                val iv = holder.itemView.findViewById<ImageView>(R.id.ivGalleryImage)
+                iv.setImageResource(comboGalleryImages[position])
+                iv.scaleType = ImageView.ScaleType.CENTER_CROP
+            }
+
+            override fun getItemCount(): Int = comboGalleryImages.size
+        }
+
+        vpComboGallery.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                super.onPageSelected(position)
+                tvComboImageBadge.text = "${position + 1}/${comboGalleryImages.size} ảnh"
+                updateIndicatorDots(position)
+            }
+        })
+    }
+
+    private fun updateIndicatorDots(selectedIndex: Int) {
+        val density = resources.displayMetrics.density
+        for (i in dotViews.indices) {
+            val dot = dotViews[i]
+            val params = dot.layoutParams
+            if (i == selectedIndex) {
+                params.width = (16 * density).toInt()
+                dot.setBackgroundResource(R.drawable.bg_indicator_active)
+            } else {
+                params.width = (6 * density).toInt()
+                dot.setBackgroundResource(R.drawable.bg_indicator_inactive)
+            }
+            dot.layoutParams = params
+        }
     }
 
     private fun setupListeners() {

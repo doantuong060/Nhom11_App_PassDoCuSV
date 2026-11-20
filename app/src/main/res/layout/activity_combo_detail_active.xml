@@ -151,19 +151,24 @@
                 </LinearLayout>
             </RelativeLayout>
 
-            <!-- HERO IMAGE SLIDER -->
+            <!-- HERO IMAGE SLIDER WITH VIEWPAGER2 -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="220dp"
                 android:layout_marginTop="12dp">
 
-                <com.google.android.material.imageview.ShapeableImageView
-                    android:id="@+id/ivComboHero"
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/img_combo_preview_hero"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium" />
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <androidx.viewpager2.widget.ViewPager2
+                        android:id="@+id/vpComboGallery"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- Badges trên ảnh -->
                 <LinearLayout
@@ -201,6 +206,7 @@
 
                 <!-- 4 Chấm phân trang ở đáy ảnh -->
                 <LinearLayout
+                    android:id="@+id/layoutComboIndicators"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom|center_horizontal"
@@ -208,34 +214,36 @@
                     android:orientation="horizontal">
 
                     <View
+                        android:id="@+id/dotCombo0"
                         android:layout_width="16dp"
                         android:layout_height="4dp"
-                        android:background="@drawable/bg_circle_white" />
+                        android:background="@drawable/bg_indicator_active" />
 
                     <View
+                        android:id="@+id/dotCombo1"
                         android:layout_width="6dp"
                         android:layout_height="4dp"
                         android:layout_marginStart="4dp"
-                        android:alpha="0.6"
-                        android:background="@drawable/bg_circle_white" />
+                        android:background="@drawable/bg_indicator_inactive" />
 
                     <View
+                        android:id="@+id/dotCombo2"
                         android:layout_width="6dp"
                         android:layout_height="4dp"
                         android:layout_marginStart="4dp"
-                        android:alpha="0.6"
-                        android:background="@drawable/bg_circle_white" />
+                        android:background="@drawable/bg_indicator_inactive" />
 
                     <View
+                        android:id="@+id/dotCombo3"
                         android:layout_width="6dp"
                         android:layout_height="4dp"
                         android:layout_marginStart="4dp"
-                        android:alpha="0.6"
-                        android:background="@drawable/bg_circle_white" />
+                        android:background="@drawable/bg_indicator_inactive" />
                 </LinearLayout>
 
                 <!-- Tag 1/4 ảnh -->
                 <TextView
+                    android:id="@+id/tvComboImageBadge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom|end"
@@ -774,10 +782,11 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="bottom|start"
                         android:layout_margin="10dp"
-                        android:background="@drawable/bg_circle_white"
+                        android:background="@drawable/bg_badge_white_pill"
+                        android:elevation="2dp"
                         android:includeFontPadding="false"
                         android:paddingHorizontal="10dp"
-                        android:paddingVertical="4dp"
+                        android:paddingVertical="5dp"
                         android:text="📍 Điểm hẹn an toàn đề xuất"
                         android:textColor="#0F172A"
                         android:textSize="11sp"

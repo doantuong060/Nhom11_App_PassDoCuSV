@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootVerificationPending"
@@ -250,7 +251,7 @@
                         android:layout_width="2dp"
                         android:layout_height="16dp"
                         android:layout_marginStart="10dp"
-                        android:background="#CBD5E1" />
+                        android:background="#005C3B" />
 
                     <!-- Bước 2: Hệ thống đối soát tự động -->
                     <LinearLayout
@@ -319,18 +320,30 @@
                         android:focusable="true"
                         android:orientation="horizontal">
 
-                        <FrameLayout
+                        <LinearLayout
                             android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:background="@drawable/bg_circle_hourglass_peach">
+                            android:layout_height="wrap_content"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
 
-                            <ImageView
-                                android:layout_width="14dp"
+                            <FrameLayout
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:background="@drawable/bg_circle_hourglass_peach">
+
+                                <ImageView
+                                    android:layout_width="14dp"
+                                    android:layout_height="14dp"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/ic_more_horiz"
+                                    app:tint="#8A5A20" />
+                            </FrameLayout>
+
+                            <View
+                                android:layout_width="2dp"
                                 android:layout_height="14dp"
-                                android:layout_gravity="center"
-                                android:src="@drawable/ic_more_horiz"
-                                app:tint="#8A5A20" />
-                        </FrameLayout>
+                                android:background="#CBD5E1" />
+                        </LinearLayout>
 
                         <LinearLayout
                             android:layout_width="0dp"
