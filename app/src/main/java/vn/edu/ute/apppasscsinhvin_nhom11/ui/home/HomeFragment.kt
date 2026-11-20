@@ -5,8 +5,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -33,6 +33,7 @@ class HomeFragment : Fragment() {
     private val productList = mutableListOf<Product>()
     private val allProductsMaster = mutableListOf<Product>()
 
+    private var currentCampusId: String = "campus_all"
     private var currentCategoryId: String = "all"
     private var currentHubId: String? = null
 
@@ -102,11 +103,116 @@ class HomeFragment : Fragment() {
         }
     }
 
+    private fun updateCampusHubsForCampus(campusId: String) {
+        val hubs = when (campusId) {
+            "campus_bk" -> listOf(
+                CampusHub("hub1", "📍 Cổng KTX"),
+                CampusHub("hub3", "📍 Thư viện BK"),
+                CampusHub("hub4", "📍 Căn tin BK"),
+                CampusHub("hub5", "📍 Giảng đường A"),
+                CampusHub("hub6", "📍 Sân thể thao BK")
+            )
+            "campus_ktx" -> listOf(
+                CampusHub("hub1", "📍 Cổng KTX"),
+                CampusHub("hub2", "📍 Ký túc xá khu B"),
+                CampusHub("hub4", "📍 Căn tin KTX"),
+                CampusHub("hub7", "📍 Sân nội khu KTX")
+            )
+            "campus_ute" -> listOf(
+                CampusHub("hub_ute1", "📍 Cổng trường UTE"),
+                CampusHub("hub_ute2", "📍 Thư viện UTE"),
+                CampusHub("hub_ute3", "📍 Xưởng cơ khí"),
+                CampusHub("hub_ute4", "📍 Căn tin UTE")
+            )
+            "campus_vku" -> listOf(
+                CampusHub("hub_vku1", "📍 Cổng chính VKU"),
+                CampusHub("hub_vku2", "📍 Tòa nhà V"),
+                CampusHub("hub_vku3", "📍 Thư viện VKU"),
+                CampusHub("hub_vku4", "📍 KTX VKU")
+            )
+            "campus_due" -> listOf(
+                CampusHub("hub_due1", "📍 Cổng chính DUE"),
+                CampusHub("hub_due2", "📍 Thư viện DUE"),
+                CampusHub("hub_due3", "📍 Giảng đường H"),
+                CampusHub("hub_due4", "📍 Căn tin DUE")
+            )
+            else -> listOf(
+                CampusHub("hub1", "📍 Cổng KTX"),
+                CampusHub("hub2", "📍 Ký túc xá"),
+                CampusHub("hub3", "📍 Thư viện"),
+                CampusHub("hub4", "📍 Căn tin"),
+                CampusHub("hub5", "📍 Giảng đường A")
+            )
+        }
+
+        hubAdapter = CampusHubAdapter(hubs) { hub, isSelected ->
+            currentHubId = if (isSelected) hub.id else null
+            applyFilters()
+            if (isSelected) {
+                Toast.makeText(requireContext(), "📍 Lọc đồ tại: ${hub.name.replace("📍 ", "")}", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(requireContext(), "📍 Hiển thị tất cả địa điểm", Toast.LENGTH_SHORT).show()
+            }
+        }
+        binding.rvCampusHubs.adapter = hubAdapter
+    }
+
     private fun applyFilters() {
         productList.clear()
         var filtered = allProductsMaster.toList()
 
-        // 1. Filter by Category
+        // 1. Filter by Campus / Khuôn viên
+        when (currentCampusId) {
+            "campus_all" -> { /* Tất cả */ }
+            "campus_bk" -> {
+                filtered = filtered.filter {
+                    it.location.contains("Bách khoa", ignoreCase = true) ||
+                    it.location.contains("A1", ignoreCase = true) ||
+                    it.location.contains("Giảng đường", ignoreCase = true) ||
+                    it.location.contains("Cổng KTX", ignoreCase = true) ||
+                    it.location.contains("Căng tin", ignoreCase = true) ||
+                    it.title.contains("Giải tích", ignoreCase = true) ||
+                    it.title.contains("Bàn học", ignoreCase = true)
+                }
+            }
+            "campus_ktx" -> {
+                filtered = filtered.filter {
+                    it.location.contains("Ký túc xá", ignoreCase = true) ||
+                    it.location.contains("KTX", ignoreCase = true) ||
+                    it.location.contains("Cổng", ignoreCase = true) ||
+                    it.title.contains("Bình giữ nhiệt", ignoreCase = true) ||
+                    it.title.contains("Nồi cơm", ignoreCase = true) ||
+                    it.title.contains("Triết", ignoreCase = true)
+                }
+            }
+            "campus_ute" -> {
+                filtered = filtered.filter {
+                    it.location.contains("UTE", ignoreCase = true) ||
+                    it.location.contains("cơ khí", ignoreCase = true) ||
+                    it.location.contains("Căng tin", ignoreCase = true) ||
+                    it.title.contains("dụng cụ", ignoreCase = true) ||
+                    it.title.contains("vẽ", ignoreCase = true) ||
+                    it.title.contains("Tai nghe", ignoreCase = true)
+                }
+            }
+            "campus_vku" -> {
+                filtered = filtered.filter {
+                    it.location.contains("VKU", ignoreCase = true) ||
+                    it.location.contains("Ngũ Hành Sơn", ignoreCase = true) ||
+                    it.title.contains("Cấu trúc", ignoreCase = true) ||
+                    it.title.contains("Giải tích", ignoreCase = true)
+                }
+            }
+            "campus_due" -> {
+                filtered = filtered.filter {
+                    it.location.contains("Kinh tế", ignoreCase = true) ||
+                    it.title.contains("Triết", ignoreCase = true) ||
+                    it.title.contains("Bình", ignoreCase = true)
+                }
+            }
+        }
+
+        // 2. Filter by Category
         when (currentCategoryId) {
             "all" -> { /* No filter */ }
             "books" -> {
@@ -114,7 +220,8 @@ class HomeFragment : Fragment() {
                     it.title.contains("giáo trình", ignoreCase = true) ||
                     it.title.contains("sách", ignoreCase = true) ||
                     it.title.contains("tài liệu", ignoreCase = true) ||
-                    it.title.contains("triết", ignoreCase = true)
+                    it.title.contains("triết", ignoreCase = true) ||
+                    it.title.contains("cấu trúc", ignoreCase = true)
                 }
             }
             "electronics" -> {
@@ -133,39 +240,49 @@ class HomeFragment : Fragment() {
             "tools" -> {
                 filtered = filtered.filter {
                     it.title.contains("bàn học", ignoreCase = true) ||
-                    it.title.contains("dụng cụ", ignoreCase = true)
+                    it.title.contains("dụng cụ", ignoreCase = true) ||
+                    it.title.contains("thước", ignoreCase = true)
                 }
             }
             else -> { /* No filter */ }
         }
 
-        // 2. Filter by Location / Campus Hub
+        // 3. Filter by Location / Campus Hub
         currentHubId?.let { hubId ->
-            when (hubId) {
-                "hub1" -> { // Cổng KTX
-                    filtered = filtered.filter { it.location.contains("Cổng KTX", ignoreCase = true) }
+            when {
+                hubId.contains("hub1") -> { // Cổng KTX
+                    filtered = filtered.filter { it.location.contains("Cổng", ignoreCase = true) || it.location.contains("KTX", ignoreCase = true) }
                 }
-                "hub2" -> { // Ký túc xá
+                hubId.contains("hub2") -> { // Ký túc xá
                     filtered = filtered.filter {
                         it.location.contains("Ký túc xá", ignoreCase = true) ||
                         it.location.contains("KTX", ignoreCase = true)
                     }
                 }
-                "hub3" -> { // Thư viện
+                hubId.contains("hub3") || hubId.contains("Thư viện") -> { // Thư viện
                     filtered = filtered.filter { it.location.contains("Thư viện", ignoreCase = true) }
                 }
-                "hub4" -> { // Căn tin
+                hubId.contains("hub4") || hubId.contains("Căn tin") -> { // Căn tin
                     filtered = filtered.filter {
                         it.location.contains("Căn tin", ignoreCase = true) ||
                         it.location.contains("Căng tin", ignoreCase = true)
                     }
                 }
-                "hub5" -> { // Giảng đường A
+                hubId.contains("hub5") || hubId.contains("Giảng đường") -> { // Giảng đường
                     filtered = filtered.filter {
                         it.location.contains("Giảng đường", ignoreCase = true) ||
                         it.location.contains("Sảnh A1", ignoreCase = true) ||
                         it.location.contains("A1", ignoreCase = true)
                     }
+                }
+                hubId.contains("ute") -> {
+                    filtered = filtered.filter { it.location.contains("UTE", ignoreCase = true) || it.location.contains("cơ khí", ignoreCase = true) }
+                }
+                hubId.contains("vku") -> {
+                    filtered = filtered.filter { it.location.contains("VKU", ignoreCase = true) }
+                }
+                hubId.contains("due") -> {
+                    filtered = filtered.filter { it.location.contains("Kinh tế", ignoreCase = true) }
                 }
             }
         }
@@ -246,6 +363,30 @@ class HomeFragment : Fragment() {
                     location = "Căng tin",
                     timeAgo = "Hôm qua",
                     imageResId = R.drawable.img_product_tai_nghe
+                ),
+                Product(
+                    id = "p7",
+                    title = "Bộ dụng cụ vẽ Kỹ thuật & Thước chữ T",
+                    price = 75000,
+                    originalPrice = 130000,
+                    discountPercent = 42,
+                    condition = "Tốt",
+                    isVerifiedSeller = true,
+                    location = "Xưởng cơ khí UTE Đà Nẵng",
+                    timeAgo = "3h trước",
+                    imageResId = R.drawable.img_search_res_3
+                ),
+                Product(
+                    id = "p8",
+                    title = "Giáo trình Cấu trúc dữ liệu & Giải thuật",
+                    price = 55000,
+                    originalPrice = 110000,
+                    discountPercent = 50,
+                    condition = "Như mới",
+                    isVerifiedSeller = true,
+                    location = "Khuôn viên VKU Ngũ Hành Sơn",
+                    timeAgo = "4h trước",
+                    imageResId = R.drawable.img_search_res_4
                 )
             )
         )
@@ -395,31 +536,61 @@ class HomeFragment : Fragment() {
     }
 
     private fun showCampusSelectorDialog() {
-        val campuses = arrayOf(
-            "Đà Nẵng Campus (Khuôn viên chính)",
-            "Hòa Khánh Campus (Khu Bách Khoa)",
-            "Khu đô thị ĐHQG (Khu Ký túc xá)",
-            "Việt Hàn Campus (VKU)",
-            "Tất cả các cơ sở"
-        )
-        val shortNames = arrayOf(
-            "Đà Nẵng Campus",
-            "Hòa Khánh Campus",
-            "Khu ĐHQG",
-            "Việt Hàn Campus",
-            "Tất cả trường"
-        )
+        val bottomSheetDialog = BottomSheetDialog(requireContext())
+        val view = layoutInflater.inflate(R.layout.bottom_sheet_choose_campus, null)
+        bottomSheetDialog.setContentView(view)
 
-        AlertDialog.Builder(requireContext())
-            .setTitle("Chọn cơ sở / Khuôn viên")
-            .setItems(campuses) { _, which ->
-                val selectedName = shortNames[which]
-                binding.tvCampusName.text = selectedName
-                binding.tvFilterCount.text = selectedName
-                Toast.makeText(requireContext(), "Đã chọn cơ sở: ${campuses[which]}", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Hủy", null)
-            .show()
+        // Nút đóng
+        view.findViewById<View>(R.id.btnCloseCampus)?.setOnClickListener {
+            bottomSheetDialog.dismiss()
+        }
+
+        // Cập nhật dấu check hiện tại
+        val checkAll = view.findViewById<ImageView>(R.id.ivCheckCampusAll)
+        val checkBK = view.findViewById<ImageView>(R.id.ivCheckCampusBK)
+        val checkKTX = view.findViewById<ImageView>(R.id.ivCheckCampusKTX)
+        val checkUTE = view.findViewById<ImageView>(R.id.ivCheckCampusUTE)
+        val checkVKU = view.findViewById<ImageView>(R.id.ivCheckCampusVKU)
+        val checkDUE = view.findViewById<ImageView>(R.id.ivCheckCampusDUE)
+
+        checkAll?.visibility = if (currentCampusId == "campus_all") View.VISIBLE else View.GONE
+        checkBK?.visibility = if (currentCampusId == "campus_bk") View.VISIBLE else View.GONE
+        checkKTX?.visibility = if (currentCampusId == "campus_ktx") View.VISIBLE else View.GONE
+        checkUTE?.visibility = if (currentCampusId == "campus_ute") View.VISIBLE else View.GONE
+        checkVKU?.visibility = if (currentCampusId == "campus_vku") View.VISIBLE else View.GONE
+        checkDUE?.visibility = if (currentCampusId == "campus_due") View.VISIBLE else View.GONE
+
+        val selectCampus = { campusId: String, shortName: String, fullName: String ->
+            currentCampusId = campusId
+            binding.tvCampusName.text = shortName
+            binding.tvFilterCount.text = shortName
+            currentHubId = null
+            updateCampusHubsForCampus(campusId)
+            applyFilters()
+            Toast.makeText(requireContext(), "📍 Đã chọn cơ sở: $fullName", Toast.LENGTH_SHORT).show()
+            bottomSheetDialog.dismiss()
+        }
+
+        view.findViewById<View>(R.id.itemCampusAll)?.setOnClickListener {
+            selectCampus("campus_all", "Tất cả trường", "Tất cả các trường & cơ sở")
+        }
+        view.findViewById<View>(R.id.itemCampusBK)?.setOnClickListener {
+            selectCampus("campus_bk", "ĐH Bách Khoa", "ĐH Bách Khoa – ĐH Đà Nẵng")
+        }
+        view.findViewById<View>(R.id.itemCampusKTX)?.setOnClickListener {
+            selectCampus("campus_ktx", "Khu Ký túc xá", "Khu Ký túc xá tập trung")
+        }
+        view.findViewById<View>(R.id.itemCampusUTE)?.setOnClickListener {
+            selectCampus("campus_ute", "ĐH Sư Phạm KT", "ĐH Sư Phạm Kỹ Thuật (UTE)")
+        }
+        view.findViewById<View>(R.id.itemCampusVKU)?.setOnClickListener {
+            selectCampus("campus_vku", "VKU Campus", "ĐH CNTT & TT Việt - Hàn (VKU)")
+        }
+        view.findViewById<View>(R.id.itemCampusDUE)?.setOnClickListener {
+            selectCampus("campus_due", "ĐH Kinh Tế", "ĐH Kinh Tế – ĐH Đà Nẵng")
+        }
+
+        bottomSheetDialog.show()
     }
 
     override fun onResume() {
