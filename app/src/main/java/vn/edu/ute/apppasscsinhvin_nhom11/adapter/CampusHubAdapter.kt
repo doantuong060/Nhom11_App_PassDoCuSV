@@ -8,16 +8,46 @@ import vn.edu.ute.apppasscsinhvin_nhom11.model.CampusHub
 
 class CampusHubAdapter(
     private val hubs: List<CampusHub>,
-    private val onHubClick: (CampusHub) -> Unit
+    private val onHubClick: (CampusHub, Boolean) -> Unit
 ) : RecyclerView.Adapter<CampusHubAdapter.CampusHubViewHolder>() {
+
+    private var selectedPosition = -1
+
+    fun setSelectedHubId(hubId: String?) {
+        val prev = selectedPosition
+        if (hubId == null) {
+            selectedPosition = -1
+        } else {
+            selectedPosition = hubs.indexOfFirst { it.id == hubId }
+        }
+        if (prev != -1) notifyItemChanged(prev)
+        if (selectedPosition != -1) notifyItemChanged(selectedPosition)
+    }
+
+    fun getSelectedPosition(): Int = selectedPosition
 
     inner class CampusHubViewHolder(private val binding: ItemCampusHubBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(hub: CampusHub) {
+        fun bind(hub: CampusHub, position: Int) {
             binding.tvHubName.text = hub.name
+            val isSelected = (position == selectedPosition)
+            binding.layoutHubChip.isSelected = isSelected
+            binding.tvHubName.isSelected = isSelected
+
             binding.root.setOnClickListener {
-                onHubClick(hub)
+                if (selectedPosition == position) {
+                    val prev = selectedPosition
+                    selectedPosition = -1
+                    notifyItemChanged(prev)
+                    onHubClick(hub, false)
+                } else {
+                    val prev = selectedPosition
+                    selectedPosition = position
+                    if (prev != -1) notifyItemChanged(prev)
+                    notifyItemChanged(selectedPosition)
+                    onHubClick(hub, true)
+                }
             }
         }
     }
@@ -32,7 +62,7 @@ class CampusHubAdapter(
     }
 
     override fun onBindViewHolder(holder: CampusHubViewHolder, position: Int) {
-        holder.bind(hubs[position])
+        holder.bind(hubs[position], position)
     }
 
     override fun getItemCount(): Int = hubs.size
