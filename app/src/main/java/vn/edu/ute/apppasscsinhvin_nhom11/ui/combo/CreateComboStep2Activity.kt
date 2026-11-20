@@ -33,6 +33,7 @@ class CreateComboStep2Activity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        instance = this
         enableEdgeToEdge()
 
         binding = ActivityCreateComboStep2Binding.inflate(layoutInflater)
@@ -158,5 +159,16 @@ class CreateComboStep2Activity : AppCompatActivity() {
             val intent = android.content.Intent(this, CreateComboStep3Activity::class.java)
             startActivity(intent)
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (instance == this) {
+            instance = null
+        }
+    }
+
+    companion object {
+        var instance: CreateComboStep2Activity? = null
     }
 }

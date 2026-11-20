@@ -74,6 +74,8 @@ class CreateComboStep3Activity : AppCompatActivity() {
 
         // Nút Gửi duyệt combo: Chuyển sang màn hình Đã gửi duyệt combo
         binding.btnSubmitCombo.setOnClickListener {
+            CreateComboStep1Activity.instance?.finish()
+            CreateComboStep2Activity.instance?.finish()
             val intent = Intent(this, ComboSubmittedSuccessActivity::class.java)
             startActivity(intent)
             finish()
