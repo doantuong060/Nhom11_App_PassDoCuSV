@@ -22,7 +22,7 @@
             <!-- Hero Image Gallery Section with Swiper Simulation -->
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="292dp"
+                android:layout_height="320dp"
                 android:background="#DBE5DD">
 
                 <androidx.viewpager2.widget.ViewPager2
@@ -41,6 +41,7 @@
 
                 <!-- Top Floating Action Bar -->
                 <LinearLayout
+                    android:id="@+id/layoutTopFloatingBar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"

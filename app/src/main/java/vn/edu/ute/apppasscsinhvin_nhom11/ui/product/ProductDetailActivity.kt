@@ -8,7 +8,10 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import vn.edu.ute.apppasscsinhvin_nhom11.R
@@ -35,8 +38,19 @@ class ProductDetailActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         binding = ActivityProductDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            val params = binding.layoutTopFloatingBar.layoutParams as? ViewGroup.MarginLayoutParams
+            if (params != null) {
+                params.topMargin = statusBarHeight + (12 * resources.displayMetrics.density).toInt()
+                binding.layoutTopFloatingBar.layoutParams = params
+            }
+            insets
+        }
 
         setupGallery()
         setupDataFromIntent()
