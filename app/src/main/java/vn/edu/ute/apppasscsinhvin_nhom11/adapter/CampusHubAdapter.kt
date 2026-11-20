@@ -1,6 +1,7 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.adapter
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -13,21 +14,21 @@ class CampusHubAdapter(
     private val onHubClick: (CampusHub, Boolean) -> Unit
 ) : RecyclerView.Adapter<CampusHubAdapter.CampusHubViewHolder>() {
 
-    private var selectedHubId: String = "hub_all"
+    private var selectedHubId: String? = null
 
     fun setSelectedHubId(hubId: String?) {
-        selectedHubId = hubId ?: "hub_all"
+        selectedHubId = if (hubId == "hub_all" || hubId.isNullOrEmpty()) null else hubId
         notifyDataSetChanged()
     }
 
-    fun getSelectedHubId(): String = selectedHubId
+    fun getSelectedHubId(): String? = selectedHubId
 
     inner class CampusHubViewHolder(private val binding: ItemCampusHubBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(hub: CampusHub) {
             binding.tvHubName.text = hub.name
-            val isSelected = (hub.id == selectedHubId)
+            val isSelected = (selectedHubId != null && hub.id == selectedHubId)
             binding.layoutHubChip.isSelected = isSelected
             binding.tvHubName.isSelected = isSelected
 
@@ -39,16 +40,15 @@ class CampusHubAdapter(
                 binding.tvHubName.setTextColor(ContextCompat.getColor(binding.root.context, R.color.text_secondary))
             }
 
-            binding.root.setOnClickListener {
-                val newTargetId = if (selectedHubId == hub.id && hub.id != "hub_all") {
-                    "hub_all"
-                } else {
-                    hub.id
-                }
+            val clickListener = View.OnClickListener {
+                val newTargetId = if (selectedHubId == hub.id) null else hub.id
                 setSelectedHubId(newTargetId)
-                val isNowSelected = (newTargetId == hub.id && newTargetId != "hub_all")
+                val isNowSelected = (newTargetId != null)
                 onHubClick(hub, isNowSelected)
             }
+            binding.root.setOnClickListener(clickListener)
+            binding.layoutHubChip.setOnClickListener(clickListener)
+            binding.tvHubName.setOnClickListener(clickListener)
         }
     }
 

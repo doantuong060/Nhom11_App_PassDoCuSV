@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -36,7 +37,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/img_detail_giai_tich_1"
+                    tools:src="@drawable/img_product_giai_tich"
                     android:visibility="gone" />
 
                 <!-- Top Floating Action Bar -->
@@ -206,8 +207,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:lineSpacingExtra="4dp"
-                    android:text="Giáo trình Giải tích (Tập 1 &amp; 2) -
-NXB Giáo Dục"
+                    tools:text="Tên bài đăng sản phẩm"
                     android:textColor="#141E19"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -695,11 +695,12 @@ NXB Giáo Dục"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvDetailSafetyTip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:lineSpacingExtra="3dp"
-                        android:text="Kiểm tra giáo trình trực tiếp trước khi thanh toán. UniTrade không hỗ trợ đặt cọc hay chuyển tiền trước dưới mọi hình thức."
+                        android:text="Kiểm tra sản phẩm trực tiếp trước khi thanh toán. UniTrade không hỗ trợ đặt cọc hay chuyển tiền trước dưới mọi hình thức."
                         android:textColor="#653E00"
                         android:textSize="13sp" />
                 </LinearLayout>

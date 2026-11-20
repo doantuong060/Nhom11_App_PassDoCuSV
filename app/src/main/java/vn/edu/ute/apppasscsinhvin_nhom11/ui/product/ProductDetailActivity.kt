@@ -51,8 +51,8 @@ class ProductDetailActivity : AppCompatActivity() {
             insets
         }
 
-        setupGallery()
         setupDataFromIntent()
+        setupGallery()
         setupClickEvents()
     }
 
@@ -64,13 +64,19 @@ class ProductDetailActivity : AppCompatActivity() {
             }
 
             override fun onBindViewHolder(holder: GalleryViewHolder, position: Int) {
-                holder.binding.ivGalleryImage.setImageResource(galleryImages[position])
+                if (position in galleryImages.indices) {
+                    holder.binding.ivGalleryImage.setImageResource(galleryImages[position])
+                }
             }
 
             override fun getItemCount() = galleryImages.size
         }
 
         binding.vpDetailGallery.adapter = galleryAdapter
+        if (galleryImages.isNotEmpty()) {
+            binding.vpDetailGallery.setCurrentItem(0, false)
+            binding.tvImageCounter.text = "1 / ${galleryImages.size}"
+        }
 
         binding.vpDetailGallery.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
@@ -92,7 +98,7 @@ class ProductDetailActivity : AppCompatActivity() {
             ?: "Giáo trình Giải tích 1 & 2"
         productTitle = title
         val price = intent.getLongExtra(EXTRA_PRICE, 100000L)
-        val originalPrice = intent.getLongExtra(EXTRA_ORIGINAL_PRICE, 240000L)
+        val originalPrice = intent.getLongExtra(EXTRA_ORIGINAL_PRICE, 0L)
         val condition = intent.getStringExtra(EXTRA_CONDITION) ?: "Tốt"
         val location = intent.getStringExtra(EXTRA_LOCATION) ?: "Ký túc xá A"
         val primaryImage = intent.getIntExtra(EXTRA_IMAGE_RES, 0)
@@ -108,6 +114,17 @@ class ProductDetailActivity : AppCompatActivity() {
         binding.tvDetailConditionTag.text = "Tình trạng: $condition"
         binding.tvDetailLocationTime.text = "$location • Đăng 2 giờ trước"
         binding.tvLocationCampus.text = location
+
+        // Update category tag dynamically
+        binding.tvDetailCategory.text = when {
+            title.contains("giáo trình", true) || title.contains("sách", true) || title.contains("đại số", true) ||
+                    title.contains("giải tích", true) || title.contains("triết", true) || title.contains("cấu trúc", true) ||
+                    title.contains("c++", true) || title.contains("lập trình", true) || title.contains("đề thi", true) -> "Sách & Giáo trình"
+            title.contains("casio", true) || title.contains("máy tính", true) || title.contains("tai nghe", true) -> "Đồ điện tử & Phụ kiện"
+            title.contains("bình", true) || title.contains("lock", true) || title.contains("nồi cơm", true) -> "Đồ dùng KTX & Gia dụng"
+            title.contains("bàn", true) || title.contains("dụng cụ", true) || title.contains("thước", true) -> "Dụng cụ học tập"
+            else -> "Đồ dùng sinh viên"
+        }
 
         val df = DecimalFormat("#,###")
         if (price == 0L) {
@@ -328,15 +345,11 @@ class ProductDetailActivity : AppCompatActivity() {
                 binding.tvSpecVal4.text = "CNTT & Kỹ thuật"
             }
             else -> {
+                val fallbackImg = if (primaryImage != 0) primaryImage else R.drawable.img_search_res_1
+                galleryImages.add(fallbackImg)
                 if (primaryImage != 0) {
                     galleryImages.add(primaryImage)
                 }
-                galleryImages.addAll(listOf(
-                    R.drawable.img_detail_giai_tich_1,
-                    R.drawable.img_detail_giai_tich_2,
-                    R.drawable.img_detail_giai_tich_3,
-                    R.drawable.img_detail_giai_tich_4
-                ))
                 binding.tvDetailDescription.text = "Bài đăng thanh lý đồ dùng sinh viên chính chủ: $title. Tình trạng $condition, bảo quản tốt, hỗ trợ xem trực tiếp và giao dịch nhanh chóng tại khuôn viên campus."
                 binding.tvSpecKey1.text = "Tình trạng"
                 binding.tvSpecVal1.text = condition
@@ -508,9 +521,12 @@ class ProductDetailActivity : AppCompatActivity() {
             binding.tvRelLocation1.text = item.badge
             binding.tvRelTitle1.text = item.title
             binding.tvRelPrice1.text = if (item.isFree || item.price == 0L) "Miễn phí" else "${df.format(item.price)}đ"
-            binding.cardRel1.setOnClickListener {
+            val clickListener = View.OnClickListener {
                 openProductDetail(item.title, item.price, item.originalPrice, item.condition, item.location, item.imageRes)
             }
+            binding.cardRel1.setOnClickListener(clickListener)
+            binding.ivRelImage1.setOnClickListener(clickListener)
+            binding.tvRelTitle1.setOnClickListener(clickListener)
         }
 
         binding.cardRel2.visibility = if (selected.size >= 2) View.VISIBLE else View.GONE
@@ -520,9 +536,12 @@ class ProductDetailActivity : AppCompatActivity() {
             binding.tvRelLocation2.text = item.badge
             binding.tvRelTitle2.text = item.title
             binding.tvRelPrice2.text = if (item.isFree || item.price == 0L) "Miễn phí" else "${df.format(item.price)}đ"
-            binding.cardRel2.setOnClickListener {
+            val clickListener = View.OnClickListener {
                 openProductDetail(item.title, item.price, item.originalPrice, item.condition, item.location, item.imageRes)
             }
+            binding.cardRel2.setOnClickListener(clickListener)
+            binding.ivRelImage2.setOnClickListener(clickListener)
+            binding.tvRelTitle2.setOnClickListener(clickListener)
         }
 
         binding.cardRel3.visibility = if (selected.size >= 3) View.VISIBLE else View.GONE
@@ -532,9 +551,12 @@ class ProductDetailActivity : AppCompatActivity() {
             binding.tvRelLocation3.text = item.badge
             binding.tvRelTitle3.text = item.title
             binding.tvRelPrice3.text = if (item.isFree || item.price == 0L) "Miễn phí" else "${df.format(item.price)}đ"
-            binding.cardRel3.setOnClickListener {
+            val clickListener = View.OnClickListener {
                 openProductDetail(item.title, item.price, item.originalPrice, item.condition, item.location, item.imageRes)
             }
+            binding.cardRel3.setOnClickListener(clickListener)
+            binding.ivRelImage3.setOnClickListener(clickListener)
+            binding.tvRelTitle3.setOnClickListener(clickListener)
         }
 
         binding.cardRel4.visibility = if (selected.size >= 4) View.VISIBLE else View.GONE
@@ -544,9 +566,12 @@ class ProductDetailActivity : AppCompatActivity() {
             binding.tvRelLocation4.text = item.badge
             binding.tvRelTitle4.text = item.title
             binding.tvRelPrice4.text = if (item.isFree || item.price == 0L) "Miễn phí" else "${df.format(item.price)}đ"
-            binding.cardRel4.setOnClickListener {
+            val clickListener = View.OnClickListener {
                 openProductDetail(item.title, item.price, item.originalPrice, item.condition, item.location, item.imageRes)
             }
+            binding.cardRel4.setOnClickListener(clickListener)
+            binding.ivRelImage4.setOnClickListener(clickListener)
+            binding.tvRelTitle4.setOnClickListener(clickListener)
         }
     }
 

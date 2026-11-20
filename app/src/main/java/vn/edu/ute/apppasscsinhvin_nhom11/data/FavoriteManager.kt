@@ -98,6 +98,21 @@ object FavoriteManager {
             if (title.isNotEmpty()) favoriteMap.remove(title)
         } else {
             if (!isFavorite(id, title)) {
+                val imgRes = when {
+                    title.contains("casio", true) || title.contains("máy tính", true) -> R.drawable.img_search_res_2
+                    title.contains("đại số", true) -> R.drawable.img_detail_rel_1
+                    title.contains("giải tích", true) -> R.drawable.img_product_giai_tich
+                    title.contains("vật lý", true) || title.contains("vở", true) -> R.drawable.img_detail_rel_3
+                    title.contains("combo", true) || title.contains("đề thi", true) -> R.drawable.img_detail_rel_4
+                    title.contains("bình", true) || title.contains("lock", true) -> R.drawable.img_product_binh_giu_nhiet
+                    title.contains("nồi cơm", true) -> R.drawable.img_product_noi_com_dien
+                    title.contains("bàn", true) -> R.drawable.img_product_ban_hoc_gap
+                    title.contains("tai nghe", true) -> R.drawable.img_product_tai_nghe
+                    title.contains("triết", true) -> R.drawable.img_product_tai_lieu_triet
+                    title.contains("dụng cụ", true) || title.contains("vẽ", true) -> R.drawable.img_search_res_3
+                    title.contains("cấu trúc", true) -> R.drawable.img_search_res_4
+                    else -> R.drawable.img_product_giai_tich
+                }
                 val dummy = Product(
                     id = if (id.isNotEmpty()) id else "fav_${System.currentTimeMillis()}",
                     title = title,
@@ -106,7 +121,7 @@ object FavoriteManager {
                     isFavorite = true,
                     location = "Ký túc xá",
                     timeAgo = "Vừa xong",
-                    imageResId = R.drawable.img_product_giai_tich
+                    imageResId = imgRes
                 )
                 favoriteMap[dummy.id] = dummy
                 favoriteMap[dummy.title] = dummy

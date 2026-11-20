@@ -73,10 +73,14 @@ class ProductAdapter(
                 onFavoriteToggle(product, newState)
             }
 
-            // Card Click
-            binding.root.setOnClickListener {
+            // Card & Image Click
+            val productClickListener = View.OnClickListener {
                 onProductClick(product)
             }
+            binding.root.setOnClickListener(productClickListener)
+            binding.cardProduct.setOnClickListener(productClickListener)
+            binding.ivProductImage.setOnClickListener(productClickListener)
+            binding.tvProductTitle.setOnClickListener(productClickListener)
         }
 
         private fun updateFavoriteIcon(isFavorite: Boolean) {

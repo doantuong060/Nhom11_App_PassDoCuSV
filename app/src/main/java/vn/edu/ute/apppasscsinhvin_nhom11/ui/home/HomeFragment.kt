@@ -80,7 +80,6 @@ class HomeFragment : Fragment() {
 
     private fun setupCampusHubs() {
         val hubs = listOf(
-            CampusHub("hub_all", "📍 Tất cả"),
             CampusHub("hub1", "📍 Cổng KTX"),
             CampusHub("hub2", "📍 Ký túc xá"),
             CampusHub("hub3", "📍 Thư viện"),
@@ -89,9 +88,9 @@ class HomeFragment : Fragment() {
         )
 
         hubAdapter = CampusHubAdapter(hubs) { hub, isSelected ->
-            currentHubId = if (isSelected && hub.id != "hub_all") hub.id else null
+            currentHubId = if (isSelected) hub.id else null
             applyFilters()
-            if (isSelected && hub.id != "hub_all") {
+            if (isSelected) {
                 Toast.makeText(requireContext(), "📍 Lọc đồ tại: ${hub.name.replace("📍 ", "")}", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(requireContext(), "📍 Hiển thị tất cả địa điểm", Toast.LENGTH_SHORT).show()
@@ -107,7 +106,6 @@ class HomeFragment : Fragment() {
     private fun updateCampusHubsForCampus(campusId: String) {
         val hubs = when (campusId) {
             "campus_bk" -> listOf(
-                CampusHub("hub_all", "📍 Tất cả"),
                 CampusHub("hub1", "📍 Cổng KTX"),
                 CampusHub("hub3", "📍 Thư viện BK"),
                 CampusHub("hub4", "📍 Căn tin BK"),
@@ -115,35 +113,30 @@ class HomeFragment : Fragment() {
                 CampusHub("hub6", "📍 Sân thể thao BK")
             )
             "campus_ktx" -> listOf(
-                CampusHub("hub_all", "📍 Tất cả"),
                 CampusHub("hub1", "📍 Cổng KTX"),
                 CampusHub("hub2", "📍 Ký túc xá khu B"),
                 CampusHub("hub4", "📍 Căn tin KTX"),
                 CampusHub("hub7", "📍 Sân nội khu KTX")
             )
             "campus_ute" -> listOf(
-                CampusHub("hub_all", "📍 Tất cả"),
                 CampusHub("hub_ute1", "📍 Cổng trường UTE"),
                 CampusHub("hub_ute2", "📍 Thư viện UTE"),
                 CampusHub("hub_ute3", "📍 Xưởng cơ khí"),
                 CampusHub("hub_ute4", "📍 Căn tin UTE")
             )
             "campus_vku" -> listOf(
-                CampusHub("hub_all", "📍 Tất cả"),
                 CampusHub("hub_vku1", "📍 Cổng chính VKU"),
                 CampusHub("hub_vku2", "📍 Tòa nhà V"),
                 CampusHub("hub_vku3", "📍 Thư viện VKU"),
                 CampusHub("hub_vku4", "📍 KTX VKU")
             )
             "campus_due" -> listOf(
-                CampusHub("hub_all", "📍 Tất cả"),
                 CampusHub("hub_due1", "📍 Cổng chính DUE"),
                 CampusHub("hub_due2", "📍 Thư viện DUE"),
                 CampusHub("hub_due3", "📍 Giảng đường H"),
                 CampusHub("hub_due4", "📍 Căn tin DUE")
             )
             else -> listOf(
-                CampusHub("hub_all", "📍 Tất cả"),
                 CampusHub("hub1", "📍 Cổng KTX"),
                 CampusHub("hub2", "📍 Ký túc xá"),
                 CampusHub("hub3", "📍 Thư viện"),
@@ -153,15 +146,15 @@ class HomeFragment : Fragment() {
         }
 
         hubAdapter = CampusHubAdapter(hubs) { hub, isSelected ->
-            currentHubId = if (isSelected && hub.id != "hub_all") hub.id else null
+            currentHubId = if (isSelected) hub.id else null
             applyFilters()
-            if (isSelected && hub.id != "hub_all") {
+            if (isSelected) {
                 Toast.makeText(requireContext(), "📍 Lọc đồ tại: ${hub.name.replace("📍 ", "")}", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(requireContext(), "📍 Hiển thị tất cả địa điểm", Toast.LENGTH_SHORT).show()
             }
         }
-        hubAdapter.setSelectedHubId(currentHubId ?: "hub_all")
+        hubAdapter.setSelectedHubId(currentHubId)
         binding.rvCampusHubs.adapter = hubAdapter
     }
 
@@ -304,6 +297,7 @@ class HomeFragment : Fragment() {
         if (::productAdapter.isInitialized) {
             productAdapter.notifyDataSetChanged()
         }
+        binding.tvItemCountSummary.text = "Đang hiển thị ${productList.size} trên ${allProductsMaster.size} món đồ"
     }
 
     private fun setupProducts() {
@@ -520,7 +514,7 @@ class HomeFragment : Fragment() {
         checkHallA?.visibility = if (activeId == "hub5") View.VISIBLE else View.GONE
 
         view.findViewById<View>(R.id.itemHubAll)?.setOnClickListener {
-            hubAdapter.setSelectedHubId("hub_all")
+            hubAdapter.setSelectedHubId(null)
             currentHubId = null
             applyFilters()
             binding.rvCampusHubs.smoothScrollToPosition(0)
@@ -529,27 +523,27 @@ class HomeFragment : Fragment() {
         }
 
         view.findViewById<View>(R.id.itemHubGate)?.setOnClickListener {
-            selectHubAndFilter("hub1", "Cổng KTX", 1)
+            selectHubAndFilter("hub1", "Cổng KTX", 0)
             bottomSheetDialog.dismiss()
         }
 
         view.findViewById<View>(R.id.itemHubDorm)?.setOnClickListener {
-            selectHubAndFilter("hub2", "Ký túc xá", 2)
+            selectHubAndFilter("hub2", "Ký túc xá", 1)
             bottomSheetDialog.dismiss()
         }
 
         view.findViewById<View>(R.id.itemHubLibrary)?.setOnClickListener {
-            selectHubAndFilter("hub3", "Thư viện", 3)
+            selectHubAndFilter("hub3", "Thư viện", 2)
             bottomSheetDialog.dismiss()
         }
 
         view.findViewById<View>(R.id.itemHubCanteen)?.setOnClickListener {
-            selectHubAndFilter("hub4", "Căn tin", 4)
+            selectHubAndFilter("hub4", "Căn tin", 3)
             bottomSheetDialog.dismiss()
         }
 
         view.findViewById<View>(R.id.itemHubHallA)?.setOnClickListener {
-            selectHubAndFilter("hub5", "Giảng đường A", 5)
+            selectHubAndFilter("hub5", "Giảng đường A", 4)
             bottomSheetDialog.dismiss()
         }
 
