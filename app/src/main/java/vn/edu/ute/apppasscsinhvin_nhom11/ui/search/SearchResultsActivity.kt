@@ -136,6 +136,7 @@ class SearchResultsActivity : AppCompatActivity() {
                 startActivity(intent)
             },
             onFavoriteToggle = { product, isFav ->
+                vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.setFavorite(product, isFav)
                 val msg = if (isFav) "Đã lưu vào danh sách Yêu thích" else "Đã gỡ khỏi Yêu thích"
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             }

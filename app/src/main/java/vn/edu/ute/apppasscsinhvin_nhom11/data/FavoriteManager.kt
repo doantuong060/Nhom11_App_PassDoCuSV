@@ -1,50 +1,116 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.data
 
+import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.model.Product
 
 object FavoriteManager {
-    private val favoriteIds = mutableSetOf<String>()
-    private val favoriteTitles = mutableSetOf<String>()
+    // Lưu các Product yêu thích trong LinkedHashMap để giữ thứ tự và tránh trùng lặp
+    private val favoriteMap = LinkedHashMap<String, Product>()
 
     init {
-        // Dữ liệu mock yêu thích khởi tạo ban đầu
-        favoriteIds.addAll(listOf("fav1", "fav2", "fav3", "fav4", "fav5"))
-        favoriteTitles.addAll(
-            listOf(
-                "Giáo trình Giải tích 1 & 2 – NXB ĐHQG",
-                "Máy tính Casio fx-580VN X",
-                "Nồi cơm điện mini 1L Lock&Lock",
-                "Bàn học gấp gọn sinh viên",
-                "Đèn bàn LED chống cận Rạng Đông"
+        // Dữ liệu mẫu ban đầu trong tab Yêu thích
+        val initialFavorites = listOf(
+            Product(
+                id = "fav1",
+                title = "Giáo trình Giải tích 1 & 2 – NXB ĐHQG",
+                price = 45000,
+                originalPrice = 120000,
+                discountPercent = 62,
+                condition = "Mới 95%",
+                isVerifiedSeller = true,
+                isFavorite = true,
+                location = "Sảnh Thư viện",
+                timeAgo = "15p trước",
+                imageResId = R.drawable.img_product_giai_tich
+            ),
+            Product(
+                id = "fav2",
+                title = "Máy tính Casio fx-580VN X",
+                price = 320000,
+                originalPrice = 650000,
+                discountPercent = 51,
+                condition = "Tốt",
+                isVerifiedSeller = true,
+                isFavorite = true,
+                location = "Giảng đường B",
+                timeAgo = "1 giờ trước",
+                imageResId = R.drawable.img_search_res_2
+            ),
+            Product(
+                id = "fav3",
+                title = "Nồi cơm điện mini 1L Lock&Lock",
+                price = 180000,
+                originalPrice = 350000,
+                discountPercent = 48,
+                condition = "Tốt",
+                isVerifiedSeller = true,
+                isFavorite = true,
+                location = "Ký túc xá",
+                timeAgo = "Hôm qua",
+                imageResId = R.drawable.img_product_noi_com_dien
+            ),
+            Product(
+                id = "fav4",
+                title = "Bàn học gấp gọn sinh viên",
+                price = 220000,
+                condition = "Như mới",
+                isVerifiedSeller = true,
+                isFavorite = true,
+                location = "Sảnh A1",
+                timeAgo = "Hôm nay",
+                imageResId = R.drawable.img_product_ban_hoc_gap
             )
         )
+        for (item in initialFavorites) {
+            favoriteMap[item.id] = item
+            favoriteMap[item.title] = item
+        }
     }
 
     fun isFavorite(product: Product): Boolean {
-        return favoriteIds.contains(product.id) || favoriteTitles.contains(product.title)
+        return favoriteMap.containsKey(product.id) || favoriteMap.containsKey(product.title)
     }
 
     fun isFavorite(id: String, title: String): Boolean {
-        return (id.isNotEmpty() && favoriteIds.contains(id)) ||
-                (title.isNotEmpty() && favoriteTitles.contains(title))
+        return (id.isNotEmpty() && favoriteMap.containsKey(id)) ||
+                (title.isNotEmpty() && favoriteMap.containsKey(title))
     }
 
     fun isFavorite(key: String): Boolean {
-        return favoriteIds.contains(key) || favoriteTitles.contains(key)
+        return favoriteMap.containsKey(key)
     }
 
     fun setFavorite(product: Product, isFav: Boolean) {
-        setFavorite(product.id, product.title, isFav)
         product.isFavorite = isFav
+        if (isFav) {
+            val copy = product.copy(isFavorite = true)
+            favoriteMap[product.id] = copy
+            favoriteMap[product.title] = copy
+        } else {
+            favoriteMap.remove(product.id)
+            favoriteMap.remove(product.title)
+        }
     }
 
     fun setFavorite(id: String, title: String, isFav: Boolean) {
-        if (isFav) {
-            if (id.isNotEmpty()) favoriteIds.add(id)
-            if (title.isNotEmpty()) favoriteTitles.add(title)
+        if (!isFav) {
+            if (id.isNotEmpty()) favoriteMap.remove(id)
+            if (title.isNotEmpty()) favoriteMap.remove(title)
         } else {
-            if (id.isNotEmpty()) favoriteIds.remove(id)
-            if (title.isNotEmpty()) favoriteTitles.remove(title)
+            if (!isFavorite(id, title)) {
+                val dummy = Product(
+                    id = if (id.isNotEmpty()) id else "fav_${System.currentTimeMillis()}",
+                    title = title,
+                    price = 100000L,
+                    condition = "Tốt",
+                    isFavorite = true,
+                    location = "Ký túc xá",
+                    timeAgo = "Vừa xong",
+                    imageResId = R.drawable.img_product_giai_tich
+                )
+                favoriteMap[dummy.id] = dummy
+                favoriteMap[dummy.title] = dummy
+            }
         }
     }
 
@@ -58,5 +124,12 @@ object FavoriteManager {
         val newState = !isFavorite(id, title)
         setFavorite(id, title, newState)
         return newState
+    }
+
+    /**
+     * Trả về danh sách tất cả các Product yêu thích độc nhất để hiển thị trong tab Yêu thích
+     */
+    fun getAllFavorites(): List<Product> {
+        return favoriteMap.values.distinctBy { it.title }.toList()
     }
 }
