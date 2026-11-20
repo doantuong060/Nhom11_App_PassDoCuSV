@@ -27,6 +27,10 @@ class FilterBottomSheetFragment : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.btnCloseFilter.setOnClickListener {
+            dismiss()
+        }
+
         binding.btnResetFilter.setOnClickListener {
             binding.chipCampusAll.isChecked = true
             binding.chipPriceAll.isChecked = true

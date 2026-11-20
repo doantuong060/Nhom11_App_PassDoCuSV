@@ -105,6 +105,10 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
+        findViewById<View>(R.id.btnBackAdmin)?.setOnClickListener {
+            finish()
+        }
+
         btnAdminNotif.setOnClickListener {
             Toast.makeText(this, "Thông báo ca trực QTV: 5 bài đăng và 12 combo mới cần duyệt.", Toast.LENGTH_SHORT).show()
         }
