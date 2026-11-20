@@ -82,8 +82,13 @@ class ProductDetailActivity : AppCompatActivity() {
     class GalleryViewHolder(val binding: ItemDetailGalleryImageBinding) : RecyclerView.ViewHolder(binding.root)
 
     private fun setupDataFromIntent() {
-        productId = intent.getStringExtra(EXTRA_ID) ?: ""
-        val title = intent.getStringExtra(EXTRA_TITLE) ?: "Giáo trình Giải tích (Tập 1 & 2) - NXB Giáo Dục"
+        productId = intent.getStringExtra(EXTRA_ID)
+            ?: intent.getStringExtra("PRODUCT_ID")
+            ?: ""
+        val title = intent.getStringExtra(EXTRA_TITLE)
+            ?: intent.getStringExtra("PRODUCT_TITLE")
+            ?: intent.getStringExtra("extra_product_title")
+            ?: "Giáo trình Giải tích 1 & 2"
         productTitle = title
         val price = intent.getLongExtra(EXTRA_PRICE, 100000L)
         val originalPrice = intent.getLongExtra(EXTRA_ORIGINAL_PRICE, 240000L)
@@ -100,7 +105,8 @@ class ProductDetailActivity : AppCompatActivity() {
 
         binding.tvDetailTitle.text = title
         binding.tvDetailConditionTag.text = "Tình trạng: $condition"
-        binding.tvDetailLocationTime.text = "Đăng 2 giờ trước"
+        binding.tvDetailLocationTime.text = "$location • Đăng 2 giờ trước"
+        binding.tvLocationCampus.text = location
 
         val df = DecimalFormat("#,###")
         if (price == 0L) {
@@ -150,6 +156,23 @@ class ProductDetailActivity : AppCompatActivity() {
                 binding.tvSpecVal3.text = "NXB Bách Khoa"
                 binding.tvSpecKey4.text = "Môn học"
                 binding.tvSpecVal4.text = "Đại số tuyến tính"
+            }
+            title.contains("giải tích", ignoreCase = true) -> {
+                galleryImages.addAll(listOf(
+                    if (primaryImage != 0) primaryImage else R.drawable.img_product_giai_tich,
+                    R.drawable.img_detail_giai_tich_1,
+                    R.drawable.img_detail_giai_tich_2,
+                    R.drawable.img_detail_giai_tich_3
+                ))
+                binding.tvDetailDescription.text = "Bộ giáo trình Giải tích 1 & 2 bản chuẩn NXB Giáo Dục dành cho sinh viên kỹ thuật. Sách giữ gìn cẩn thận, giải thích lý thuyết trực quan và bài tập có lời giải mẫu rõ ràng."
+                binding.tvSpecKey1.text = "Số trang"
+                binding.tvSpecVal1.text = "320 trang"
+                binding.tvSpecKey2.text = "Năm xuất bản"
+                binding.tvSpecVal2.text = "2023"
+                binding.tvSpecKey3.text = "Nhà xuất bản"
+                binding.tvSpecVal3.text = "NXB Giáo Dục"
+                binding.tvSpecKey4.text = "Môn học"
+                binding.tvSpecVal4.text = "Giải tích 1 & 2"
             }
             title.contains("vật lý", ignoreCase = true) || title.contains("vở bài tập", ignoreCase = true) -> {
                 galleryImages.addAll(listOf(
@@ -257,6 +280,36 @@ class ProductDetailActivity : AppCompatActivity() {
                 binding.tvSpecKey4.text = "Phương pháp"
                 binding.tvSpecVal4.text = "Sơ đồ Mindmap"
             }
+            title.contains("dụng cụ", ignoreCase = true) || title.contains("thước", ignoreCase = true) || title.contains("vẽ", ignoreCase = true) -> {
+                galleryImages.addAll(listOf(
+                    if (primaryImage != 0) primaryImage else R.drawable.img_search_res_3,
+                    R.drawable.img_detail_giai_tich_2
+                ))
+                binding.tvDetailDescription.text = "Bộ dụng cụ vẽ kỹ thuật bao gồm thước chữ T 60cm, eke tam giác chuẩn độ và compa kỹ thuật. Phù hợp cho sinh viên ngành Cơ khí, Xây dựng, Kiến trúc."
+                binding.tvSpecKey1.text = "Chất liệu"
+                binding.tvSpecVal1.text = "Nhựa Acrylic & Thép"
+                binding.tvSpecKey2.text = "Kích thước"
+                binding.tvSpecVal2.text = "Thước T 60cm"
+                binding.tvSpecKey3.text = "Tình trạng"
+                binding.tvSpecVal3.text = "Tốt 95%"
+                binding.tvSpecKey4.text = "Ngành học"
+                binding.tvSpecVal4.text = "Cơ khí / Kỹ thuật"
+            }
+            title.contains("cấu trúc", ignoreCase = true) || title.contains("thuật toán", ignoreCase = true) -> {
+                galleryImages.addAll(listOf(
+                    if (primaryImage != 0) primaryImage else R.drawable.img_search_res_4,
+                    R.drawable.img_detail_giai_tich_3
+                ))
+                binding.tvDetailDescription.text = "Giáo trình Cấu trúc dữ liệu và Giải thuật khối ngành CNTT & TT. Sách bìa mềm, giải thích chi tiết cây nhị phân, đồ thị, thuật toán sắp xếp và mã giả trực quan."
+                binding.tvSpecKey1.text = "Số trang"
+                binding.tvSpecVal1.text = "295 trang"
+                binding.tvSpecKey2.text = "Ngôn ngữ demo"
+                binding.tvSpecVal2.text = "C++ / Java"
+                binding.tvSpecKey3.text = "NXB"
+                binding.tvSpecVal3.text = "ĐHQG"
+                binding.tvSpecKey4.text = "Chuyên ngành"
+                binding.tvSpecVal4.text = "Khoa học Máy tính"
+            }
             else -> {
                 if (primaryImage != 0) {
                     galleryImages.add(primaryImage)
@@ -267,10 +320,213 @@ class ProductDetailActivity : AppCompatActivity() {
                     R.drawable.img_detail_giai_tich_3,
                     R.drawable.img_detail_giai_tich_4
                 ))
+                binding.tvDetailDescription.text = "Bài đăng thanh lý đồ dùng sinh viên chính chủ: $title. Tình trạng $condition, bảo quản tốt, hỗ trợ xem trực tiếp và giao dịch nhanh chóng tại khuôn viên campus."
+                binding.tvSpecKey1.text = "Tình trạng"
+                binding.tvSpecVal1.text = condition
+                binding.tvSpecKey2.text = "Khu vực"
+                binding.tvSpecVal2.text = location
+                binding.tvSpecKey3.text = "Giao dịch"
+                binding.tvSpecVal3.text = "Trực tiếp Campus"
+                binding.tvSpecKey4.text = "Hỗ trợ"
+                binding.tvSpecVal4.text = "Kiểm tra trước"
             }
         }
         galleryAdapter?.notifyDataSetChanged()
         binding.tvImageCounter.text = "1 / ${galleryImages.size}"
+
+        setupRelatedProducts(title)
+    }
+
+    data class RelatedItem(
+        val title: String,
+        val price: Long,
+        val originalPrice: Long,
+        val condition: String,
+        val location: String,
+        val badge: String,
+        val imageRes: Int,
+        val isFree: Boolean = false
+    )
+
+    private fun setupRelatedProducts(currentTitle: String) {
+        val allRelatedPool = listOf(
+            RelatedItem(
+                title = "Giáo trình Giải tích 1 & 2",
+                price = 100000L,
+                originalPrice = 180000L,
+                condition = "Tốt",
+                location = "Thư viện ĐH Bách khoa",
+                badge = "Thư viện",
+                imageRes = R.drawable.img_product_giai_tich
+            ),
+            RelatedItem(
+                title = "Giáo trình Đại số tuyến tính",
+                price = 45000L,
+                originalPrice = 90000L,
+                condition = "Mới 90%",
+                location = "KTX Khu A",
+                badge = "KTX A",
+                imageRes = R.drawable.img_detail_rel_1
+            ),
+            RelatedItem(
+                title = "Máy tính Casio fx-580VN X",
+                price = 380000L,
+                originalPrice = 650000L,
+                condition = "Như mới 98%",
+                location = "Thư viện trung tâm",
+                badge = "Thư viện",
+                imageRes = R.drawable.img_detail_rel_2
+            ),
+            RelatedItem(
+                title = "Vở bài tập Vật lý đại cương 1",
+                price = 0L,
+                originalPrice = 0L,
+                condition = "Tặng 0đ",
+                location = "Cổng KTX",
+                badge = "🎁 Tặng",
+                imageRes = R.drawable.img_detail_rel_3,
+                isFree = true
+            ),
+            RelatedItem(
+                title = "Combo Đề thi & Đáp án Giải tích",
+                price = 30000L,
+                originalPrice = 60000L,
+                condition = "Tốt",
+                location = "KTX Khu B",
+                badge = "KTX B",
+                imageRes = R.drawable.img_detail_rel_4
+            ),
+            RelatedItem(
+                title = "Bộ tài liệu Ôn thi Triết & Đề cương",
+                price = 0L,
+                originalPrice = 0L,
+                condition = "Khá",
+                location = "Cổng KTX",
+                badge = "🎁 Tặng",
+                imageRes = R.drawable.img_product_tai_lieu_triet,
+                isFree = true
+            ),
+            RelatedItem(
+                title = "Bình giữ nhiệt Lock&Lock 500ml",
+                price = 80000L,
+                originalPrice = 150000L,
+                condition = "Như mới",
+                location = "Ký túc xá khu B",
+                badge = "KTX khu B",
+                imageRes = R.drawable.img_product_binh_giu_nhiet
+            ),
+            RelatedItem(
+                title = "Nồi cơm điện mini 1L Lock&Lock",
+                price = 180000L,
+                originalPrice = 350000L,
+                condition = "Tốt",
+                location = "Ký túc xá",
+                badge = "Ký túc xá",
+                imageRes = R.drawable.img_product_noi_com_dien
+            ),
+            RelatedItem(
+                title = "Bàn học gấp gọn sinh viên",
+                price = 220000L,
+                originalPrice = 300000L,
+                condition = "Như mới",
+                location = "Sảnh A1",
+                badge = "Sảnh A1",
+                imageRes = R.drawable.img_product_ban_hoc_gap
+            ),
+            RelatedItem(
+                title = "Tai nghe Type-C chống ồn nhẹ",
+                price = 60000L,
+                originalPrice = 120000L,
+                condition = "Tốt",
+                location = "Căng tin",
+                badge = "Căng tin",
+                imageRes = R.drawable.img_product_tai_nghe
+            ),
+            RelatedItem(
+                title = "Bộ dụng cụ vẽ Kỹ thuật & Thước chữ T",
+                price = 75000L,
+                originalPrice = 130000L,
+                condition = "Tốt",
+                location = "Xưởng cơ khí UTE",
+                badge = "UTE",
+                imageRes = R.drawable.img_search_res_3
+            ),
+            RelatedItem(
+                title = "Giáo trình Cấu trúc dữ liệu & Giải thuật",
+                price = 55000L,
+                originalPrice = 110000L,
+                condition = "Như mới",
+                location = "Khuôn viên VKU",
+                badge = "VKU",
+                imageRes = R.drawable.img_search_res_4
+            )
+        )
+
+        // Filter out items that match the current product
+        val filtered = allRelatedPool.filter { item ->
+            !item.title.contains(currentTitle, ignoreCase = true) &&
+            !currentTitle.contains(item.title, ignoreCase = true)
+        }
+
+        // Prioritize items of same category (books/study vs dorm/gadget)
+        val isCurrentDorm = currentTitle.contains("bình", true) || currentTitle.contains("nồi", true) ||
+                currentTitle.contains("bàn", true) || currentTitle.contains("tai nghe", true)
+
+        val selected = if (isCurrentDorm) {
+            val dorms = filtered.filter { it.title.contains("bình", true) || it.title.contains("nồi", true) || it.title.contains("bàn", true) || it.title.contains("tai nghe", true) }
+            val others = filtered.filter { it !in dorms }
+            (dorms + others).take(4)
+        } else {
+            val study = filtered.filter { !it.title.contains("bình", true) && !it.title.contains("nồi", true) }
+            val others = filtered.filter { it !in study }
+            (study + others).take(4)
+        }
+
+        val df = DecimalFormat("#,###")
+
+        if (selected.isNotEmpty()) {
+            val item = selected[0]
+            binding.ivRelImage1.setImageResource(item.imageRes)
+            binding.tvRelLocation1.text = item.badge
+            binding.tvRelTitle1.text = item.title
+            binding.tvRelPrice1.text = if (item.isFree || item.price == 0L) "Miễn phí" else "${df.format(item.price)}đ"
+            binding.cardRel1.setOnClickListener {
+                openProductDetail(item.title, item.price, item.originalPrice, item.condition, item.location, item.imageRes)
+            }
+        }
+
+        if (selected.size >= 2) {
+            val item = selected[1]
+            binding.ivRelImage2.setImageResource(item.imageRes)
+            binding.tvRelLocation2.text = item.badge
+            binding.tvRelTitle2.text = item.title
+            binding.tvRelPrice2.text = if (item.isFree || item.price == 0L) "Miễn phí" else "${df.format(item.price)}đ"
+            binding.cardRel2.setOnClickListener {
+                openProductDetail(item.title, item.price, item.originalPrice, item.condition, item.location, item.imageRes)
+            }
+        }
+
+        if (selected.size >= 3) {
+            val item = selected[2]
+            binding.ivRelImage3.setImageResource(item.imageRes)
+            binding.tvRelLocation3.text = item.badge
+            binding.tvRelTitle3.text = item.title
+            binding.tvRelPrice3.text = if (item.isFree || item.price == 0L) "Miễn phí" else "${df.format(item.price)}đ"
+            binding.cardRel3.setOnClickListener {
+                openProductDetail(item.title, item.price, item.originalPrice, item.condition, item.location, item.imageRes)
+            }
+        }
+
+        if (selected.size >= 4) {
+            val item = selected[3]
+            binding.ivRelImage4.setImageResource(item.imageRes)
+            binding.tvRelLocation4.text = item.badge
+            binding.tvRelTitle4.text = item.title
+            binding.tvRelPrice4.text = if (item.isFree || item.price == 0L) "Miễn phí" else "${df.format(item.price)}đ"
+            binding.cardRel4.setOnClickListener {
+                openProductDetail(item.title, item.price, item.originalPrice, item.condition, item.location, item.imageRes)
+            }
+        }
     }
 
     private fun updateFavoriteUI(isFav: Boolean) {
@@ -368,50 +624,6 @@ class ProductDetailActivity : AppCompatActivity() {
             }
             startActivity(intent)
         }
-
-        binding.cardRel1.setOnClickListener {
-            openProductDetail(
-                title = "Giáo trình Đại số tuyến tính",
-                price = 45000L,
-                originalPrice = 90000L,
-                condition = "Mới 90%",
-                location = "KTX Khu A",
-                imageRes = R.drawable.img_detail_rel_1
-            )
-        }
-
-        binding.cardRel2.setOnClickListener {
-            openProductDetail(
-                title = "Máy tính Casio fx-580VN X",
-                price = 380000L,
-                originalPrice = 650000L,
-                condition = "Như mới 98%",
-                location = "Thư viện trung tâm",
-                imageRes = R.drawable.img_detail_rel_2
-            )
-        }
-
-        binding.cardRel3.setOnClickListener {
-            openProductDetail(
-                title = "Vở bài tập Vật lý đại cương 1",
-                price = 0L,
-                originalPrice = 0L,
-                condition = "Tặng 0đ",
-                location = "Cổng KTX",
-                imageRes = R.drawable.img_detail_rel_3
-            )
-        }
-
-        binding.cardRel4.setOnClickListener {
-            openProductDetail(
-                title = "Combo Đề thi & Đáp án Giải tích",
-                price = 30000L,
-                originalPrice = 60000L,
-                condition = "Tốt",
-                location = "KTX B",
-                imageRes = R.drawable.img_detail_rel_4
-            )
-        }
     }
 
     private fun openProductDetail(
@@ -422,6 +634,7 @@ class ProductDetailActivity : AppCompatActivity() {
         location: String,
         imageRes: Int
     ) {
+        Toast.makeText(this, "Xem: $title", Toast.LENGTH_SHORT).show()
         val intent = Intent(this, ProductDetailActivity::class.java).apply {
             putExtra(EXTRA_ID, "prod_${title.hashCode()}")
             putExtra(EXTRA_TITLE, title)

@@ -11,43 +11,37 @@ class CampusHubAdapter(
     private val onHubClick: (CampusHub, Boolean) -> Unit
 ) : RecyclerView.Adapter<CampusHubAdapter.CampusHubViewHolder>() {
 
-    private var selectedPosition = -1
+    private var selectedHubId: String = "hub_all"
 
     fun setSelectedHubId(hubId: String?) {
-        val prev = selectedPosition
-        if (hubId == null) {
-            selectedPosition = -1
-        } else {
-            selectedPosition = hubs.indexOfFirst { it.id == hubId }
-        }
-        if (prev != -1) notifyItemChanged(prev)
-        if (selectedPosition != -1) notifyItemChanged(selectedPosition)
+        val targetId = hubId ?: "hub_all"
+        val prevPosition = hubs.indexOfFirst { it.id == selectedHubId }
+        val newPosition = hubs.indexOfFirst { it.id == targetId }
+        selectedHubId = targetId
+        if (prevPosition != -1) notifyItemChanged(prevPosition)
+        if (newPosition != -1) notifyItemChanged(newPosition)
     }
 
-    fun getSelectedPosition(): Int = selectedPosition
+    fun getSelectedHubId(): String = selectedHubId
 
     inner class CampusHubViewHolder(private val binding: ItemCampusHubBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(hub: CampusHub, position: Int) {
+        fun bind(hub: CampusHub) {
             binding.tvHubName.text = hub.name
-            val isSelected = (position == selectedPosition)
+            val isSelected = (hub.id == selectedHubId)
             binding.layoutHubChip.isSelected = isSelected
             binding.tvHubName.isSelected = isSelected
 
             binding.root.setOnClickListener {
-                if (selectedPosition == position) {
-                    val prev = selectedPosition
-                    selectedPosition = -1
-                    notifyItemChanged(prev)
-                    onHubClick(hub, false)
+                val newTargetId = if (selectedHubId == hub.id && hub.id != "hub_all") {
+                    "hub_all"
                 } else {
-                    val prev = selectedPosition
-                    selectedPosition = position
-                    if (prev != -1) notifyItemChanged(prev)
-                    notifyItemChanged(selectedPosition)
-                    onHubClick(hub, true)
+                    hub.id
                 }
+                setSelectedHubId(newTargetId)
+                val isNowSelected = (newTargetId == hub.id && newTargetId != "hub_all")
+                onHubClick(hub, isNowSelected)
             }
         }
     }
@@ -62,7 +56,7 @@ class CampusHubAdapter(
     }
 
     override fun onBindViewHolder(holder: CampusHubViewHolder, position: Int) {
-        holder.bind(hubs[position], position)
+        holder.bind(hubs[position])
     }
 
     override fun getItemCount(): Int = hubs.size

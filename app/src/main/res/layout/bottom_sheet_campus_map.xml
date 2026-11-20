@@ -155,6 +155,15 @@
                 android:textColor="#64748B"
                 android:textSize="11sp" />
         </LinearLayout>
+
+        <ImageView
+            android:id="@+id/ivCheckHubAll"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:contentDescription="Đã chọn"
+            android:src="@drawable/ic_check_circle"
+            android:visibility="visible"
+            app:tint="#006C4A" />
     </LinearLayout>
 
     <View
@@ -201,6 +210,15 @@
                 android:textColor="#64748B"
                 android:textSize="11sp" />
         </LinearLayout>
+
+        <ImageView
+            android:id="@+id/ivCheckHubGate"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:contentDescription="Đã chọn"
+            android:src="@drawable/ic_check_circle"
+            android:visibility="gone"
+            app:tint="#006C4A" />
     </LinearLayout>
 
     <View
@@ -247,6 +265,15 @@
                 android:textColor="#64748B"
                 android:textSize="11sp" />
         </LinearLayout>
+
+        <ImageView
+            android:id="@+id/ivCheckHubDorm"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:contentDescription="Đã chọn"
+            android:src="@drawable/ic_check_circle"
+            android:visibility="gone"
+            app:tint="#006C4A" />
     </LinearLayout>
 
     <View
@@ -293,6 +320,15 @@
                 android:textColor="#64748B"
                 android:textSize="11sp" />
         </LinearLayout>
+
+        <ImageView
+            android:id="@+id/ivCheckHubLibrary"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:contentDescription="Đã chọn"
+            android:src="@drawable/ic_check_circle"
+            android:visibility="gone"
+            app:tint="#006C4A" />
     </LinearLayout>
 
     <View
@@ -339,6 +375,15 @@
                 android:textColor="#64748B"
                 android:textSize="11sp" />
         </LinearLayout>
+
+        <ImageView
+            android:id="@+id/ivCheckHubCanteen"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:contentDescription="Đã chọn"
+            android:src="@drawable/ic_check_circle"
+            android:visibility="gone"
+            app:tint="#006C4A" />
     </LinearLayout>
 
     <View
@@ -385,6 +430,15 @@
                 android:textColor="#64748B"
                 android:textSize="11sp" />
         </LinearLayout>
+
+        <ImageView
+            android:id="@+id/ivCheckHubHallA"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:contentDescription="Đã chọn"
+            android:src="@drawable/ic_check_circle"
+            android:visibility="gone"
+            app:tint="#006C4A" />
     </LinearLayout>
 
 </LinearLayout>

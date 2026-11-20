@@ -80,6 +80,7 @@ class HomeFragment : Fragment() {
 
     private fun setupCampusHubs() {
         val hubs = listOf(
+            CampusHub("hub_all", "📍 Tất cả"),
             CampusHub("hub1", "📍 Cổng KTX"),
             CampusHub("hub2", "📍 Ký túc xá"),
             CampusHub("hub3", "📍 Thư viện"),
@@ -88,9 +89,9 @@ class HomeFragment : Fragment() {
         )
 
         hubAdapter = CampusHubAdapter(hubs) { hub, isSelected ->
-            currentHubId = if (isSelected) hub.id else null
+            currentHubId = if (isSelected && hub.id != "hub_all") hub.id else null
             applyFilters()
-            if (isSelected) {
+            if (isSelected && hub.id != "hub_all") {
                 Toast.makeText(requireContext(), "📍 Lọc đồ tại: ${hub.name.replace("📍 ", "")}", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(requireContext(), "📍 Hiển thị tất cả địa điểm", Toast.LENGTH_SHORT).show()
@@ -106,6 +107,7 @@ class HomeFragment : Fragment() {
     private fun updateCampusHubsForCampus(campusId: String) {
         val hubs = when (campusId) {
             "campus_bk" -> listOf(
+                CampusHub("hub_all", "📍 Tất cả"),
                 CampusHub("hub1", "📍 Cổng KTX"),
                 CampusHub("hub3", "📍 Thư viện BK"),
                 CampusHub("hub4", "📍 Căn tin BK"),
@@ -113,30 +115,35 @@ class HomeFragment : Fragment() {
                 CampusHub("hub6", "📍 Sân thể thao BK")
             )
             "campus_ktx" -> listOf(
+                CampusHub("hub_all", "📍 Tất cả"),
                 CampusHub("hub1", "📍 Cổng KTX"),
                 CampusHub("hub2", "📍 Ký túc xá khu B"),
                 CampusHub("hub4", "📍 Căn tin KTX"),
                 CampusHub("hub7", "📍 Sân nội khu KTX")
             )
             "campus_ute" -> listOf(
+                CampusHub("hub_all", "📍 Tất cả"),
                 CampusHub("hub_ute1", "📍 Cổng trường UTE"),
                 CampusHub("hub_ute2", "📍 Thư viện UTE"),
                 CampusHub("hub_ute3", "📍 Xưởng cơ khí"),
                 CampusHub("hub_ute4", "📍 Căn tin UTE")
             )
             "campus_vku" -> listOf(
+                CampusHub("hub_all", "📍 Tất cả"),
                 CampusHub("hub_vku1", "📍 Cổng chính VKU"),
                 CampusHub("hub_vku2", "📍 Tòa nhà V"),
                 CampusHub("hub_vku3", "📍 Thư viện VKU"),
                 CampusHub("hub_vku4", "📍 KTX VKU")
             )
             "campus_due" -> listOf(
+                CampusHub("hub_all", "📍 Tất cả"),
                 CampusHub("hub_due1", "📍 Cổng chính DUE"),
                 CampusHub("hub_due2", "📍 Thư viện DUE"),
                 CampusHub("hub_due3", "📍 Giảng đường H"),
                 CampusHub("hub_due4", "📍 Căn tin DUE")
             )
             else -> listOf(
+                CampusHub("hub_all", "📍 Tất cả"),
                 CampusHub("hub1", "📍 Cổng KTX"),
                 CampusHub("hub2", "📍 Ký túc xá"),
                 CampusHub("hub3", "📍 Thư viện"),
@@ -146,14 +153,15 @@ class HomeFragment : Fragment() {
         }
 
         hubAdapter = CampusHubAdapter(hubs) { hub, isSelected ->
-            currentHubId = if (isSelected) hub.id else null
+            currentHubId = if (isSelected && hub.id != "hub_all") hub.id else null
             applyFilters()
-            if (isSelected) {
+            if (isSelected && hub.id != "hub_all") {
                 Toast.makeText(requireContext(), "📍 Lọc đồ tại: ${hub.name.replace("📍 ", "")}", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(requireContext(), "📍 Hiển thị tất cả địa điểm", Toast.LENGTH_SHORT).show()
             }
         }
+        hubAdapter.setSelectedHubId(currentHubId ?: "hub_all")
         binding.rvCampusHubs.adapter = hubAdapter
     }
 
@@ -249,40 +257,45 @@ class HomeFragment : Fragment() {
 
         // 3. Filter by Location / Campus Hub
         currentHubId?.let { hubId ->
-            when {
-                hubId.contains("hub1") -> { // Cổng KTX
-                    filtered = filtered.filter { it.location.contains("Cổng", ignoreCase = true) || it.location.contains("KTX", ignoreCase = true) }
-                }
-                hubId.contains("hub2") -> { // Ký túc xá
-                    filtered = filtered.filter {
-                        it.location.contains("Ký túc xá", ignoreCase = true) ||
-                        it.location.contains("KTX", ignoreCase = true)
+            if (hubId != "hub_all") {
+                when {
+                    hubId == "hub1" || hubId.contains("hub1") -> { // Cổng KTX
+                        filtered = filtered.filter {
+                            it.location.contains("Cổng", ignoreCase = true) ||
+                            it.title.contains("Triết", ignoreCase = true)
+                        }
                     }
-                }
-                hubId.contains("hub3") || hubId.contains("Thư viện") -> { // Thư viện
-                    filtered = filtered.filter { it.location.contains("Thư viện", ignoreCase = true) }
-                }
-                hubId.contains("hub4") || hubId.contains("Căn tin") -> { // Căn tin
-                    filtered = filtered.filter {
-                        it.location.contains("Căn tin", ignoreCase = true) ||
-                        it.location.contains("Căng tin", ignoreCase = true)
+                    hubId == "hub2" || hubId.contains("hub2") -> { // Ký túc xá
+                        filtered = filtered.filter {
+                            (it.location.contains("Ký túc xá", ignoreCase = true) || it.location.contains("KTX", ignoreCase = true)) &&
+                            !it.location.contains("Cổng", ignoreCase = true)
+                        }
                     }
-                }
-                hubId.contains("hub5") || hubId.contains("Giảng đường") -> { // Giảng đường
-                    filtered = filtered.filter {
-                        it.location.contains("Giảng đường", ignoreCase = true) ||
-                        it.location.contains("Sảnh A1", ignoreCase = true) ||
-                        it.location.contains("A1", ignoreCase = true)
+                    hubId.contains("hub3") || hubId.contains("Thư viện") -> { // Thư viện
+                        filtered = filtered.filter { it.location.contains("Thư viện", ignoreCase = true) }
                     }
-                }
-                hubId.contains("ute") -> {
-                    filtered = filtered.filter { it.location.contains("UTE", ignoreCase = true) || it.location.contains("cơ khí", ignoreCase = true) }
-                }
-                hubId.contains("vku") -> {
-                    filtered = filtered.filter { it.location.contains("VKU", ignoreCase = true) }
-                }
-                hubId.contains("due") -> {
-                    filtered = filtered.filter { it.location.contains("Kinh tế", ignoreCase = true) }
+                    hubId.contains("hub4") || hubId.contains("Căn tin") -> { // Căn tin
+                        filtered = filtered.filter {
+                            it.location.contains("Căn tin", ignoreCase = true) ||
+                            it.location.contains("Căng tin", ignoreCase = true)
+                        }
+                    }
+                    hubId.contains("hub5") || hubId.contains("Giảng đường") -> { // Giảng đường
+                        filtered = filtered.filter {
+                            it.location.contains("Giảng đường", ignoreCase = true) ||
+                            it.location.contains("Sảnh A1", ignoreCase = true) ||
+                            it.location.contains("A1", ignoreCase = true)
+                        }
+                    }
+                    hubId.contains("ute") -> {
+                        filtered = filtered.filter { it.location.contains("UTE", ignoreCase = true) || it.location.contains("cơ khí", ignoreCase = true) }
+                    }
+                    hubId.contains("vku") -> {
+                        filtered = filtered.filter { it.location.contains("VKU", ignoreCase = true) }
+                    }
+                    hubId.contains("due") -> {
+                        filtered = filtered.filter { it.location.contains("Kinh tế", ignoreCase = true) }
+                    }
                 }
             }
         }
@@ -491,36 +504,52 @@ class HomeFragment : Fragment() {
             bottomSheetDialog.dismiss()
         }
 
+        val checkAll = view.findViewById<ImageView>(R.id.ivCheckHubAll)
+        val checkGate = view.findViewById<ImageView>(R.id.ivCheckHubGate)
+        val checkDorm = view.findViewById<ImageView>(R.id.ivCheckHubDorm)
+        val checkLibrary = view.findViewById<ImageView>(R.id.ivCheckHubLibrary)
+        val checkCanteen = view.findViewById<ImageView>(R.id.ivCheckHubCanteen)
+        val checkHallA = view.findViewById<ImageView>(R.id.ivCheckHubHallA)
+
+        val activeId = currentHubId ?: "hub_all"
+        checkAll?.visibility = if (activeId == "hub_all") View.VISIBLE else View.GONE
+        checkGate?.visibility = if (activeId == "hub1") View.VISIBLE else View.GONE
+        checkDorm?.visibility = if (activeId == "hub2") View.VISIBLE else View.GONE
+        checkLibrary?.visibility = if (activeId == "hub3") View.VISIBLE else View.GONE
+        checkCanteen?.visibility = if (activeId == "hub4") View.VISIBLE else View.GONE
+        checkHallA?.visibility = if (activeId == "hub5") View.VISIBLE else View.GONE
+
         view.findViewById<View>(R.id.itemHubAll)?.setOnClickListener {
-            hubAdapter.setSelectedHubId(null)
+            hubAdapter.setSelectedHubId("hub_all")
             currentHubId = null
             applyFilters()
-            Toast.makeText(requireContext(), "Hiển thị tất cả địa điểm", Toast.LENGTH_SHORT).show()
+            binding.rvCampusHubs.smoothScrollToPosition(0)
+            Toast.makeText(requireContext(), "📍 Hiển thị tất cả địa điểm", Toast.LENGTH_SHORT).show()
             bottomSheetDialog.dismiss()
         }
 
         view.findViewById<View>(R.id.itemHubGate)?.setOnClickListener {
-            selectHubAndFilter("hub1", "Cổng KTX", 0)
+            selectHubAndFilter("hub1", "Cổng KTX", 1)
             bottomSheetDialog.dismiss()
         }
 
         view.findViewById<View>(R.id.itemHubDorm)?.setOnClickListener {
-            selectHubAndFilter("hub2", "Ký túc xá", 1)
+            selectHubAndFilter("hub2", "Ký túc xá", 2)
             bottomSheetDialog.dismiss()
         }
 
         view.findViewById<View>(R.id.itemHubLibrary)?.setOnClickListener {
-            selectHubAndFilter("hub3", "Thư viện", 2)
+            selectHubAndFilter("hub3", "Thư viện", 3)
             bottomSheetDialog.dismiss()
         }
 
         view.findViewById<View>(R.id.itemHubCanteen)?.setOnClickListener {
-            selectHubAndFilter("hub4", "Căn tin", 3)
+            selectHubAndFilter("hub4", "Căn tin", 4)
             bottomSheetDialog.dismiss()
         }
 
         view.findViewById<View>(R.id.itemHubHallA)?.setOnClickListener {
-            selectHubAndFilter("hub5", "Giảng đường A", 4)
+            selectHubAndFilter("hub5", "Giảng đường A", 5)
             bottomSheetDialog.dismiss()
         }
 
