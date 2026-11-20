@@ -28,6 +28,8 @@
         app:itemActiveIndicatorStyle="@null"
         app:itemIconSize="26dp"
         app:itemIconTint="@null"
+        app:itemPaddingTop="8dp"
+        app:itemPaddingBottom="8dp"
         app:itemTextAppearanceActive="@style/TextAppearance.UniTrade.BottomNav.Active"
         app:itemTextAppearanceInactive="@style/TextAppearance.UniTrade.BottomNav.Inactive"
         app:itemTextColor="@color/nav_item_text_color"
