@@ -87,14 +87,14 @@
                     android:layout_height="15dp"
                     android:layout_marginStart="4dp"
                     android:src="@drawable/ic_check_circle"
-                    app:tint="#005237" />
+                    app:tint="#006C4A" />
             </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="● Trực tuyến"
-                android:textColor="#005237"
+                android:textColor="#006C4A"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -117,7 +117,7 @@
             android:layout_height="32dp"
             android:layout_marginStart="4dp"
             android:background="@drawable/bg_circle_dot_green"
-            android:backgroundTint="#005237">
+            android:backgroundTint="#006C4A">
 
             <ImageView
                 android:layout_width="18dp"
@@ -186,7 +186,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="100.000đ"
-                    android:textColor="#005237"
+                    android:textColor="#006C4A"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -196,13 +196,13 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/bg_badge_emerald_pill"
-                    android:backgroundTint="#D1FADF"
-                    android:paddingStart="6dp"
-                    android:paddingTop="1dp"
-                    android:paddingEnd="6dp"
-                    android:paddingBottom="1dp"
+                    android:backgroundTint="#ECFDF5"
+                    android:paddingStart="8dp"
+                    android:paddingTop="2dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="2dp"
                     android:text="Tình trạng: Tốt"
-                    android:textColor="#027A48"
+                    android:textColor="#047857"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -213,14 +213,14 @@
             android:id="@+id/btnViewListingDetail"
             android:layout_width="wrap_content"
             android:layout_height="32dp"
-            android:background="@drawable/bg_profile_input"
+            android:background="@drawable/bg_badge_white_pill"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:text="Xem tin ↗"
-            android:textColor="#005237"
+            android:textColor="#006C4A"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -248,9 +248,9 @@
                 android:id="@+id/layoutSafetyBanner"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_banner_orange_alert"
+                android:background="@drawable/bg_banner_safety_soft"
                 android:orientation="vertical"
-                android:padding="10dp">
+                android:padding="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -263,14 +263,14 @@
                         android:layout_height="16dp"
                         android:layout_marginEnd="6dp"
                         android:src="@drawable/ic_shield_check"
-                        app:tint="#7C2D12" />
+                        app:tint="#006C4A" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="An toàn giao dịch nội khu UniTrade"
-                        android:textColor="#7C2D12"
+                        android:textColor="#065F46"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -283,7 +283,7 @@
                         android:focusable="true"
                         android:padding="3dp"
                         android:src="@drawable/ic_close"
-                        app:tint="#7C2D12" />
+                        app:tint="#065F46" />
                 </LinearLayout>
 
                 <TextView
@@ -292,7 +292,7 @@
                     android:layout_marginTop="4dp"
                     android:lineSpacingExtra="2dp"
                     android:text="Không chuyển cọc hoặc thanh toán trước. Kiểm tra tình trạng sách trực tiếp tại sảnh KTX hoặc giảng đường trước khi thanh toán."
-                    android:textColor="#9A3412"
+                    android:textColor="#047857"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -302,7 +302,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/bg_profile_input"
+                android:background="@drawable/bg_badge_white_pill"
                 android:paddingStart="12dp"
                 android:paddingTop="3dp"
                 android:paddingEnd="12dp"
@@ -323,11 +323,11 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="60dp"
-                    android:background="@drawable/bg_chat_bubble_me_emerald"
+                    android:background="@drawable/bg_chat_bubble_me"
                     android:lineSpacingExtra="3dp"
                     android:padding="12dp"
                     android:text="Chào Nam, bộ sách Giải tích 1 &amp; 2 này còn đủ đề cương và bài tập đi kèm không bạn? Có bị rách trang nào không?"
-                    android:textColor="#064E3B"
+                    android:textColor="#FFFFFF"
                     android:textSize="13sp" />
 
                 <TextView
@@ -336,7 +336,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginEnd="2dp"
                     android:text="15:32 ✔✔"
-                    android:textColor="#047857"
+                    android:textColor="#006C4A"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -415,11 +415,11 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="60dp"
-                    android:background="@drawable/bg_chat_bubble_me_emerald"
+                    android:background="@drawable/bg_chat_bubble_me"
                     android:lineSpacingExtra="3dp"
                     android:padding="12dp"
                     android:text="Tuyệt quá! Chiều nay tầm 16h bạn rảnh ra sảnh KTX gặp được không?"
-                    android:textColor="#064E3B"
+                    android:textColor="#FFFFFF"
                     android:textSize="13sp" />
 
                 <TextView
@@ -428,7 +428,7 @@
                     android:layout_marginTop="2dp"
                     android:layout_marginEnd="2dp"
                     android:text="15:36 ✔✔"
-                    android:textColor="#047857"
+                    android:textColor="#006C4A"
                     android:textSize="10sp" />
             </LinearLayout>
 
@@ -462,14 +462,14 @@
                             android:layout_height="32dp"
                             android:layout_marginEnd="8dp"
                             android:background="@drawable/bg_circle_dot_green"
-                            android:backgroundTint="#D1FADF">
+                            android:backgroundTint="#ECFDF5">
 
                             <ImageView
                                 android:layout_width="16dp"
                                 android:layout_height="16dp"
                                 android:layout_gravity="center"
                                 android:src="@drawable/ic_calendar"
-                                app:tint="#005237" />
+                                app:tint="#006C4A" />
                         </FrameLayout>
 
                         <LinearLayout
@@ -500,13 +500,13 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:background="@drawable/bg_badge_emerald_pill"
-                            android:backgroundTint="#FFEDD5"
+                            android:backgroundTint="#FEF3C7"
                             android:paddingStart="8dp"
                             android:paddingTop="3dp"
                             android:paddingEnd="8dp"
                             android:paddingBottom="3dp"
                             android:text="● Chờ xác nhận"
-                            android:textColor="#C2410C"
+                            android:textColor="#B45309"
                             android:textSize="10sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -516,9 +516,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:background="@drawable/bg_speed_review_box"
+                        android:background="@drawable/bg_badge_white_pill"
                         android:orientation="vertical"
-                        android:padding="10dp">
+                        android:padding="12dp">
 
                         <TextView
                             android:id="@+id/tvAppointmentTime"
@@ -561,7 +561,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="match_parent"
                             android:layout_marginEnd="8dp"
-                            android:backgroundTint="#005237"
+                            android:backgroundTint="#006C4A"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
                             android:paddingStart="14dp"
@@ -619,22 +619,23 @@
                 android:gravity="start"
                 android:orientation="horizontal">
 
-                <FrameLayout
+                <!-- Avatar Seller 2 -->
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:layout_marginEnd="8dp"
-                    android:background="@drawable/bg_circle_dot_green"
-                    android:backgroundTint="#005237">
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="#CBD5E1">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:text="TH"
-                        android:textColor="#FFFFFF"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </FrameLayout>
+                    <ImageView
+                        android:id="@+id/ivMsgSellerAvatar2"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_detail_seller_avatar" />
+                </com.google.android.material.card.MaterialCardView>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -682,22 +683,23 @@
                 android:gravity="start"
                 android:orientation="horizontal">
 
-                <FrameLayout
+                <!-- Avatar Seller Typing -->
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:layout_marginEnd="8dp"
-                    android:background="@drawable/bg_circle_dot_green"
-                    android:backgroundTint="#005237">
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="#CBD5E1">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:text="TH"
-                        android:textColor="#FFFFFF"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </FrameLayout>
+                    <ImageView
+                        android:id="@+id/ivMsgSellerAvatarTyping"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_detail_seller_avatar" />
+                </com.google.android.material.card.MaterialCardView>
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -712,7 +714,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="● ● ●"
-                        android:textColor="#005237"
+                        android:textColor="#006C4A"
                         android:textSize="10sp" />
 
                     <TextView
@@ -766,7 +768,7 @@
                     android:layout_height="32dp"
                     android:layout_marginEnd="6dp"
                     android:background="@drawable/bg_badge_emerald_pill"
-                    android:backgroundTint="#005237"
+                    android:backgroundTint="#006C4A"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
@@ -783,7 +785,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="32dp"
                     android:layout_marginEnd="6dp"
-                    android:background="@drawable/bg_profile_input"
+                    android:background="@drawable/bg_badge_white_pill"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
@@ -798,7 +800,7 @@
                     android:id="@+id/chipBargain"
                     android:layout_width="wrap_content"
                     android:layout_height="32dp"
-                    android:background="@drawable/bg_profile_input"
+                    android:background="@drawable/bg_badge_white_pill"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
@@ -865,7 +867,7 @@
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_profile_input"
+                android:background="@drawable/bg_badge_white_pill"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="12dp"
@@ -915,7 +917,7 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/bg_circle_dot_green"
-                android:backgroundTint="#005237"
+                android:backgroundTint="#006C4A"
                 android:clickable="true"
                 android:focusable="true">
 

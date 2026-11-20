@@ -92,7 +92,7 @@
                     android:layout_width="16dp"
                     android:layout_height="16dp"
                     android:src="@drawable/ic_chat"
-                    app:tint="#0D9488" />
+                    app:tint="#006C4A" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -100,7 +100,7 @@
                     android:layout_marginStart="6dp"
                     android:includeFontPadding="false"
                     android:text="Tin nhắn"
-                    android:textColor="#0F172A"
+                    android:textColor="#006C4A"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -108,11 +108,12 @@
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:layout_marginStart="6dp"
-                    android:background="@drawable/bg_badge_discount"
+                    android:background="@drawable/bg_circle_dot_green"
+                    android:backgroundTint="#006C4A"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:text="2"
-                    android:textColor="@color/error"
+                    android:textColor="#FFFFFF"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -149,10 +150,11 @@
                     android:layout_height="18dp"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/bg_circle_dot_green"
+                    android:backgroundTint="#E2E8F0"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:text="4"
-                    android:textColor="#FFFFFF"
+                    android:textColor="#475569"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -207,28 +209,44 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="Tất cả (7)" />
+                android:text="Tất cả (7)"
+                android:textColor="@color/sl_chip_demand_text"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/sl_chip_demand_bg"
+                app:chipStrokeWidth="0dp" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipChatBuying"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Đang mua (2)" />
+                android:text="Đang mua (2)"
+                android:textColor="@color/sl_chip_demand_text"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/sl_chip_demand_bg"
+                app:chipStrokeWidth="0dp" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipChatSelling"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Đang bán (2)" />
+                android:text="Đang bán (2)"
+                android:textColor="@color/sl_chip_demand_text"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/sl_chip_demand_bg"
+                app:chipStrokeWidth="0dp" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipChatAppointments"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="📅 Lịch hẹn (1)" />
+                android:text="📅 Lịch hẹn (1)"
+                android:textColor="@color/sl_chip_demand_text"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/sl_chip_demand_bg"
+                app:chipStrokeWidth="0dp" />
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 

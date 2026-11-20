@@ -54,6 +54,8 @@ class DirectChatActivity : AppCompatActivity() {
         binding.ivChatSellerAvatar.setImageResource(sellerAvatar)
         binding.tvMsgSellerName.text = seller
         binding.ivMsgSellerAvatar.setImageResource(sellerAvatar)
+        binding.ivMsgSellerAvatar2.setImageResource(sellerAvatar)
+        binding.ivMsgSellerAvatarTyping.setImageResource(sellerAvatar)
 
         if (!latestMsg.isNullOrEmpty()) {
             binding.tvLatestSellerMessage.text = latestMsg
@@ -114,13 +116,13 @@ class DirectChatActivity : AppCompatActivity() {
         binding.btnConfirmAppointmentInChat.setOnClickListener {
             binding.tvAppointmentStatusTag.text = "✓ Đã xác nhận"
             binding.tvAppointmentStatusTag.backgroundTintList =
-                android.content.res.ColorStateList.valueOf(Color.parseColor("#D1FADF"))
-            binding.tvAppointmentStatusTag.setTextColor(Color.parseColor("#027A48"))
+                android.content.res.ColorStateList.valueOf(Color.parseColor("#ECFDF5"))
+            binding.tvAppointmentStatusTag.setTextColor(Color.parseColor("#047857"))
 
             binding.btnConfirmAppointmentInChat.text = "✓ Đã xác nhận"
             binding.btnConfirmAppointmentInChat.isEnabled = false
             binding.btnConfirmAppointmentInChat.backgroundTintList =
-                android.content.res.ColorStateList.valueOf(Color.parseColor("#047857"))
+                android.content.res.ColorStateList.valueOf(Color.parseColor("#006C4A"))
 
             Toast.makeText(this, "✓ Bạn đã xác nhận lịch hẹn 16:00 tại sảnh KTX!", Toast.LENGTH_SHORT).show()
         }
@@ -264,8 +266,8 @@ class DirectChatActivity : AppCompatActivity() {
                 marginStart = 120
             }
             text = msg
-            setTextColor(Color.parseColor("#064E3B"))
-            setBackgroundResource(R.drawable.bg_chat_bubble_me_emerald)
+            setTextColor(Color.WHITE)
+            setBackgroundResource(R.drawable.bg_chat_bubble_me)
             textSize = 13f
             setPadding(32, 24, 32, 24)
         }
@@ -279,7 +281,7 @@ class DirectChatActivity : AppCompatActivity() {
                 marginEnd = 6
             }
             text = "Vừa xong ✔✔"
-            setTextColor(Color.parseColor("#047857"))
+            setTextColor(Color.parseColor("#006C4A"))
             textSize = 10f
         }
 

@@ -135,7 +135,7 @@
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/bg_circle_white"
+                        android:background="@drawable/bg_badge_white_pill"
                         android:gravity="center_vertical"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="3dp">
@@ -182,7 +182,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_circle_white"
+                        android:background="@drawable/bg_badge_white_pill"
                         android:includeFontPadding="false"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="2dp"
@@ -195,7 +195,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_circle_white"
+                        android:background="@drawable/bg_badge_white_pill"
                         android:includeFontPadding="false"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="2dp"
@@ -209,7 +209,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:background="@drawable/bg_circle_white"
+                    android:background="@drawable/bg_demand_item_card"
                     android:orientation="vertical"
                     android:padding="14dp">
 
