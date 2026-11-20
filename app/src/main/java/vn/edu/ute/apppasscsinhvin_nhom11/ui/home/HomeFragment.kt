@@ -6,9 +6,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.adapter.CampusHubAdapter
 import vn.edu.ute.apppasscsinhvin_nhom11.adapter.CategoryAdapter
@@ -29,6 +31,10 @@ class HomeFragment : Fragment() {
     private lateinit var productAdapter: ProductAdapter
 
     private val productList = mutableListOf<Product>()
+    private val allProductsMaster = mutableListOf<Product>()
+
+    private var currentCategoryId: String = "all"
+    private var currentHubId: String? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -60,7 +66,9 @@ class HomeFragment : Fragment() {
         )
 
         categoryAdapter = CategoryAdapter(categories) { selectedCategory ->
-            filterProductsByCategory(selectedCategory.id, selectedCategory.name)
+            currentCategoryId = selectedCategory.id
+            applyFilters()
+            Toast.makeText(requireContext(), "Danh mục: ${selectedCategory.name}", Toast.LENGTH_SHORT).show()
         }
 
         binding.rvCategories.apply {
@@ -78,8 +86,14 @@ class HomeFragment : Fragment() {
             CampusHub("hub5", "📍 Giảng đường A")
         )
 
-        hubAdapter = CampusHubAdapter(hubs) { hub ->
-            Toast.makeText(requireContext(), "Điểm hẹn: ${hub.name}", Toast.LENGTH_SHORT).show()
+        hubAdapter = CampusHubAdapter(hubs) { hub, isSelected ->
+            currentHubId = if (isSelected) hub.id else null
+            applyFilters()
+            if (isSelected) {
+                Toast.makeText(requireContext(), "📍 Lọc đồ tại: ${hub.name.replace("📍 ", "")}", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(requireContext(), "📍 Hiển thị tất cả địa điểm", Toast.LENGTH_SHORT).show()
+            }
         }
 
         binding.rvCampusHubs.apply {
@@ -88,52 +102,78 @@ class HomeFragment : Fragment() {
         }
     }
 
-    private val allProductsMaster = mutableListOf<Product>()
-
-    private fun filterProductsByCategory(categoryId: String, categoryName: String) {
+    private fun applyFilters() {
         productList.clear()
-        when (categoryId) {
-            "all" -> {
-                productList.addAll(allProductsMaster)
-                Toast.makeText(requireContext(), "Hiển thị tất cả sản phẩm", Toast.LENGTH_SHORT).show()
-            }
+        var filtered = allProductsMaster.toList()
+
+        // 1. Filter by Category
+        when (currentCategoryId) {
+            "all" -> { /* No filter */ }
             "books" -> {
-                // Nếu ấn vào sách thì phải hiện sách
-                productList.addAll(allProductsMaster.filter {
+                filtered = filtered.filter {
                     it.title.contains("giáo trình", ignoreCase = true) ||
                     it.title.contains("sách", ignoreCase = true) ||
                     it.title.contains("tài liệu", ignoreCase = true) ||
                     it.title.contains("triết", ignoreCase = true)
-                })
-                Toast.makeText(requireContext(), "Hiển thị: Sách & Giáo trình sinh viên", Toast.LENGTH_SHORT).show()
+                }
             }
             "electronics" -> {
-                productList.addAll(allProductsMaster.filter {
+                filtered = filtered.filter {
                     it.title.contains("tai nghe", ignoreCase = true) ||
                     it.title.contains("máy tính", ignoreCase = true) ||
                     it.title.contains("casio", ignoreCase = true)
-                })
-                Toast.makeText(requireContext(), "Hiển thị: Đồ điện tử & Phụ kiện", Toast.LENGTH_SHORT).show()
+                }
             }
             "dorm" -> {
-                productList.addAll(allProductsMaster.filter {
+                filtered = filtered.filter {
                     it.title.contains("nồi cơm", ignoreCase = true) ||
                     it.title.contains("bình giữ nhiệt", ignoreCase = true)
-                })
-                Toast.makeText(requireContext(), "Hiển thị: Đồ dùng KTX & Gia dụng", Toast.LENGTH_SHORT).show()
+                }
             }
             "tools" -> {
-                productList.addAll(allProductsMaster.filter {
+                filtered = filtered.filter {
                     it.title.contains("bàn học", ignoreCase = true) ||
                     it.title.contains("dụng cụ", ignoreCase = true)
-                })
-                Toast.makeText(requireContext(), "Hiển thị: Dụng cụ học tập sinh viên", Toast.LENGTH_SHORT).show()
+                }
             }
-            else -> {
-                productList.addAll(allProductsMaster)
+            else -> { /* No filter */ }
+        }
+
+        // 2. Filter by Location / Campus Hub
+        currentHubId?.let { hubId ->
+            when (hubId) {
+                "hub1" -> { // Cổng KTX
+                    filtered = filtered.filter { it.location.contains("Cổng KTX", ignoreCase = true) }
+                }
+                "hub2" -> { // Ký túc xá
+                    filtered = filtered.filter {
+                        it.location.contains("Ký túc xá", ignoreCase = true) ||
+                        it.location.contains("KTX", ignoreCase = true)
+                    }
+                }
+                "hub3" -> { // Thư viện
+                    filtered = filtered.filter { it.location.contains("Thư viện", ignoreCase = true) }
+                }
+                "hub4" -> { // Căn tin
+                    filtered = filtered.filter {
+                        it.location.contains("Căn tin", ignoreCase = true) ||
+                        it.location.contains("Căng tin", ignoreCase = true)
+                    }
+                }
+                "hub5" -> { // Giảng đường A
+                    filtered = filtered.filter {
+                        it.location.contains("Giảng đường", ignoreCase = true) ||
+                        it.location.contains("Sảnh A1", ignoreCase = true) ||
+                        it.location.contains("A1", ignoreCase = true)
+                    }
+                }
             }
         }
-        productAdapter.notifyDataSetChanged()
+
+        productList.addAll(filtered)
+        if (::productAdapter.isInitialized) {
+            productAdapter.notifyDataSetChanged()
+        }
     }
 
     private fun setupProducts() {
@@ -276,15 +316,12 @@ class HomeFragment : Fragment() {
             startActivity(intent)
         }
 
-        // Filter chip in section header
-        binding.layoutFilterChip.setOnClickListener {
-            val filterBottomSheet = vn.edu.ute.apppasscsinhvin_nhom11.ui.search.FilterBottomSheetFragment.newInstance()
-            filterBottomSheet.show(parentFragmentManager, "FilterBottomSheet")
-        }
-
-        // Campus selector
+        // Campus selector in header & filter chip in section header
         binding.layoutCampusSelector.setOnClickListener {
-            Toast.makeText(requireContext(), "Chọn khuôn viên / Campus", Toast.LENGTH_SHORT).show()
+            showCampusSelectorDialog()
+        }
+        binding.layoutFilterChip.setOnClickListener {
+            showCampusSelectorDialog()
         }
 
         // Notifications
@@ -293,15 +330,96 @@ class HomeFragment : Fragment() {
             startActivity(intent)
         }
 
-        // View map
+        // View map (Bản đồ)
         binding.tvViewMap.setOnClickListener {
-            Toast.makeText(requireContext(), "Mở Bản đồ điểm nhận đồ trong trường", Toast.LENGTH_SHORT).show()
+            showCampusMapBottomSheet()
         }
 
         // Load more
         binding.btnLoadMore.setOnClickListener {
             Toast.makeText(requireContext(), "Đang tải thêm sản phẩm sinh viên...", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun showCampusMapBottomSheet() {
+        val bottomSheetDialog = BottomSheetDialog(requireContext())
+        val view = layoutInflater.inflate(R.layout.bottom_sheet_campus_map, null)
+        bottomSheetDialog.setContentView(view)
+
+        view.findViewById<View>(R.id.btnClose)?.setOnClickListener {
+            bottomSheetDialog.dismiss()
+        }
+
+        view.findViewById<View>(R.id.itemHubAll)?.setOnClickListener {
+            hubAdapter.setSelectedHubId(null)
+            currentHubId = null
+            applyFilters()
+            Toast.makeText(requireContext(), "Hiển thị tất cả địa điểm", Toast.LENGTH_SHORT).show()
+            bottomSheetDialog.dismiss()
+        }
+
+        view.findViewById<View>(R.id.itemHubGate)?.setOnClickListener {
+            selectHubAndFilter("hub1", "Cổng KTX", 0)
+            bottomSheetDialog.dismiss()
+        }
+
+        view.findViewById<View>(R.id.itemHubDorm)?.setOnClickListener {
+            selectHubAndFilter("hub2", "Ký túc xá", 1)
+            bottomSheetDialog.dismiss()
+        }
+
+        view.findViewById<View>(R.id.itemHubLibrary)?.setOnClickListener {
+            selectHubAndFilter("hub3", "Thư viện", 2)
+            bottomSheetDialog.dismiss()
+        }
+
+        view.findViewById<View>(R.id.itemHubCanteen)?.setOnClickListener {
+            selectHubAndFilter("hub4", "Căn tin", 3)
+            bottomSheetDialog.dismiss()
+        }
+
+        view.findViewById<View>(R.id.itemHubHallA)?.setOnClickListener {
+            selectHubAndFilter("hub5", "Giảng đường A", 4)
+            bottomSheetDialog.dismiss()
+        }
+
+        bottomSheetDialog.show()
+    }
+
+    private fun selectHubAndFilter(hubId: String, hubName: String, position: Int) {
+        hubAdapter.setSelectedHubId(hubId)
+        currentHubId = hubId
+        applyFilters()
+        binding.rvCampusHubs.smoothScrollToPosition(position)
+        Toast.makeText(requireContext(), "📍 Lọc đồ tại: $hubName", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showCampusSelectorDialog() {
+        val campuses = arrayOf(
+            "Đà Nẵng Campus (Khuôn viên chính)",
+            "Hòa Khánh Campus (Khu Bách Khoa)",
+            "Khu đô thị ĐHQG (Khu Ký túc xá)",
+            "Việt Hàn Campus (VKU)",
+            "Tất cả các cơ sở"
+        )
+        val shortNames = arrayOf(
+            "Đà Nẵng Campus",
+            "Hòa Khánh Campus",
+            "Khu ĐHQG",
+            "Việt Hàn Campus",
+            "Tất cả trường"
+        )
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Chọn cơ sở / Khuôn viên")
+            .setItems(campuses) { _, which ->
+                val selectedName = shortNames[which]
+                binding.tvCampusName.text = selectedName
+                binding.tvFilterCount.text = selectedName
+                Toast.makeText(requireContext(), "Đã chọn cơ sở: ${campuses[which]}", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Hủy", null)
+            .show()
     }
 
     override fun onResume() {
