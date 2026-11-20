@@ -432,69 +432,20 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:scaleType="centerCrop"
-                        android:src="@drawable/img_combo_preview_hero"
+                        android:src="@drawable/img_student_card_submitted"
                         app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium" />
 
-                    <!-- Tag: Bản chụp hôm nay -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="top|end"
-                        android:layout_margin="10dp"
-                        android:background="@drawable/bg_dark_translucent_pill"
-                        android:includeFontPadding="false"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="3dp"
-                        android:text="Bản chụp hôm nay"
-                        android:textColor="#FFFFFF"
-                        android:textSize="10sp" />
-
-                    <!-- Tag: Bảo mật góc trái -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="bottom|start"
-                        android:layout_margin="10dp"
-                        android:background="@drawable/bg_segmented_selected"
-                        android:includeFontPadding="false"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="3dp"
-                        android:text="🛡 Bảo mật"
-                        android:textColor="#065F46"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <!-- Nút: Phóng to xem ảnh -->
+                    <!-- Nút: Phóng to xem ảnh (Touch target matching the button in photo) -->
                     <LinearLayout
                         android:id="@+id/btnZoomStudentCard"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_width="145dp"
+                        android:layout_height="44dp"
                         android:layout_gravity="bottom|end"
-                        android:layout_margin="10dp"
-                        android:background="@drawable/bg_segmented_selected"
+                        android:layout_margin="8dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
                         android:clickable="true"
                         android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="4dp">
-
-                        <ImageView
-                            android:layout_width="14dp"
-                            android:layout_height="14dp"
-                            android:src="@drawable/ic_search"
-                            app:tint="#0D6C4B" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:includeFontPadding="false"
-                            android:text="Phóng to xem ảnh"
-                            android:textColor="#0D6C4B"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
+                        android:orientation="horizontal" />
                 </FrameLayout>
 
                 <!-- DÒNG 1: Họ và tên -->
@@ -731,13 +682,18 @@
                 android:layout_height="50dp"
                 android:layout_marginTop="18dp"
                 android:includeFontPadding="false"
-                android:text="🧭  Tiếp tục khám phá chợ sinh viên"
+                android:text="Tiếp tục khám phá chợ sinh viên"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                app:backgroundTint="#005C3B"
-                app:cornerRadius="24dp" />
+                app:backgroundTint="#016A48"
+                app:cornerRadius="24dp"
+                app:icon="@drawable/ic_explore_compass"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconSize="20dp"
+                app:iconTint="#FFFFFF" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCancelOrUpdatePhoto"
@@ -745,13 +701,18 @@
                 android:layout_height="50dp"
                 android:layout_marginTop="10dp"
                 android:includeFontPadding="false"
-                android:text="✏  Hủy yêu cầu hoặc cập nhật ảnh mới"
+                android:text="Hủy yêu cầu hoặc cập nhật ảnh mới"
                 android:textAllCaps="false"
-                android:textColor="#334155"
+                android:textColor="#8A6018"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                app:backgroundTint="#EAEFEA"
-                app:cornerRadius="24dp" />
+                app:backgroundTint="#E7F1EA"
+                app:cornerRadius="24dp"
+                app:icon="@drawable/ic_edit_note"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconSize="20dp"
+                app:iconTint="#8A6018" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

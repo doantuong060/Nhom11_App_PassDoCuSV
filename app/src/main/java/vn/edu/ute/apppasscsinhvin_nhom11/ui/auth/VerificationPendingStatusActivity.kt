@@ -72,13 +72,13 @@ class VerificationPendingStatusActivity : AppCompatActivity() {
 
         btnZoomStudentCard.setOnClickListener {
             val zoomView = ImageView(this).apply {
-                setImageResource(R.drawable.img_combo_preview_hero)
+                setImageResource(R.drawable.img_student_card_submitted)
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 adjustViewBounds = true
                 setPadding(16, 16, 16, 16)
             }
             AlertDialog.Builder(this)
-                .setTitle("Bản chụp thẻ sinh viên Lê Minh Anh")
+                .setTitle("Bản chụp thẻ sinh viên Nguyễn Thị Lan Anh")
                 .setView(zoomView)
                 .setPositiveButton("Đóng", null)
                 .show()
