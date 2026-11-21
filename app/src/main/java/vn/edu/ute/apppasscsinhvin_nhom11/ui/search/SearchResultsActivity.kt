@@ -1,17 +1,22 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.ui.search
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.adapter.ProductAdapter
+import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivitySearchResultsBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.model.Product
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity
@@ -22,7 +27,13 @@ class SearchResultsActivity : AppCompatActivity() {
     private lateinit var productAdapter: ProductAdapter
     private val searchResultsList = mutableListOf<Product>()
     private var isGridView = true
-    private var activeFilterCount = 3
+
+    // Active filters
+    private var activePriceRange: String? = "50k – 500k"
+    private var activeCondition: String? = "Tốt"
+    private var activeCampus: String? = "KTX Khu A"
+    private var activeVerifiedOnly: Boolean = false
+    private var currentSortOption: String = "Phù hợp nhất"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,84 +53,12 @@ class SearchResultsActivity : AppCompatActivity() {
         setupResultsGrid()
         setupFilterChips()
         setupClickEvents()
+
+        // Initial filter & display
+        filterAndDisplayResults()
     }
 
     private fun setupResultsGrid() {
-        searchResultsList.clear()
-        searchResultsList.addAll(
-            listOf(
-                // Card 1
-                Product(
-                    id = "cpp1",
-                    title = "Giáo trình C++ & Lập trình hướng đối tượng",
-                    price = 65000,
-                    originalPrice = 120000,
-                    discountPercent = 46,
-                    condition = "Như mới",
-                    isVerifiedSeller = true,
-                    location = "KTX Khu A",
-                    timeAgo = "15p",
-                    imageResId = R.drawable.img_search_res_1
-                ),
-                // Card 2
-                Product(
-                    id = "cpp2",
-                    title = "Giáo trình C++ nâng cao ĐH Bách Khoa",
-                    price = 50000,
-                    condition = "Tốt",
-                    isVerifiedSeller = true,
-                    location = "Sảnh KTX Khu A",
-                    timeAgo = "1h",
-                    imageResId = R.drawable.img_search_res_2
-                ),
-                // Card 3: Freebie
-                Product(
-                    id = "cpp3",
-                    title = "Sách bài tập & giáo trình C++ cơ bản",
-                    price = 0,
-                    isFree = true,
-                    condition = "TẶNG 0Đ",
-                    isVerifiedSeller = false,
-                    location = "KTX Khu A",
-                    timeAgo = "Hôm nay",
-                    imageResId = R.drawable.img_search_res_3
-                ),
-                // Card 4
-                Product(
-                    id = "cpp4",
-                    title = "Giáo trình C++ thầy Trần Đan Thư",
-                    price = 80000,
-                    condition = "Mới 90%",
-                    isVerifiedSeller = true,
-                    location = "Thư viện KTX",
-                    timeAgo = "3h",
-                    imageResId = R.drawable.img_search_res_4
-                ),
-                // Card 5
-                Product(
-                    id = "cpp5",
-                    title = "Combo Đề cương & Giáo trình C++",
-                    price = 55000,
-                    condition = "Khá",
-                    isVerifiedSeller = true,
-                    location = "KTX Khu A",
-                    timeAgo = "Hôm qua",
-                    imageResId = R.drawable.img_search_res_5
-                ),
-                // Card 6
-                Product(
-                    id = "cpp6",
-                    title = "Giáo trình C++ Primer Plus (Tiếng Việt)",
-                    price = 110000,
-                    condition = "Tốt",
-                    isVerifiedSeller = true,
-                    location = "Sảnh KTX A1",
-                    timeAgo = "2 ngày",
-                    imageResId = R.drawable.img_search_res_6
-                )
-            )
-        )
-
         productAdapter = ProductAdapter(
             products = searchResultsList,
             onProductClick = { product ->
@@ -148,59 +87,150 @@ class SearchResultsActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupFilterChips() {
-        val updateBadge = {
-            if (activeFilterCount > 0) {
-                binding.tvFilterBadgeCount.visibility = View.VISIBLE
-                binding.tvFilterBadgeCount.text = activeFilterCount.toString()
-            } else {
-                binding.tvFilterBadgeCount.visibility = View.GONE
-            }
+    private fun filterAndDisplayResults() {
+        val query = binding.etResultsQuery.text.toString().trim()
+
+        val results = ProductRepository.searchProducts(
+            query = query,
+            priceRange = activePriceRange,
+            condition = activeCondition,
+            campus = activeCampus,
+            verifiedOnly = activeVerifiedOnly,
+            sortOption = currentSortOption
+        )
+
+        // Calculate active filter count
+        var filterCount = 0
+        if (activePriceRange != null) filterCount++
+        if (activeCondition != null) filterCount++
+        if (activeCampus != null) filterCount++
+        if (activeVerifiedOnly) filterCount++
+
+        if (filterCount > 0) {
+            binding.tvFilterBadgeCount.visibility = View.VISIBLE
+            binding.tvFilterBadgeCount.text = filterCount.toString()
+        } else {
+            binding.tvFilterBadgeCount.visibility = View.GONE
         }
 
+        // Update total count & dynamic category label
+        binding.tvResultsTotalCount.text = results.size.toString()
+        val normQuery = ProductRepository.normalize(query)
+        binding.tvResultsCategory.text = when {
+            normQuery.contains("casio") || normQuery.contains("may tinh") -> "máy tính sinh viên"
+            normQuery.contains("c++") || normQuery.contains("giao trinh") || normQuery.contains("sach") -> "giáo trình sinh viên"
+            normQuery.contains("binh") -> "bình giữ nhiệt"
+            normQuery.contains("ve") || normQuery.contains("thuoc") || normQuery.contains("compa") -> "dụng cụ học tập"
+            normQuery.contains("noi com") -> "đồ gia dụng KTX"
+            normQuery.contains("ban hoc") -> "bàn học sinh viên"
+            normQuery.contains("tai nghe") -> "thiết bị âm thanh"
+            normQuery.contains("den") -> "đèn học sinh viên"
+            normQuery.contains("ao") -> "đồng phục sinh viên"
+            normQuery.isEmpty() -> "tất cả sản phẩm"
+            else -> "sản phẩm phù hợp"
+        }
+
+        // Handle empty vs non-empty states
+        if (results.isEmpty()) {
+            binding.rvSearchResultsGrid.visibility = View.GONE
+            binding.cardHelpfulFallback.visibility = View.VISIBLE
+        } else {
+            binding.rvSearchResultsGrid.visibility = View.VISIBLE
+            binding.cardHelpfulFallback.visibility = View.GONE
+        }
+
+        productAdapter.updateData(results)
+    }
+
+    private fun setupFilterChips() {
         binding.btnRemoveFilterPrice.setOnClickListener {
+            activePriceRange = null
             binding.chipFilterPrice.visibility = View.GONE
-            activeFilterCount = maxOf(0, activeFilterCount - 1)
-            updateBadge()
-            Toast.makeText(this, "Đã bỏ lọc khoảng giá 50k – 500k", Toast.LENGTH_SHORT).show()
+            filterAndDisplayResults()
+            Toast.makeText(this, "Đã bỏ lọc khoảng giá", Toast.LENGTH_SHORT).show()
         }
 
         binding.btnRemoveFilterCondition.setOnClickListener {
+            activeCondition = null
             binding.chipFilterCondition.visibility = View.GONE
-            activeFilterCount = maxOf(0, activeFilterCount - 1)
-            updateBadge()
-            Toast.makeText(this, "Đã bỏ lọc tình trạng 'Tốt'", Toast.LENGTH_SHORT).show()
+            filterAndDisplayResults()
+            Toast.makeText(this, "Đã bỏ lọc tình trạng", Toast.LENGTH_SHORT).show()
         }
 
         binding.btnRemoveFilterLocation.setOnClickListener {
+            activeCampus = null
             binding.chipFilterLocation.visibility = View.GONE
-            activeFilterCount = maxOf(0, activeFilterCount - 1)
-            updateBadge()
-            Toast.makeText(this, "Đã bỏ lọc khu vực 'KTX Khu A'", Toast.LENGTH_SHORT).show()
+            filterAndDisplayResults()
+            Toast.makeText(this, "Đã bỏ lọc khu vực", Toast.LENGTH_SHORT).show()
         }
 
         binding.btnClearAllFilters.setOnClickListener {
-            binding.chipFilterPrice.visibility = View.GONE
-            binding.chipFilterCondition.visibility = View.GONE
-            binding.chipFilterLocation.visibility = View.GONE
-            activeFilterCount = 0
-            updateBadge()
-            Toast.makeText(this, "Đã xóa toàn bộ bộ lọc", Toast.LENGTH_SHORT).show()
+            clearAllFilters()
         }
 
         binding.btnFallbackClearFilters.setOnClickListener {
-            binding.btnClearAllFilters.performClick()
+            clearAllFilters()
         }
 
-        binding.btnAddMoreFilter.setOnClickListener {
-            val filterBottomSheet = FilterBottomSheetFragment()
+        val openFilterDialog = {
+            val filterBottomSheet = FilterBottomSheetFragment.newInstance(
+                price = activePriceRange,
+                condition = activeCondition,
+                campus = activeCampus,
+                verified = activeVerifiedOnly
+            )
+            filterBottomSheet.onFilterApplied = { price, cond, campus, verified ->
+                activePriceRange = price
+                activeCondition = cond
+                activeCampus = campus
+                activeVerifiedOnly = verified
+
+                // Update Chip 1
+                if (price != null) {
+                    binding.chipFilterPrice.visibility = View.VISIBLE
+                    binding.tvFilterPriceText.text = price
+                } else {
+                    binding.chipFilterPrice.visibility = View.GONE
+                }
+
+                // Update Chip 2
+                if (cond != null) {
+                    binding.chipFilterCondition.visibility = View.VISIBLE
+                    binding.tvFilterConditionText.text = cond
+                } else {
+                    binding.chipFilterCondition.visibility = View.GONE
+                }
+
+                // Update Chip 3
+                if (campus != null) {
+                    binding.chipFilterLocation.visibility = View.VISIBLE
+                    binding.tvFilterLocationText.text = campus
+                } else {
+                    binding.chipFilterLocation.visibility = View.GONE
+                }
+
+                filterAndDisplayResults()
+                Toast.makeText(this, "Đã áp dụng bộ lọc mới", Toast.LENGTH_SHORT).show()
+            }
             filterBottomSheet.show(supportFragmentManager, "FilterBottomSheet")
         }
 
-        binding.layoutFilterAction.setOnClickListener {
-            val filterBottomSheet = FilterBottomSheetFragment()
-            filterBottomSheet.show(supportFragmentManager, "FilterBottomSheet")
-        }
+        binding.btnAddMoreFilter.setOnClickListener { openFilterDialog() }
+        binding.layoutFilterAction.setOnClickListener { openFilterDialog() }
+    }
+
+    private fun clearAllFilters() {
+        activePriceRange = null
+        activeCondition = null
+        activeCampus = null
+        activeVerifiedOnly = false
+
+        binding.chipFilterPrice.visibility = View.GONE
+        binding.chipFilterCondition.visibility = View.GONE
+        binding.chipFilterLocation.visibility = View.GONE
+
+        filterAndDisplayResults()
+        Toast.makeText(this, "Đã xóa toàn bộ bộ lọc", Toast.LENGTH_SHORT).show()
     }
 
     private fun setupClickEvents() {
@@ -210,16 +240,35 @@ class SearchResultsActivity : AppCompatActivity() {
 
         binding.btnClearQuery.setOnClickListener {
             binding.etResultsQuery.text.clear()
+            filterAndDisplayResults()
             binding.etResultsQuery.requestFocus()
         }
 
+        binding.etResultsQuery.addTextChangedListener { text ->
+            binding.btnClearQuery.visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE
+            filterAndDisplayResults()
+        }
+
+        binding.etResultsQuery.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                filterAndDisplayResults()
+                val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+                imm?.hideSoftInputFromWindow(binding.etResultsQuery.windowToken, 0)
+                true
+            } else {
+                false
+            }
+        }
+
         binding.btnSortOptions.setOnClickListener {
-            val sortOptions = arrayOf("Phù hợp nhất", "Giá thấp đến cao", "Giá cao đến thấp", "Mới đăng nhất", "Gần bạn nhất")
+            val sortOptions = arrayOf("Phù hợp nhất", "Giá thấp đến cao", "Giá cao đến thấp", "Mới đăng nhất")
             android.app.AlertDialog.Builder(this)
                 .setTitle("Sắp xếp kết quả")
                 .setItems(sortOptions) { _, which ->
-                    binding.tvCurrentSortName.text = sortOptions[which]
-                    Toast.makeText(this, "Đã sắp xếp theo: ${sortOptions[which]}", Toast.LENGTH_SHORT).show()
+                    currentSortOption = sortOptions[which]
+                    binding.tvCurrentSortName.text = currentSortOption
+                    filterAndDisplayResults()
+                    Toast.makeText(this, "Đã sắp xếp theo: $currentSortOption", Toast.LENGTH_SHORT).show()
                 }
                 .show()
         }

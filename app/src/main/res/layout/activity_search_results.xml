@@ -161,6 +161,7 @@
                         android:paddingEnd="8dp">
 
                         <TextView
+                            android:id="@+id/tvFilterPriceText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="50k – 500k"
@@ -191,6 +192,7 @@
                         android:paddingEnd="8dp">
 
                         <TextView
+                            android:id="@+id/tvFilterConditionText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="Tốt"
@@ -221,6 +223,7 @@
                         android:paddingEnd="8dp">
 
                         <TextView
+                            android:id="@+id/tvFilterLocationText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="KTX Khu A"
@@ -306,6 +309,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvResultsCategory"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"

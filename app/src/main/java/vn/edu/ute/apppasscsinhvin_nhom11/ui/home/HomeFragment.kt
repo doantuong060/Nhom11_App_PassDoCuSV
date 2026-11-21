@@ -549,6 +549,12 @@ class HomeFragment : Fragment() {
         // Filter button
         binding.btnFilter.setOnClickListener {
             val filterBottomSheet = vn.edu.ute.apppasscsinhvin_nhom11.ui.search.FilterBottomSheetFragment.newInstance()
+            filterBottomSheet.onFilterApplied = { _, _, _, _ ->
+                val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.search.SearchResultsActivity::class.java).apply {
+                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.search.SearchResultsActivity.EXTRA_QUERY, "")
+                }
+                startActivity(intent)
+            }
             filterBottomSheet.show(parentFragmentManager, "FilterBottomSheet")
         }
 

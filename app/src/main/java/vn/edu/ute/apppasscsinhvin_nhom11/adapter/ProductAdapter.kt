@@ -103,4 +103,10 @@ class ProductAdapter(
     }
 
     override fun getItemCount(): Int = products.size
+
+    fun updateData(newProducts: List<Product>) {
+        products.clear()
+        products.addAll(newProducts)
+        notifyDataSetChanged()
+    }
 }

@@ -13,7 +13,12 @@ class FilterBottomSheetFragment : BottomSheetDialogFragment() {
     private var _binding: BottomSheetFilterBinding? = null
     private val binding get() = _binding!!
 
-    var onFilterApplied: ((priceRange: String, condition: String, campus: String) -> Unit)? = null
+    var onFilterApplied: ((priceRange: String?, condition: String?, campus: String?, verifiedOnly: Boolean) -> Unit)? = null
+
+    private var initialPrice: String? = null
+    private var initialCondition: String? = null
+    private var initialCampus: String? = null
+    private var initialVerified: Boolean = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -26,6 +31,38 @@ class FilterBottomSheetFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        // Setup pre-selected chips if provided
+        initialPrice?.let { p ->
+            when {
+                p.contains("Dưới", true) || p.contains("< 50", true) -> binding.chipPriceUnder50.isChecked = true
+                p.contains("50k – 200k", true) || p.contains("50k - 200k", true) -> binding.chipPrice50to200.isChecked = true
+                p.contains("200k – 500k", true) || p.contains("200k - 500k", true) -> binding.chipPrice200to500.isChecked = true
+                p.contains("50k – 500k", true) || p.contains("50k - 500k", true) -> binding.chipPrice50to200.isChecked = true
+                p.contains("0đ", true) || p.contains("Tặng", true) -> binding.chipPriceFree.isChecked = true
+                else -> binding.chipPriceAll.isChecked = true
+            }
+        }
+
+        initialCondition?.let { c ->
+            when {
+                c.contains("Như mới", true) -> binding.chipCondLikeNew.isChecked = true
+                c.contains("Tốt", true) -> binding.chipCondGood.isChecked = true
+                c.contains("Khá", true) -> binding.chipCondFair.isChecked = true
+                else -> binding.chipCondAll.isChecked = true
+            }
+        }
+
+        initialCampus?.let { cp ->
+            when {
+                cp.contains("Khu A", true) -> binding.chipCampusKtxA.isChecked = true
+                cp.contains("Khu B", true) -> binding.chipCampusKhuB.isChecked = true
+                cp.contains("Thư viện", true) -> binding.chipCampusCentral.isChecked = true
+                else -> binding.chipCampusAll.isChecked = true
+            }
+        }
+
+        binding.switchVerifiedOnly.isChecked = initialVerified
 
         binding.btnCloseFilter.setOnClickListener {
             dismiss()
@@ -41,8 +78,32 @@ class FilterBottomSheetFragment : BottomSheetDialogFragment() {
         }
 
         binding.btnApplyFilter.setOnClickListener {
+            val selectedCampus = when {
+                binding.chipCampusKtxA.isChecked -> "KTX Khu A"
+                binding.chipCampusKhuB.isChecked -> "Khu B"
+                binding.chipCampusCentral.isChecked -> "Thư viện"
+                else -> null
+            }
+
+            val selectedPrice = when {
+                binding.chipPriceUnder50.isChecked -> "< 50k"
+                binding.chipPrice50to200.isChecked -> "50k – 200k"
+                binding.chipPrice200to500.isChecked -> "200k – 500k"
+                binding.chipPriceFree.isChecked -> "Tặng 0đ"
+                else -> null
+            }
+
+            val selectedCondition = when {
+                binding.chipCondLikeNew.isChecked -> "Như mới"
+                binding.chipCondGood.isChecked -> "Tốt"
+                binding.chipCondFair.isChecked -> "Khá"
+                else -> null
+            }
+
+            val verifiedOnly = binding.switchVerifiedOnly.isChecked
+
             dismiss()
-            onFilterApplied?.invoke("50k – 500k", "Tốt", "KTX Khu A")
+            onFilterApplied?.invoke(selectedPrice, selectedCondition, selectedCampus, verifiedOnly)
         }
     }
 
@@ -52,6 +113,16 @@ class FilterBottomSheetFragment : BottomSheetDialogFragment() {
     }
 
     companion object {
-        fun newInstance() = FilterBottomSheetFragment()
+        fun newInstance(
+            price: String? = null,
+            condition: String? = null,
+            campus: String? = null,
+            verified: Boolean = false
+        ) = FilterBottomSheetFragment().apply {
+            initialPrice = price
+            initialCondition = condition
+            initialCampus = campus
+            initialVerified = verified
+        }
     }
 }

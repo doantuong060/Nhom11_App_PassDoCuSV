@@ -167,6 +167,13 @@ class SearchActivity : AppCompatActivity() {
 
         binding.btnOpenFilter.setOnClickListener {
             val filterBottomSheet = FilterBottomSheetFragment.newInstance()
+            filterBottomSheet.onFilterApplied = { _, _, _, _ ->
+                val query = binding.etSearchQuery.text.toString().trim()
+                val intent = Intent(this, SearchResultsActivity::class.java).apply {
+                    putExtra(SearchResultsActivity.EXTRA_QUERY, query)
+                }
+                startActivity(intent)
+            }
             filterBottomSheet.show(supportFragmentManager, "FilterBottomSheet")
         }
     }
