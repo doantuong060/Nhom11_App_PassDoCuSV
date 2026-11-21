@@ -193,9 +193,15 @@
         android:paddingBottom="88dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <!-- VIEW TAB 1: NHU CẦU CỦA TÔI -->
+        <!-- WRAPPER CONTAINER SO NESTEDSCROLLVIEW HAS ONLY 1 DIRECT CHILD -->
         <LinearLayout
-            android:id="@+id/layoutTabDemandsContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- VIEW TAB 1: NHU CẦU CỦA TÔI -->
+            <LinearLayout
+                android:id="@+id/layoutTabDemandsContent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
@@ -1476,6 +1482,8 @@
 
             </LinearLayout>
 
+        </LinearLayout>
+        <!-- CLOSE WRAPPER CONTAINER -->
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
