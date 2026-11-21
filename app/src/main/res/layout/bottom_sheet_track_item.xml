@@ -103,7 +103,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|end"
                 android:layout_margin="3dp"
-                android:background="@drawable/bg_circle_white"
+                android:background="@drawable/bg_badge_rect_white"
                 android:includeFontPadding="false"
                 android:paddingHorizontal="6dp"
                 android:paddingVertical="2dp"

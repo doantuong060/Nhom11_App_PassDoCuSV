@@ -262,7 +262,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:background="@drawable/bg_circle_primary_light"
+            android:background="@drawable/bg_banner_primary_light"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="8dp"

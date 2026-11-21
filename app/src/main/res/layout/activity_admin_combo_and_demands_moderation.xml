@@ -160,7 +160,7 @@
 
                         <TextView
                             android:id="@+id/tvAdminComboCountBadge"
-                            android:layout_width="22dp"
+                            android:layout_width="18dp"
                             android:layout_height="18dp"
                             android:layout_marginStart="6dp"
                             android:background="@drawable/bg_circle_dot_green"
