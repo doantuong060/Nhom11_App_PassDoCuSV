@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.UserProfileManager
 
 class EditStudentProfileActivity : AppCompatActivity() {
 
@@ -104,6 +105,23 @@ class EditStudentProfileActivity : AppCompatActivity() {
         btnContactSupportIdentity = findViewById(R.id.btnContactSupportIdentity)
 
         btnSaveProfile = findViewById(R.id.btnSaveProfile)
+
+        // Load saved profile data
+        val currentName = UserProfileManager.getFullName(this)
+        val currentNickname = UserProfileManager.getNickname(this)
+        val currentFaculty = UserProfileManager.getFaculty(this)
+        val currentBatch = UserProfileManager.getBatch(this)
+        val currentBio = UserProfileManager.getBio(this)
+
+        edtFullName.setText(currentName)
+        edtNickname.setText(currentNickname)
+        tvFaculty.text = currentFaculty
+        tvBatch.text = currentBatch
+        edtBio.setText(currentBio)
+        tvBioCounter.text = "${currentBio.length}/150"
+
+        selectedFacultyIndex = faculties.indexOf(currentFaculty).let { if (it >= 0) it else 0 }
+        selectedBatchIndex = batches.indexOf(currentBatch).let { if (it >= 0) it else 0 }
     }
 
     private fun setupListeners() {
@@ -132,7 +150,7 @@ class EditStudentProfileActivity : AppCompatActivity() {
         tvChangeAvatarLabel.setOnClickListener(avatarClickListener)
 
         // Chọn Khoa / Viện
-        layoutFacultyPicker.setOnClickListener {
+        val openFacultyPicker = View.OnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Chọn Khoa / Viện trực thuộc")
                 .setSingleChoiceItems(faculties, selectedFacultyIndex) { dialog, which ->
@@ -143,9 +161,11 @@ class EditStudentProfileActivity : AppCompatActivity() {
                 .setNegativeButton("Đóng", null)
                 .show()
         }
+        layoutFacultyPicker.setOnClickListener(openFacultyPicker)
+        tvFaculty.setOnClickListener(openFacultyPicker)
 
         // Chọn Niên khóa
-        layoutBatchPicker.setOnClickListener {
+        val openBatchPicker = View.OnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Chọn Niên khóa")
                 .setSingleChoiceItems(batches, selectedBatchIndex) { dialog, which ->
@@ -156,6 +176,8 @@ class EditStudentProfileActivity : AppCompatActivity() {
                 .setNegativeButton("Đóng", null)
                 .show()
         }
+        layoutBatchPicker.setOnClickListener(openBatchPicker)
+        tvBatch.setOnClickListener(openBatchPicker)
 
         // Đếm ký tự Bio
         edtBio.addTextChangedListener(object : TextWatcher {
@@ -192,6 +214,8 @@ class EditStudentProfileActivity : AppCompatActivity() {
         btnSaveProfile.setOnClickListener {
             val fullName = edtFullName.text.toString().trim()
             val nickname = edtNickname.text.toString().trim()
+            val faculty = tvFaculty.text.toString().trim()
+            val batch = tvBatch.text.toString().trim()
             val bio = edtBio.text.toString().trim()
 
             if (fullName.isEmpty()) {
@@ -200,12 +224,22 @@ class EditStudentProfileActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // Gửi kết quả về cho ProfileFragment hoặc lưu local
+            // Lưu dữ liệu vào UserProfileManager để dùng xuyên suốt ứng dụng
+            UserProfileManager.saveProfile(
+                context = this,
+                fullName = fullName,
+                nickname = nickname,
+                faculty = faculty,
+                batch = batch,
+                bio = bio
+            )
+
+            // Gửi kết quả về cho ProfileFragment
             val resultIntent = Intent().apply {
                 putExtra("UPDATED_NAME", fullName)
                 putExtra("UPDATED_NICKNAME", nickname)
-                putExtra("UPDATED_FACULTY", tvFaculty.text.toString())
-                putExtra("UPDATED_BATCH", tvBatch.text.toString())
+                putExtra("UPDATED_FACULTY", faculty)
+                putExtra("UPDATED_BATCH", batch)
                 putExtra("UPDATED_BIO", bio)
             }
             setResult(Activity.RESULT_OK, resultIntent)

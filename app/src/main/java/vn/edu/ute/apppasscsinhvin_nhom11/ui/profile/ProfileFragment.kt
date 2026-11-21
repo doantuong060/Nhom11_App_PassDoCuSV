@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.UserProfileManager
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.FragmentProfileBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.admin.AdminStudentApprovalActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.help.HelpAndCommunityGuidelinesActivity
@@ -26,10 +27,8 @@ class ProfileFragment : Fragment() {
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            val updatedName = result.data?.getStringExtra("UPDATED_NAME")
-            if (!updatedName.isNullOrEmpty()) {
-                binding.tvProfileName.text = updatedName
-            }
+            loadUserProfile()
+            Toast.makeText(requireContext(), "✓ Đã cập nhật hồ sơ cá nhân", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -45,6 +44,7 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        loadUserProfile()
         updateFavoriteCount()
 
         // Quản lý bài đăng của tôi
@@ -198,15 +198,29 @@ class ProfileFragment : Fragment() {
             .show()
     }
 
-    private fun savePreferredAddress(address: String) {
-        val prefs = requireContext().getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
-        prefs.edit().putString("preferred_address", address).apply()
+    private fun loadUserProfile() {
+        val ctx = context ?: return
+        val name = UserProfileManager.getFullName(ctx)
+        val faculty = UserProfileManager.getFaculty(ctx)
+        val batch = UserProfileManager.getBatch(ctx)
+        val address = UserProfileManager.getPreferredAddress(ctx)
+
+        binding.tvProfileName.text = name
+        val shortBatch = batch.split(" ").firstOrNull() ?: batch
+        binding.tvProfileFaculty.text = "$faculty • $shortBatch"
         binding.tvProfilePreferredAddress.text = address
-        Toast.makeText(requireContext(), "✓ Đã cập nhật địa chỉ giao dịch ưu tiên: $address", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun savePreferredAddress(address: String) {
+        val ctx = requireContext()
+        UserProfileManager.savePreferredAddress(ctx, address)
+        binding.tvProfilePreferredAddress.text = address
+        Toast.makeText(ctx, "✓ Đã cập nhật địa chỉ giao dịch ưu tiên: $address", Toast.LENGTH_SHORT).show()
     }
 
     override fun onResume() {
         super.onResume()
+        loadUserProfile()
         updateFavoriteCount()
     }
 

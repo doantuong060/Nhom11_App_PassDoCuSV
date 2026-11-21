@@ -165,11 +165,21 @@
                             </LinearLayout>
 
                             <TextView
+                                android:id="@+id/tvProfileUniversity"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
                                 android:text="Đại học Bách khoa – ĐH Đà Nẵng"
                                 android:textColor="#3D4A42"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:id="@+id/tvProfileFaculty"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Khoa Công nghệ Thông tin • K66"
+                                android:textColor="#6D7A71"
                                 android:textSize="12sp" />
 
                             <!-- Verified Badge Pill -->
