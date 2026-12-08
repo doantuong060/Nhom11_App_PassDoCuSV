@@ -320,6 +320,7 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tvComboSavingBadge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
@@ -333,6 +334,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvComboTimeSchool"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
@@ -344,6 +346,7 @@
 
             <!-- CARD: TRONG COMBO CÓ GÌ -->
             <LinearLayout
+                android:id="@+id/containerComboDetailItems"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -368,6 +371,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvComboCountBadge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
@@ -663,6 +667,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvComboDescription"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -744,6 +749,7 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/tvComboLocationMain"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:includeFontPadding="false"
@@ -753,6 +759,7 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvComboLocationSub"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -849,6 +856,7 @@
                             android:layout_height="44dp">
 
                             <com.google.android.material.imageview.ShapeableImageView
+                                android:id="@+id/ivComboSellerAvatar"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:scaleType="centerCrop"
@@ -856,6 +864,7 @@
                                 app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
 
                             <ImageView
+                                android:id="@+id/ivComboSellerVerified"
                                 android:layout_width="14dp"
                                 android:layout_height="14dp"
                                 android:layout_gravity="bottom|end"
@@ -875,6 +884,7 @@
                                 android:orientation="horizontal">
 
                                 <TextView
+                                    android:id="@+id/tvComboSellerName"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:includeFontPadding="false"
@@ -884,6 +894,7 @@
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@+id/tvComboSellerBadge"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="6dp"
@@ -898,6 +909,7 @@
                             </LinearLayout>
 
                             <TextView
+                                android:id="@+id/tvComboSellerSchool"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
@@ -907,6 +919,7 @@
                                 android:textSize="11sp" />
 
                             <TextView
+                                android:id="@+id/tvComboSellerRating"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"

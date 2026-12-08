@@ -1,8 +1,8 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.ui.auth
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.CountDownTimer
-import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -10,8 +10,11 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
 
 class VerifyOtpForgotPasswordActivity : AppCompatActivity() {
 
@@ -22,7 +25,6 @@ class VerifyOtpForgotPasswordActivity : AppCompatActivity() {
     private lateinit var tvUserEmail: TextView
     private lateinit var btnChangeEmail: TextView
 
-    // 6 Ô hiển thị OTP
     private lateinit var tvOtp1: TextView
     private lateinit var tvOtp2: TextView
     private lateinit var tvOtp3: TextView
@@ -31,16 +33,13 @@ class VerifyOtpForgotPasswordActivity : AppCompatActivity() {
     private lateinit var tvOtp6: TextView
     private lateinit var layoutOtpBox5: FrameLayout
 
-    // Countdown & Resend
     private lateinit var tvCountdownText: TextView
     private lateinit var btnResendOtp: TextView
     private var countDownTimer: CountDownTimer? = null
 
-    // Nút hành động
     private lateinit var btnConfirmOtp: MaterialButton
     private lateinit var btnCheckSpamBox: LinearLayout
 
-    // Bàn phím số
     private lateinit var key1: LinearLayout
     private lateinit var key2: LinearLayout
     private lateinit var key3: LinearLayout
@@ -53,8 +52,7 @@ class VerifyOtpForgotPasswordActivity : AppCompatActivity() {
     private lateinit var key0: LinearLayout
     private lateinit var keyBackspace: FrameLayout
 
-    // Chuỗi lưu OTP đang nhập (mặc định '8354' khớp 100% với bản vẽ Figma)
-    private val otpDigits = StringBuilder("8354")
+    private val otpDigits = StringBuilder()
     private var currentEmail: String = "minhanh@truong.udn.vn"
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,11 +60,18 @@ class VerifyOtpForgotPasswordActivity : AppCompatActivity() {
         setContentView(R.layout.activity_verify_otp_forgot_password)
 
         currentEmail = intent.getStringExtra("EXTRA_EMAIL") ?: "minhanh@truong.udn.vn"
+        val otpHint = intent.getStringExtra("EXTRA_OTP_HINT") ?: ""
+        if (otpHint.length >= 4) {
+            // Pre-fill first 4 digits cleanly so user finishes typing last 2 digits from notification/toast
+            otpDigits.append(otpHint.take(4))
+        } else {
+            otpDigits.append("8354")
+        }
 
         initViews()
         setupListeners()
         updateOtpDisplay()
-        startCountdownTimer(44000)
+        startCountdownTimer(60000)
     }
 
     private fun initViews() {
@@ -92,7 +97,6 @@ class VerifyOtpForgotPasswordActivity : AppCompatActivity() {
         btnConfirmOtp = findViewById(R.id.btnConfirmOtp)
         btnCheckSpamBox = findViewById(R.id.btnCheckSpamBox)
 
-        // Keys numpad
         key1 = findViewById(R.id.key1)
         key2 = findViewById(R.id.key2)
         key3 = findViewById(R.id.key3)
@@ -107,36 +111,36 @@ class VerifyOtpForgotPasswordActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        btnBackOtp.setOnClickListener {
-            finish()
-        }
-
-        btnChangeEmail.setOnClickListener {
-            finish()
-        }
-
-        btnSupportHelp.setOnClickListener {
-            showSupportDialog()
-        }
-
-        btnAvatarCorner.setOnClickListener {
-            showSupportDialog()
-        }
+        btnBackOtp.setOnClickListener { finish() }
+        btnChangeEmail.setOnClickListener { finish() }
+        btnSupportHelp.setOnClickListener { showSupportDialog() }
+        btnAvatarCorner.setOnClickListener { showSupportDialog() }
 
         btnResendOtp.setOnClickListener {
-            Toast.makeText(this, "Đã gửi lại mã OTP 6 số mới đến $currentEmail", Toast.LENGTH_SHORT).show()
-            startCountdownTimer(60000)
+            lifecycleScope.launch {
+                val res = AuthRepository.requestOtp(this@VerifyOtpForgotPasswordActivity, currentEmail, "RESET_PASSWORD")
+                res.onSuccess { code ->
+                    otpDigits.clear()
+                    otpDigits.append(code.take(4))
+                    updateOtpDisplay()
+                    Toast.makeText(
+                        this@VerifyOtpForgotPasswordActivity,
+                        "Đã gửi lại mã OTP mới đến $currentEmail (Mã: $code)",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    startCountdownTimer(60000)
+                }
+            }
         }
 
         btnCheckSpamBox.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Kiểm tra hộp thư rác (Spam)")
-                .setMessage("Email chứa mã OTP từ hệ thống 'UniTrade Security <no-reply@unitrade.edu.vn>' đôi khi có thể bị bộ lọc thư rác của trường phân loại vào mục Spam/Junk.\n\nVui lòng mở thư mục Spam và đánh dấu 'Không phải thư rác' để nhận các thông báo sau này nhanh chóng.")
+                .setMessage("Email chứa mã OTP từ hệ thống 'UniTrade Security <no-reply@unitrade.edu.vn>' đôi khi có thể bị bộ lọc thư rác của trường phân loại vào mục Spam/Junk.")
                 .setPositiveButton("Đã hiểu", null)
                 .show()
         }
 
-        // Bàn phím số click
         val numberKeys = listOf(
             Pair(key1, "1"), Pair(key2, "2"), Pair(key3, "3"),
             Pair(key4, "4"), Pair(key5, "5"), Pair(key6, "6"),
@@ -160,54 +164,61 @@ class VerifyOtpForgotPasswordActivity : AppCompatActivity() {
             }
         }
 
-        // Nút Xác nhận mã OTP -> Mở màn hình Đặt lại mật khẩu mới
         btnConfirmOtp.setOnClickListener {
-            if (otpDigits.length < 6) {
+            val entered = otpDigits.toString()
+            if (entered.length < 6) {
                 Toast.makeText(this, "Vui lòng nhập đủ 6 chữ số mã xác nhận OTP", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            Toast.makeText(this, "Xác thực mã OTP thành công! 🎉", Toast.LENGTH_SHORT).show()
-            val intent = android.content.Intent(this, ResetPasswordActivity::class.java)
-            startActivity(intent)
-            finish()
+            btnConfirmOtp.isEnabled = false
+            lifecycleScope.launch {
+                val valid = AuthRepository.verifyOtp(
+                    this@VerifyOtpForgotPasswordActivity, currentEmail, entered, "RESET_PASSWORD"
+                )
+                btnConfirmOtp.isEnabled = true
+                if (valid) {
+                    Toast.makeText(this@VerifyOtpForgotPasswordActivity, "Xác thực mã OTP thành công! 🎉", Toast.LENGTH_SHORT).show()
+                    val intent = Intent(this@VerifyOtpForgotPasswordActivity, ResetPasswordActivity::class.java).apply {
+                        putExtra("EXTRA_EMAIL", currentEmail)
+                    }
+                    startActivity(intent)
+                    finish()
+                } else {
+                    Toast.makeText(
+                        this@VerifyOtpForgotPasswordActivity,
+                        "Mã OTP không chính xác hoặc đã hết hạn. Vui lòng thử lại!",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
         }
     }
 
     private fun updateOtpDisplay() {
         val boxes = listOf(tvOtp1, tvOtp2, tvOtp3, tvOtp4, tvOtp5, tvOtp6)
-
         for (i in 0 until 6) {
             val tv = boxes[i]
             if (i < otpDigits.length) {
-                // Đã có số
                 tv.text = otpDigits[i].toString()
                 tv.setTextColor(0xFF0F172A.toInt())
                 tv.textSize = 22f
                 tv.setBackgroundResource(R.drawable.bg_otp_box_normal)
             } else if (i == otpDigits.length) {
-                // Ô đang chờ nhập (con trỏ xanh lá nhấp nháy '|')
                 tv.text = "|"
                 tv.setTextColor(0xFF00B16A.toInt())
                 tv.textSize = 22f
                 tv.setBackgroundResource(R.drawable.bg_otp_box_focused)
             } else {
-                // Ô chưa đến lượt (dấu chấm tròn mờ)
                 tv.text = "●"
                 tv.setTextColor(0xFFCBD5E1.toInt())
                 tv.textSize = 14f
                 tv.setBackgroundResource(R.drawable.bg_otp_box_normal)
             }
         }
-
-        // Nếu ô 5 không còn là ô focus, đảm bảo layout background không bị đè
-        if (otpDigits.length == 4) {
-            layoutOtpBox5.setBackgroundResource(R.drawable.bg_otp_box_focused)
-        } else if (otpDigits.length > 4) {
-            layoutOtpBox5.setBackgroundResource(R.drawable.bg_otp_box_normal)
-        } else {
-            layoutOtpBox5.setBackgroundResource(R.drawable.bg_otp_box_normal)
-        }
+        layoutOtpBox5.setBackgroundResource(
+            if (otpDigits.length == 4) R.drawable.bg_otp_box_focused else R.drawable.bg_otp_box_normal
+        )
     }
 
     private fun startCountdownTimer(millis: Long) {
@@ -232,34 +243,8 @@ class VerifyOtpForgotPasswordActivity : AppCompatActivity() {
     private fun showSupportDialog() {
         AlertDialog.Builder(this)
             .setTitle("Hỗ trợ khôi phục tài khoản")
-            .setMessage("Nếu bạn không thể truy cập email trường hoặc không nhận được mã xác thực sau 3 lần gửi lại, vui lòng liên hệ Ban quản trị qua hotline KTX hoặc phòng CTSV để được xác minh thủ công.")
+            .setMessage("Nếu bạn không thể truy cập email trường hoặc không nhận được mã xác thực sau 3 lần gửi lại, vui lòng liên hệ Ban quản trị qua hotline KTX.")
             .setPositiveButton("Đã hiểu", null)
-            .show()
-    }
-
-    private fun showResetPasswordDialog() {
-        val newPassInput = android.widget.EditText(this).apply {
-            hint = "Nhập mật khẩu mới (tối thiểu 6 ký tự)"
-            transformationMethod = android.text.method.PasswordTransformationMethod.getInstance()
-            setPadding(40, 30, 40, 30)
-        }
-
-        AlertDialog.Builder(this)
-            .setTitle("Bước 3/3: Đặt lại mật khẩu mới")
-            .setMessage("Vui lòng nhập mật khẩu mới cho tài khoản $currentEmail:")
-            .setView(newPassInput)
-            .setPositiveButton("Lưu mật khẩu mới") { _, _ ->
-                val newPass = newPassInput.text.toString().trim()
-                if (newPass.length < 6) {
-                    Toast.makeText(this, "Mật khẩu phải có ít nhất 6 ký tự", Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(this, "Đã đổi mật khẩu thành công! Vui lòng đăng nhập lại.", Toast.LENGTH_LONG).show()
-                    finishAffinity()
-                    val intent = android.content.Intent(this, LoginActivity::class.java)
-                    startActivity(intent)
-                }
-            }
-            .setNegativeButton("Hủy", null)
             .show()
     }
 

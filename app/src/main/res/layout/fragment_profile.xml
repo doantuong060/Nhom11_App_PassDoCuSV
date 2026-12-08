@@ -203,6 +203,7 @@
                                     android:src="@drawable/ic_profile_verified" />
 
                                 <TextView
+                                    android:id="@+id/tvProfileVerifiedLabel"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="Đã xác minh sinh viên"
@@ -274,6 +275,7 @@
                                 android:orientation="horizontal">
 
                                 <TextView
+                                    android:id="@+id/tvBentoRatingValue"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="4.8 "
@@ -290,6 +292,7 @@
                             </LinearLayout>
 
                             <TextView
+                                android:id="@+id/tvBentoRatingCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="24 lượt đánh giá"
@@ -343,6 +346,7 @@
                             android:orientation="vertical">
 
                             <TextView
+                                android:id="@+id/tvBentoListingsCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="12"
@@ -403,6 +407,7 @@
                             android:orientation="vertical">
 
                             <TextView
+                                android:id="@+id/tvBentoFeedbackRate"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="98%"
@@ -463,6 +468,7 @@
                             android:orientation="vertical">
 
                             <TextView
+                                android:id="@+id/tvBentoResponseSpeed"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="~30 phút"
@@ -520,6 +526,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvGreenCo2Saved"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
@@ -548,6 +555,7 @@
                         android:textSize="10sp" />
 
                     <TextView
+                        android:id="@+id/tvGreenTradedCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="8 đồ dùng"
@@ -655,6 +663,7 @@
                                 android:textSize="13sp" />
 
                             <TextView
+                                android:id="@+id/tvMenuListingsSubtitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="1dp"
@@ -665,6 +674,7 @@
 
                         <!-- Red Badge -->
                         <TextView
+                            android:id="@+id/tvMenuListingsBadge"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"
@@ -793,6 +803,7 @@
                                 android:textSize="13sp" />
 
                             <TextView
+                                android:id="@+id/tvMenuDemandsCombosSubtitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="1dp"
@@ -846,6 +857,7 @@
                                 android:textSize="13sp" />
 
                             <TextView
+                                android:id="@+id/tvMenuReviewsSubtitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="1dp"
@@ -899,6 +911,7 @@
                                 android:textSize="13sp" />
 
                             <TextView
+                                android:id="@+id/tvMenuVerifySubtitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="1dp"
@@ -908,6 +921,7 @@
                         </LinearLayout>
 
                         <TextView
+                            android:id="@+id/tvMenuVerifyBadge"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="8dp"

@@ -12,11 +12,16 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.addTextChangedListener
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.adapter.ProductAdapter
+import vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager
 import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivitySearchResultsBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.model.Product
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity
@@ -29,11 +34,13 @@ class SearchResultsActivity : AppCompatActivity() {
     private var isGridView = true
 
     // Active filters
-    private var activePriceRange: String? = "50k – 500k"
-    private var activeCondition: String? = "Tốt"
-    private var activeCampus: String? = "KTX Khu A"
+    private var activePriceRange: String? = null
+    private var activeCondition: String? = null
+    private var activeCampus: String? = null
+    private var activeCategoryId: String? = null
     private var activeVerifiedOnly: Boolean = false
     private var currentSortOption: String = "Phù hợp nhất"
+    private var searchRequestSeq = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,15 +54,46 @@ class SearchResultsActivity : AppCompatActivity() {
             insets
         }
 
-        val query = intent.getStringExtra(EXTRA_QUERY) ?: "giáo trình C++"
+        val query = intent.getStringExtra(EXTRA_QUERY) ?: ""
+        activePriceRange = intent.getStringExtra(EXTRA_PRICE)
+        activeCondition = intent.getStringExtra(EXTRA_CONDITION)
+        activeCampus = intent.getStringExtra(EXTRA_CAMPUS)
+        activeCategoryId = intent.getStringExtra(EXTRA_CATEGORY_ID)
+        activeVerifiedOnly = intent.getBooleanExtra(EXTRA_VERIFIED_ONLY, false)
+
         binding.etResultsQuery.setText(query)
+        binding.btnClearQuery.visibility = if (query.isEmpty()) View.GONE else View.VISIBLE
 
         setupResultsGrid()
+        syncFilterChipViews()
         setupFilterChips()
         setupClickEvents()
 
         // Initial filter & display
         filterAndDisplayResults()
+    }
+
+    private fun syncFilterChipViews() {
+        if (activePriceRange != null) {
+            binding.chipFilterPrice.visibility = View.VISIBLE
+            binding.tvFilterPriceText.text = activePriceRange
+        } else {
+            binding.chipFilterPrice.visibility = View.GONE
+        }
+
+        if (activeCondition != null) {
+            binding.chipFilterCondition.visibility = View.VISIBLE
+            binding.tvFilterConditionText.text = activeCondition
+        } else {
+            binding.chipFilterCondition.visibility = View.GONE
+        }
+
+        if (activeCampus != null) {
+            binding.chipFilterLocation.visibility = View.VISIBLE
+            binding.tvFilterLocationText.text = activeCampus
+        } else {
+            binding.chipFilterLocation.visibility = View.GONE
+        }
     }
 
     private fun setupResultsGrid() {
@@ -89,15 +127,7 @@ class SearchResultsActivity : AppCompatActivity() {
 
     private fun filterAndDisplayResults() {
         val query = binding.etResultsQuery.text.toString().trim()
-
-        val results = ProductRepository.searchProducts(
-            query = query,
-            priceRange = activePriceRange,
-            condition = activeCondition,
-            campus = activeCampus,
-            verifiedOnly = activeVerifiedOnly,
-            sortOption = currentSortOption
-        )
+        val reqId = ++searchRequestSeq
 
         // Calculate active filter count
         var filterCount = 0
@@ -113,9 +143,7 @@ class SearchResultsActivity : AppCompatActivity() {
             binding.tvFilterBadgeCount.visibility = View.GONE
         }
 
-        // Update total count & dynamic category label
-        binding.tvResultsTotalCount.text = results.size.toString()
-        val normQuery = ProductRepository.normalize(query)
+        val normQuery = SecurityUtils.normalizeText(query)
         binding.tvResultsCategory.text = when {
             normQuery.contains("casio") || normQuery.contains("may tinh") -> "máy tính sinh viên"
             normQuery.contains("c++") || normQuery.contains("giao trinh") || normQuery.contains("sach") -> "giáo trình sinh viên"
@@ -130,16 +158,30 @@ class SearchResultsActivity : AppCompatActivity() {
             else -> "sản phẩm phù hợp"
         }
 
-        // Handle empty vs non-empty states
-        if (results.isEmpty()) {
-            binding.rvSearchResultsGrid.visibility = View.GONE
-            binding.cardHelpfulFallback.visibility = View.VISIBLE
-        } else {
-            binding.rvSearchResultsGrid.visibility = View.VISIBLE
-            binding.cardHelpfulFallback.visibility = View.GONE
-        }
+        lifecycleScope.launch {
+            FavoriteManager.refreshFromDb(this@SearchResultsActivity)
+            val results = ProductRepository.searchProductsFromDb(
+                context = this@SearchResultsActivity,
+                query = query,
+                priceRange = activePriceRange,
+                condition = activeCondition,
+                campus = activeCampus,
+                categoryId = activeCategoryId,
+                verifiedOnly = activeVerifiedOnly,
+                sortOption = currentSortOption
+            )
+            if (reqId != searchRequestSeq) return@launch
 
-        productAdapter.updateData(results)
+            binding.tvResultsTotalCount.text = results.size.toString()
+            if (results.isEmpty()) {
+                binding.rvSearchResultsGrid.visibility = View.GONE
+                binding.cardHelpfulFallback.visibility = View.VISIBLE
+            } else {
+                binding.rvSearchResultsGrid.visibility = View.VISIBLE
+                binding.cardHelpfulFallback.visibility = View.GONE
+            }
+            productAdapter.updateData(results)
+        }
     }
 
     private fun setupFilterChips() {
@@ -251,6 +293,12 @@ class SearchResultsActivity : AppCompatActivity() {
 
         binding.etResultsQuery.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                val q = binding.etResultsQuery.text.toString().trim()
+                if (q.isNotEmpty()) {
+                    lifecycleScope.launch {
+                        EngagementRepository.saveSearchQuery(this@SearchResultsActivity, q)
+                    }
+                }
                 filterAndDisplayResults()
                 val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
                 imm?.hideSoftInputFromWindow(binding.etResultsQuery.windowToken, 0)
@@ -293,12 +341,15 @@ class SearchResultsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (::productAdapter.isInitialized) {
-            productAdapter.notifyDataSetChanged()
-        }
+        filterAndDisplayResults()
     }
 
     companion object {
         const val EXTRA_QUERY = "extra_query"
+        const val EXTRA_PRICE = "extra_price"
+        const val EXTRA_CONDITION = "extra_condition"
+        const val EXTRA_CAMPUS = "extra_campus"
+        const val EXTRA_VERIFIED_ONLY = "extra_verified_only"
+        const val EXTRA_CATEGORY_ID = "extra_category_id"
     }
 }

@@ -2,28 +2,24 @@ package vn.edu.ute.apppasscsinhvin_nhom11.ui.combo
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityCreateComboStep3Binding
+import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemComboDetailRowBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.listings.MyListingsActivity
 
-/**
- * Tạo combo - Bước 3/3: Xem trước
- * Thiết kế chuẩn 100% Figma (Chế độ xem trước của người mua):
- * - Stepper tiến trình hoàn thành cả 3 bước
- * - Banner thông báo kiểm duyệt bài đăng bởi AI hoặc BQT sinh viên
- * - Card Hero lớn với ảnh thật, giá ưu đãi 250k (gốc 340k), huy hiệu tiết kiệm 90k
- * - Danh sách chi tiết 3 món trong gói (kèm tag tình trạng và ghi chú Không bán lẻ)
- * - Mô tả thực tế từ người bán
- * - Điểm hẹn an toàn đã chọn (Căng tin KTX, Thư viện) + Lưu ý không cọc
- * - Card thông tin người bán kèm uy tín 4.9 sao
- * - 2 Nút thao tác Prototype: Sửa thông tin & Gửi duyệt combo
- */
 class CreateComboStep3Activity : AppCompatActivity() {
 
     private lateinit var binding: ActivityCreateComboStep3Binding
@@ -41,18 +37,70 @@ class CreateComboStep3Activity : AppCompatActivity() {
             insets
         }
 
+        bindPreviewFromDraft()
         setupToolbar()
         setupHeroInteractions()
         setupBottomActions()
     }
 
-    private fun setupToolbar() {
-        binding.btnBack.setOnClickListener {
-            finish()
+    private fun bindPreviewFromDraft() {
+        val draft = ProductRepository.currentComboDraft
+        val count = draft.items.size.coerceAtLeast(2)
+        binding.tvComboHeroTitle.text = draft.title.ifBlank { "Combo sinh viên UniTrade" }
+        binding.tvComboHeroPrice.text = SecurityUtils.formatVnd(draft.comboPrice)
+        binding.tvComboHeroRetailPrice.text = SecurityUtils.formatVnd(draft.estimatedRetailPrice)
+        val savings = (draft.estimatedRetailPrice - draft.comboPrice).coerceAtLeast(0L)
+        binding.tvPreviewComboBadge.text = "📦 Combo $count món"
+        binding.tvPreviewSavingsBadge.text = "Tiết kiệm ${SecurityUtils.formatVnd(savings)}"
+        binding.tvPreviewItemsHeading.text = "Bao gồm $count món trong gói"
+        binding.tvPreviewDescription.text = draft.description.ifBlank {
+            "Trọn bộ $count món đồ sinh viên còn sử dụng tốt, ưu tiên giao dịch trực tiếp trong khuôn viên trường."
+        }
+        binding.tvPreviewMeetupSpots.text = draft.meetingSpots.joinToString(", ")
+
+        if (draft.items.isNotEmpty()) {
+            binding.ivComboHero.setImageResource(
+                DrawableResolver.resolveDrawableId(this, draft.items.first().imageResName)
+            )
+            // Keep heading row at index 0, replace static item rows at index >= 1
+            while (binding.containerPreviewItemsList.childCount > 1) {
+                binding.containerPreviewItemsList.removeViewAt(1)
+            }
+            for (item in draft.items) {
+                val row = ItemComboDetailRowBinding.inflate(
+                    LayoutInflater.from(this),
+                    binding.containerPreviewItemsList,
+                    false
+                )
+                row.ivComboItemThumb.setImageResource(DrawableResolver.resolveDrawableId(this, item.imageResName))
+                row.tvComboItemTitle.text = item.itemTitle
+                row.tvComboItemCondition.text = item.itemCondition
+                row.tvComboItemSub.text = "Không bán lẻ"
+                binding.containerPreviewItemsList.addView(row.root)
+            }
         }
 
+        lifecycleScope.launch {
+            val user = AuthRepository.getCurrentUser(this@CreateComboStep3Activity)
+            if (user != null) {
+                binding.tvPreviewMeetupSchool.text = user.university
+            }
+        }
+    }
+
+    private fun setupToolbar() {
+        binding.btnBack.setOnClickListener { finish() }
+
         binding.btnSaveDraft.setOnClickListener {
-            Toast.makeText(this, "💾 Đã lưu nháp Combo vào tài khoản!", Toast.LENGTH_SHORT).show()
+            lifecycleScope.launch {
+                val saved = ProductRepository.submitComboDraft(
+                    this@CreateComboStep3Activity,
+                    ProductRepository.currentComboDraft,
+                    asDraft = true
+                )
+                ProductRepository.currentComboDraft = ProductRepository.currentComboDraft.copy(id = saved.id)
+                Toast.makeText(this@CreateComboStep3Activity, "💾 Đã lưu nháp Combo vào tài khoản!", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -62,51 +110,53 @@ class CreateComboStep3Activity : AppCompatActivity() {
         }
 
         binding.layoutSellerAvatar.setOnClickListener {
-            Toast.makeText(this, "👤 Hồ sơ sinh viên: Lê Minh Anh (4.9 ★)", Toast.LENGTH_SHORT).show()
+            lifecycleScope.launch {
+                val user = AuthRepository.getCurrentUser(this@CreateComboStep3Activity)
+                Toast.makeText(
+                    this@CreateComboStep3Activity,
+                    "👤 ${user?.fullName ?: "Lê Minh Anh"} (${user?.ratingAvg ?: 4.8} ★)",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
 
     private fun setupBottomActions() {
-        // Nút Sửa thông tin: quay lại Bước 2
-        binding.btnEditInfo.setOnClickListener {
-            finish()
-        }
+        binding.btnEditInfo.setOnClickListener { finish() }
 
-        // Nút Gửi duyệt combo: Chuyển sang màn hình Đã gửi duyệt combo
         binding.btnSubmitCombo.setOnClickListener {
-            CreateComboStep1Activity.instance?.finish()
-            CreateComboStep2Activity.instance?.finish()
-            val intent = Intent(this, ComboSubmittedSuccessActivity::class.java)
-            startActivity(intent)
-            finish()
+            binding.btnSubmitCombo.isEnabled = false
+            lifecycleScope.launch {
+                val created = ProductRepository.submitComboDraft(
+                    this@CreateComboStep3Activity,
+                    ProductRepository.currentComboDraft,
+                    asDraft = false
+                )
+                CreateComboStep1Activity.instance?.finish()
+                CreateComboStep2Activity.instance?.finish()
+                val intent = Intent(this@CreateComboStep3Activity, ComboSubmittedSuccessActivity::class.java).apply {
+                    putExtra(ComboSubmittedSuccessActivity.EXTRA_COMBO_ID, created.id)
+                }
+                startActivity(intent)
+                finish()
+            }
         }
     }
 
     private fun showSubmissionSuccessDialog() {
-        val builder = AlertDialog.Builder(this)
-        builder.setTitle("🎉 Đã gửi duyệt combo!")
-        builder.setMessage(
-            "Bài đăng '${binding.tvComboHeroTitle.text}' đã được gửi đến ban quản trị.\n\n" +
-            "Hệ thống sẽ phê duyệt tự động trong 5-10 phút. Bạn có thể theo dõi trong Quản lý bài đăng."
-        )
-        builder.setCancelable(false)
-
-        builder.setPositiveButton("Về trang chủ") { dialog, _ ->
-            dialog.dismiss()
-            val intent = Intent(this, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+        AlertDialog.Builder(this)
+            .setTitle("🎉 Đã gửi duyệt combo!")
+            .setMessage("Bài đăng '${binding.tvComboHeroTitle.text}' đã được lưu vào hệ thống.")
+            .setPositiveButton("Về trang chủ") { _, _ ->
+                startActivity(Intent(this, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+                })
+                finish()
             }
-            startActivity(intent)
-            finish()
-        }
-
-        builder.setNegativeButton("Quản lý bài đăng") { dialog, _ ->
-            dialog.dismiss()
-            val intent = Intent(this, MyListingsActivity::class.java)
-            startActivity(intent)
-            finish()
-        }
-
-        builder.show()
+            .setNegativeButton("Quản lý bài đăng") { _, _ ->
+                startActivity(Intent(this, MyListingsActivity::class.java))
+                finish()
+            }
+            .show()
     }
 }

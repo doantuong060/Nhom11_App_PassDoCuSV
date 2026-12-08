@@ -363,6 +363,7 @@
                             android:orientation="horizontal">
 
                             <TextView
+                                android:id="@+id/tvPreviewComboBadge"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:background="@drawable/bg_white_pill"
@@ -377,6 +378,7 @@
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/tvPreviewSavingsBadge"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="8dp"
@@ -512,6 +514,7 @@
                 app:strokeWidth="1dp">
 
                 <LinearLayout
+                    android:id="@+id/containerPreviewItemsList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -535,6 +538,7 @@
                                 android:src="@drawable/ic_box_package" />
 
                             <TextView
+                                android:id="@+id/tvPreviewItemsHeading"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="8dp"
@@ -898,6 +902,7 @@
                             android:orientation="vertical">
 
                             <TextView
+                                android:id="@+id/tvPreviewMeetupSpots"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:includeFontPadding="false"
@@ -907,6 +912,7 @@
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/tvPreviewMeetupSchool"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"

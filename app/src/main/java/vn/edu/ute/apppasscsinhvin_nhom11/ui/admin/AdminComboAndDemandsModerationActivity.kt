@@ -3,6 +3,7 @@ package vn.edu.ute.apppasscsinhvin_nhom11.ui.admin
 import android.content.Intent
 import android.graphics.Paint
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -13,6 +14,17 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.UniTradeDatabase
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchInActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AdminComboModerationDisplay
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AdminDemandModerationDisplay
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository
+import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemAdminComboModerationBinding
+import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemAdminDemandModerationBinding
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.ComboDetailActiveActivity
+import java.text.NumberFormat
+import java.util.Locale
 
 class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
 
@@ -29,22 +41,16 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
 
     private lateinit var tvAdminPendingCount: TextView
 
+    private lateinit var containerDynamicAdminCombos: LinearLayout
+    private lateinit var sectionDemandModerationHeader: View
+    private lateinit var tvAdminDemandAiCount: TextView
+    private lateinit var tvAdminDemandSubNote: View
+    private lateinit var containerDynamicAdminDemands: LinearLayout
+    private lateinit var layoutAdminEmptyState: LinearLayout
+
     private lateinit var cardComboReview1: LinearLayout
-    private lateinit var tvOldPriceCombo1: TextView
-    private lateinit var btnInspectEachItem: TextView
-    private lateinit var btnEditCombo1: MaterialButton
-    private lateinit var btnApproveCombo1: MaterialButton
-    private lateinit var btnDeleteCombo1: FrameLayout
-
     private lateinit var cardComboReview2: LinearLayout
-    private lateinit var btnEditCombo2: MaterialButton
-    private lateinit var btnApproveCombo2: MaterialButton
-    private lateinit var btnDeleteCombo2: FrameLayout
-
     private lateinit var cardDemandViolation: LinearLayout
-    private lateinit var btnKeepDemand: MaterialButton
-    private lateinit var btnHideDemand: MaterialButton
-    private lateinit var btnWarnDemand: MaterialButton
 
     private lateinit var btnRefreshAdminList: MaterialButton
 
@@ -55,12 +61,23 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
     private lateinit var adminNavReport: LinearLayout
     private lateinit var adminNavSystem: LinearLayout
 
+    private var currentFilterMode: String = "PENDING" // PENDING | AI_FLAGGED | PROCESSED
+    private var showCombosSection: Boolean = true
+    private var loadSeq: Int = 0
+    private val currencyFormat = NumberFormat.getInstance(Locale("vi", "VN"))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_admin_combo_and_demands_moderation)
 
         initViews()
         setupListeners()
+        loadModerationQueue()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadModerationQueue()
     }
 
     private fun initViews() {
@@ -77,23 +94,19 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
 
         tvAdminPendingCount = findViewById(R.id.tvAdminPendingCount)
 
+        containerDynamicAdminCombos = findViewById(R.id.containerDynamicAdminCombos)
+        sectionDemandModerationHeader = findViewById(R.id.sectionDemandModerationHeader)
+        tvAdminDemandAiCount = findViewById(R.id.tvAdminDemandAiCount)
+        tvAdminDemandSubNote = findViewById(R.id.tvAdminDemandSubNote)
+        containerDynamicAdminDemands = findViewById(R.id.containerDynamicAdminDemands)
+        layoutAdminEmptyState = findViewById(R.id.layoutAdminEmptyState)
+
         cardComboReview1 = findViewById(R.id.cardComboReview1)
-        tvOldPriceCombo1 = findViewById(R.id.tvOldPriceCombo1)
-        tvOldPriceCombo1.paintFlags = tvOldPriceCombo1.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-        btnInspectEachItem = findViewById(R.id.btnInspectEachItem)
-        btnEditCombo1 = findViewById(R.id.btnEditCombo1)
-        btnApproveCombo1 = findViewById(R.id.btnApproveCombo1)
-        btnDeleteCombo1 = findViewById(R.id.btnDeleteCombo1)
-
         cardComboReview2 = findViewById(R.id.cardComboReview2)
-        btnEditCombo2 = findViewById(R.id.btnEditCombo2)
-        btnApproveCombo2 = findViewById(R.id.btnApproveCombo2)
-        btnDeleteCombo2 = findViewById(R.id.btnDeleteCombo2)
-
         cardDemandViolation = findViewById(R.id.cardDemandViolation)
-        btnKeepDemand = findViewById(R.id.btnKeepDemand)
-        btnHideDemand = findViewById(R.id.btnHideDemand)
-        btnWarnDemand = findViewById(R.id.btnWarnDemand)
+        cardComboReview1.visibility = View.GONE
+        cardComboReview2.visibility = View.GONE
+        cardDemandViolation.visibility = View.GONE
 
         btnRefreshAdminList = findViewById(R.id.btnRefreshAdminList)
 
@@ -110,170 +123,457 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
         }
 
         btnAdminNotif.setOnClickListener {
-            Toast.makeText(this, "Thông báo ca trực QTV: 5 bài đăng và 12 combo mới cần duyệt.", Toast.LENGTH_SHORT).show()
+            launchInActivity(this) {
+                val db = UniTradeDatabase.getInstance(this@AdminComboAndDemandsModerationActivity)
+                val pendingSingles = db.catalogDao().countListingsByStatus("PENDING")
+                val (combos, demands) = EngagementRepository.getAdminComboAndDemandQueue(
+                    this@AdminComboAndDemandsModerationActivity
+                )
+                Toast.makeText(
+                    this@AdminComboAndDemandsModerationActivity,
+                    "Ca trực QTV: $pendingSingles bài chờ duyệt, ${combos.size} combo & ${demands.size} nhu cầu cần xử lý.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
 
         // Segmented Tabs
         tabAdminPost.setOnClickListener {
-            val intent = Intent(this, AdminListingModerationActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, AdminListingModerationActivity::class.java))
             finish()
         }
 
+        tabAdminCombo.setOnClickListener {
+            showCombosSection = true
+            updateSegmentedTabs(comboSelected = true)
+            loadModerationQueue()
+        }
+
         tabAdminDemand.setOnClickListener {
-            Toast.makeText(this, "Đang cuộn tới danh sách Nhu cầu cần xử lý...", Toast.LENGTH_SHORT).show()
-            cardDemandViolation.parent?.requestChildFocus(cardDemandViolation, cardDemandViolation)
+            showCombosSection = false
+            updateSegmentedTabs(comboSelected = false)
+            loadModerationQueue()
         }
 
         // Filter chips
         chipAdminPending.setOnClickListener {
+            currentFilterMode = "PENDING"
             selectAdminChip(chipAdminPending)
-            cardComboReview1.visibility = View.VISIBLE
-            cardComboReview2.visibility = View.VISIBLE
-            cardDemandViolation.visibility = View.VISIBLE
-            tvAdminPendingCount.text = "12 combo đang chờ duyệt"
+            loadModerationQueue()
         }
 
         chipAdminAiFlagged.setOnClickListener {
+            currentFilterMode = "AI_FLAGGED"
             selectAdminChip(chipAdminAiFlagged)
-            cardComboReview1.visibility = View.VISIBLE
-            cardComboReview2.visibility = View.GONE
-            cardDemandViolation.visibility = View.VISIBLE
-            tvAdminPendingCount.text = "5 mục nghi ngờ AI gắn cờ"
+            loadModerationQueue()
         }
 
         chipAdminProcessed.setOnClickListener {
+            currentFilterMode = "PROCESSED"
             selectAdminChip(chipAdminProcessed)
-            cardComboReview1.visibility = View.GONE
-            cardComboReview2.visibility = View.GONE
-            cardDemandViolation.visibility = View.GONE
-            tvAdminPendingCount.text = "Đã xử lý 8 mục trong ca trực"
-            Toast.makeText(this, "Hiển thị lịch sử các combo & nhu cầu đã xử lý hôm nay", Toast.LENGTH_SHORT).show()
-        }
-
-        // Combo 1 actions
-        btnInspectEachItem.setOnClickListener {
-            val items = arrayOf(
-                "Món 1: Giáo trình Giải tích 1 & 2 (Khá) - Hợp lệ",
-                "Món 2: Đèn LED chống cận (Tốt) - Hợp lệ",
-                "Món 3: Bàn gấp chân gỗ KTX (Tốt) - Hợp lệ",
-                "Món 4: Dao gọt hoa quả inox (20cm) - ⚠ VI PHẠM NỘI QUY KTX"
-            )
-            AlertDialog.Builder(this)
-                .setTitle("Kiểm tra 4 món trong Combo")
-                .setItems(items, null)
-                .setPositiveButton("Đóng", null)
-                .show()
-        }
-
-        btnEditCombo1.setOnClickListener {
-            showReasonDialog("Yêu cầu sửa combo: Trần Quốc Huy", "Món số 4 (dao gọt hoa quả cán kim loại dài 20cm) vi phạm quy định an toàn vật sắc nhọn KTX. Vui lòng gỡ món này để được duyệt.") { reason ->
-                cardComboReview1.visibility = View.GONE
-                Toast.makeText(this, "Đã gửi yêu cầu chỉnh sửa kèm lý do cho Trần Quốc Huy!", Toast.LENGTH_LONG).show()
-            }
-        }
-
-        btnApproveCombo1.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle("Cảnh báo AI")
-                .setMessage("Món số 4 có cờ cảnh báo vật sắc nhọn. Bạn có chắc chắn muốn bỏ qua cảnh báo và phê duyệt?")
-                .setPositiveButton("Vẫn phê duyệt") { _, _ ->
-                    cardComboReview1.visibility = View.GONE
-                    Toast.makeText(this, "✓ Đã phê duyệt combo thành công!", Toast.LENGTH_SHORT).show()
-                }
-                .setNegativeButton("Hủy", null)
-                .show()
-        }
-
-        btnDeleteCombo1.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle("Từ chối & Gỡ combo")
-                .setMessage("Bạn có chắc muốn từ chối bài đăng combo này do vi phạm nghiêm trọng quy chế KTX?")
-                .setPositiveButton("Gỡ bài") { _, _ ->
-                    cardComboReview1.visibility = View.GONE
-                    Toast.makeText(this, "Đã từ chối và gỡ bỏ combo vi phạm!", Toast.LENGTH_SHORT).show()
-                }
-                .setNegativeButton("Hủy", null)
-                .show()
-        }
-
-        // Combo 2 actions
-        btnEditCombo2.setOnClickListener {
-            showReasonDialog("Yêu cầu sửa combo: Lê Minh Anh", "Cần bổ sung thêm ảnh mặt sau của sách lập trình C.") {
-                cardComboReview2.visibility = View.GONE
-                Toast.makeText(this, "Đã gửi yêu cầu sửa cho Lê Minh Anh!", Toast.LENGTH_SHORT).show()
-            }
-        }
-
-        btnApproveCombo2.setOnClickListener {
-            cardComboReview2.visibility = View.GONE
-            Toast.makeText(this, "✓ Đã duyệt Combo 3 món tân sinh viên CNTT!", Toast.LENGTH_SHORT).show()
-        }
-
-        btnDeleteCombo2.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle("Xác nhận gỡ")
-                .setMessage("Gỡ bỏ combo của Lê Minh Anh?")
-                .setPositiveButton("Gỡ", { _, _ ->
-                    cardComboReview2.visibility = View.GONE
-                    Toast.makeText(this, "Đã gỡ bài đăng combo!", Toast.LENGTH_SHORT).show()
-                })
-                .setNegativeButton("Hủy", null)
-                .show()
-        }
-
-        // Section Nhu cầu
-        btnKeepDemand.setOnClickListener {
-            cardDemandViolation.visibility = View.GONE
-            Toast.makeText(this, "Đã giữ lại nhu cầu và bỏ cờ cảnh báo.", Toast.LENGTH_SHORT).show()
-        }
-
-        btnHideDemand.setOnClickListener {
-            cardDemandViolation.visibility = View.GONE
-            Toast.makeText(this, "Đã ẩn nhu cầu tìm mua khỏi bản tin công khai.", Toast.LENGTH_SHORT).show()
-        }
-
-        btnWarnDemand.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle("Gửi cảnh cáo sinh viên")
-                .setMessage("Gửi cảnh cáo vi phạm quy chế thi cử đến sinh viên Phạm Hoàng Đạt (ĐH Kinh tế Quốc dân) và đình chỉ đăng tin 7 ngày?")
-                .setPositiveButton("Xác nhận cảnh cáo") { _, _ ->
-                    cardDemandViolation.visibility = View.GONE
-                    Toast.makeText(this, "Đã gửi cảnh cáo vi phạm quy chế thi cử tới Phạm Hoàng Đạt!", Toast.LENGTH_LONG).show()
-                }
-                .setNegativeButton("Hủy", null)
-                .show()
+            loadModerationQueue()
         }
 
         // Refresh List
         btnRefreshAdminList.setOnClickListener {
-            cardComboReview1.visibility = View.VISIBLE
-            cardComboReview2.visibility = View.VISIBLE
-            cardDemandViolation.visibility = View.VISIBLE
-            tvAdminPendingCount.text = "12 combo đang chờ duyệt"
+            loadModerationQueue()
             Toast.makeText(this, "✓ Đã làm mới danh sách hàng chờ kiểm duyệt!", Toast.LENGTH_SHORT).show()
         }
 
         // Admin Bottom Navigation
         adminNavDashboard.setOnClickListener {
-            Toast.makeText(this, "Mở Bảng điều khiển Tổng quan QTV", Toast.LENGTH_SHORT).show()
+            finish()
         }
 
         adminNavModeration.setOnClickListener {
-            Toast.makeText(this, "Đang ở màn hình Kiểm duyệt combo & nhu cầu", Toast.LENGTH_SHORT).show()
+            loadModerationQueue()
         }
 
         adminNavStudent.setOnClickListener {
-            val intent = Intent(this, AdminStudentApprovalActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, AdminStudentApprovalActivity::class.java))
         }
 
         adminNavReport.setOnClickListener {
-            Toast.makeText(this, "Mở Báo cáo vi phạm & Khiếu nại", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, AdminListingModerationActivity::class.java))
         }
 
         adminNavSystem.setOnClickListener {
-            Toast.makeText(this, "Mở Cấu hình Hệ thống & Quy tắc AI", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Bộ lọc AI tự động đang bật: kiểm tra vật sắc nhọn, hàng cấm & đề thi.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun updateSegmentedTabs(comboSelected: Boolean) {
+        if (comboSelected) {
+            tabAdminCombo.setBackgroundResource(R.drawable.bg_segmented_selected)
+            tabAdminCombo.elevation = 1f
+            tabAdminDemand.background = null
+            tabAdminDemand.elevation = 0f
+        } else {
+            tabAdminDemand.setBackgroundResource(R.drawable.bg_segmented_selected)
+            tabAdminDemand.elevation = 1f
+            tabAdminCombo.background = null
+            tabAdminCombo.elevation = 0f
+        }
+    }
+
+    private fun loadModerationQueue() {
+        val seq = ++loadSeq
+        val filter = currentFilterMode
+
+        launchInActivity(this) {
+            val db = UniTradeDatabase.getInstance(this@AdminComboAndDemandsModerationActivity)
+            val (queueCombos, queueDemands) = EngagementRepository.getAdminComboAndDemandQueue(
+                this@AdminComboAndDemandsModerationActivity
+            )
+
+            val combosToRender: List<AdminComboModerationDisplay>
+            val demandsToRender: List<AdminDemandModerationDisplay>
+
+            if (filter == "PROCESSED") {
+                val processedListings = (
+                    db.catalogDao().getListingsByStatus("ACTIVE") +
+                        db.catalogDao().getListingsByStatus("REVISION") +
+                        db.catalogDao().getListingsByStatus("REMOVED")
+                    ).filter { it.listingType == "COMBO" }
+                    .sortedByDescending { it.createdAt }
+
+                combosToRender = processedListings.map { listing ->
+                    AdminComboModerationDisplay(
+                        combo = listing,
+                        seller = db.userDao().getUserById(listing.sellerId),
+                        items = db.catalogDao().getComboItems(listing.id)
+                    )
+                }
+                demandsToRender = emptyList()
+            } else if (filter == "AI_FLAGGED") {
+                combosToRender = queueCombos.filter { it.combo.aiFlagged }
+                demandsToRender = queueDemands.filter { it.demand.aiFlagged || it.demand.status == "FLAGGED" }
+            } else {
+                combosToRender = queueCombos
+                demandsToRender = queueDemands
+            }
+
+            if (seq != loadSeq || isFinishing || isDestroyed) return@launchInActivity
+
+            val visibleCombos = if (showCombosSection) combosToRender else emptyList()
+            tvAdminComboCountBadge.text = queueCombos.size.toString()
+            tvAdminDemandAiCount.text = "AI gắn cờ ${queueDemands.size}"
+            tvAdminPendingCount.text = when (filter) {
+                "AI_FLAGGED" -> "${visibleCombos.size + demandsToRender.size} mục nghi ngờ AI gắn cờ"
+                "PROCESSED" -> "${visibleCombos.size} combo đã xử lý"
+                else -> "${queueCombos.size} combo chờ duyệt • ${queueDemands.size} nhu cầu"
+            }
+
+            renderComboCards(visibleCombos, isProcessedMode = (filter == "PROCESSED"))
+            renderDemandCards(demandsToRender)
+
+            val showDemandsHeader = demandsToRender.isNotEmpty() || !showCombosSection
+            sectionDemandModerationHeader.visibility = if (showDemandsHeader) View.VISIBLE else View.GONE
+            tvAdminDemandSubNote.visibility = if (showDemandsHeader) View.VISIBLE else View.GONE
+            layoutAdminEmptyState.visibility =
+                if (visibleCombos.isEmpty() && demandsToRender.isEmpty()) View.VISIBLE else View.GONE
+        }
+    }
+
+    private fun renderComboCards(
+        combos: List<AdminComboModerationDisplay>,
+        isProcessedMode: Boolean
+    ) {
+        containerDynamicAdminCombos.removeAllViews()
+        containerDynamicAdminCombos.visibility = if (combos.isEmpty()) View.GONE else View.VISIBLE
+
+        for (entry in combos) {
+            val combo = entry.combo
+            val seller = entry.seller
+            val items = entry.items
+            val itemBinding = ItemAdminComboModerationBinding.inflate(
+                LayoutInflater.from(this),
+                containerDynamicAdminCombos,
+                false
+            )
+
+            val sellerName = seller?.fullName ?: "Sinh viên UniTrade"
+            itemBinding.tvAdminComboAvatarInitial.text =
+                sellerName.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "S"
+            itemBinding.tvAdminComboSellerName.text = sellerName
+            itemBinding.tvAdminComboSellerInfo.text = listOfNotNull(
+                seller?.university?.takeIf { it.isNotBlank() },
+                combo.hubName.takeIf { it.isNotBlank() }
+            ).joinToString(" • ").ifBlank { "Sinh viên đã xác minh" }
+
+            when {
+                combo.aiFlagged -> {
+                    itemBinding.tvAdminComboAiBadge.text = "AI gắn cờ"
+                    itemBinding.tvAdminComboAiBadge.setTextColor(0xFFDC2626.toInt())
+                    itemBinding.tvAdminComboAiNote.visibility = View.VISIBLE
+                    itemBinding.tvAdminComboAiNote.text = combo.aiFlagReason?.takeIf { it.isNotBlank() }
+                        ?: combo.revisionNote?.takeIf { it.isNotBlank() }
+                        ?: "⚠ AI gắn cờ: Vui lòng rà soát danh sách món trong combo tuân thủ nội quy KTX."
+                }
+                combo.status == "PENDING" -> {
+                    itemBinding.tvAdminComboAiBadge.text = "Chờ duyệt"
+                    itemBinding.tvAdminComboAiBadge.setTextColor(0xFF065F46.toInt())
+                    itemBinding.tvAdminComboAiNote.visibility = View.GONE
+                }
+                combo.status == "ACTIVE" -> {
+                    itemBinding.tvAdminComboAiBadge.text = "Đã duyệt"
+                    itemBinding.tvAdminComboAiBadge.setTextColor(0xFF065F46.toInt())
+                    itemBinding.tvAdminComboAiNote.visibility = View.GONE
+                }
+                combo.status == "REVISION" -> {
+                    itemBinding.tvAdminComboAiBadge.text = "Yêu cầu sửa"
+                    itemBinding.tvAdminComboAiBadge.setTextColor(0xFFB45309.toInt())
+                    itemBinding.tvAdminComboAiNote.visibility = View.VISIBLE
+                    itemBinding.tvAdminComboAiNote.text = combo.revisionNote ?: "Đang chờ người bán chỉnh sửa."
+                }
+                else -> {
+                    itemBinding.tvAdminComboAiBadge.text = "Đã gỡ"
+                    itemBinding.tvAdminComboAiBadge.setTextColor(0xFFDC2626.toInt())
+                    itemBinding.tvAdminComboAiNote.visibility = if (combo.revisionNote.isNullOrBlank()) View.GONE else View.VISIBLE
+                    itemBinding.tvAdminComboAiNote.text = combo.revisionNote.orEmpty()
+                }
+            }
+
+            DrawableResolver.bindImage(
+                itemBinding.ivAdminComboThumb,
+                combo.primaryImageResName,
+                combo.primaryImageUri,
+                R.drawable.img_combo_preview_hero
+            )
+
+            itemBinding.tvAdminComboTitle.text = combo.title
+            itemBinding.tvAdminComboPrice.text = if (combo.isFree || combo.price <= 0L) {
+                "0đ (MIỄN PHÍ)"
+            } else {
+                "${currencyFormat.format(combo.price)}đ"
+            }
+            val origPrice = combo.originalPrice
+            if (origPrice != null && origPrice > combo.price) {
+                itemBinding.tvAdminComboOldPrice.visibility = View.VISIBLE
+                itemBinding.tvAdminComboOldPrice.text = "${currencyFormat.format(origPrice)}đ"
+                itemBinding.tvAdminComboOldPrice.paintFlags =
+                    itemBinding.tvAdminComboOldPrice.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+            } else {
+                itemBinding.tvAdminComboOldPrice.visibility = View.GONE
+            }
+
+            val discountPct = combo.discountPercent ?: 0
+            if (discountPct > 0) {
+                itemBinding.tvAdminComboSaveBadge.visibility = View.VISIBLE
+                itemBinding.tvAdminComboSaveBadge.text = "Tiết kiệm $discountPct%"
+            } else {
+                itemBinding.tvAdminComboSaveBadge.visibility = View.GONE
+            }
+
+            itemBinding.tvAdminComboItemsPreview.text = if (items.isEmpty()) {
+                "• Gói combo sinh viên (${combo.condition})"
+            } else {
+                items.take(3).joinToString("\n") { cItem ->
+                    "• ${cItem.itemTitle} (${cItem.itemCondition})"
+                }
+            }
+
+            itemBinding.ivAdminComboThumb.setOnClickListener {
+                startActivity(Intent(this, ComboDetailActiveActivity::class.java).apply {
+                    putExtra(ComboDetailActiveActivity.EXTRA_COMBO_ID, combo.id)
+                })
+            }
+
+            itemBinding.btnAdminInspectComboItems.setOnClickListener {
+                val comboPriceText = if (combo.isFree || combo.price <= 0L) {
+                    "0đ (MIỄN PHÍ)"
+                } else {
+                    "${currencyFormat.format(combo.price)}đ"
+                }
+                val dialogItems = if (items.isEmpty()) {
+                    arrayOf("${combo.title} - $comboPriceText")
+                } else {
+                    items.mapIndexed { idx, cItem ->
+                        val estText = if (cItem.estimatedPrice > 0L) {
+                            " • ~${currencyFormat.format(cItem.estimatedPrice)}đ"
+                        } else ""
+                        "Món ${idx + 1}: ${cItem.itemTitle} (${cItem.itemCondition})$estText"
+                    }.toTypedArray()
+                }
+                AlertDialog.Builder(this)
+                    .setTitle("Kiểm tra ${items.size.coerceAtLeast(1)} món trong Combo")
+                    .setItems(dialogItems, null)
+                    .setPositiveButton("Đóng", null)
+                    .show()
+            }
+
+            if (isProcessedMode && combo.status == "ACTIVE") {
+                itemBinding.btnAdminComboEdit.visibility = View.GONE
+                itemBinding.btnAdminComboApprove.visibility = View.GONE
+            } else {
+                itemBinding.btnAdminComboEdit.visibility = View.VISIBLE
+                itemBinding.btnAdminComboApprove.visibility = View.VISIBLE
+                itemBinding.btnAdminComboApprove.text = if (combo.status == "PENDING" || combo.aiFlagged) "Duyệt combo" else "Duyệt lại"
+            }
+
+            itemBinding.btnAdminComboEdit.setOnClickListener {
+                val defaultNote = combo.aiFlagReason?.takeIf { it.isNotBlank() }
+                    ?: "Cần bổ sung ảnh chụp rõ từng món hoặc loại bỏ vật phẩm chưa phù hợp quy chế KTX."
+                showReasonDialog("Yêu cầu sửa combo: $sellerName", defaultNote) { reason ->
+                    launchInActivity(this) {
+                        EngagementRepository.moderateCombo(
+                            this@AdminComboAndDemandsModerationActivity,
+                            combo,
+                            "REVISION",
+                            reason
+                        )
+                        Toast.makeText(
+                            this@AdminComboAndDemandsModerationActivity,
+                            "Đã gửi yêu cầu chỉnh sửa cho $sellerName!",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        loadModerationQueue()
+                    }
+                }
+            }
+
+            itemBinding.btnAdminComboApprove.setOnClickListener {
+                val doApprove: () -> Unit = {
+                    launchInActivity(this) {
+                        EngagementRepository.moderateCombo(
+                            this@AdminComboAndDemandsModerationActivity,
+                            combo,
+                            "APPROVE"
+                        )
+                        Toast.makeText(
+                            this@AdminComboAndDemandsModerationActivity,
+                            "✓ Đã phê duyệt combo '${combo.title}'!",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        loadModerationQueue()
+                    }
+                }
+                if (combo.aiFlagged) {
+                    AlertDialog.Builder(this)
+                        .setTitle("Cảnh báo AI")
+                        .setMessage("Combo này đang có cờ kiểm tra từ AI. Bạn có chắc chắn muốn bỏ qua cảnh báo và phê duyệt?")
+                        .setPositiveButton("Vẫn phê duyệt") { _, _ -> doApprove() }
+                        .setNegativeButton("Hủy", null)
+                        .show()
+                } else {
+                    doApprove()
+                }
+            }
+
+            itemBinding.btnAdminComboDelete.setOnClickListener {
+                AlertDialog.Builder(this)
+                    .setTitle("Từ chối & Gỡ combo")
+                    .setMessage("Bạn có chắc muốn gỡ bỏ combo '${combo.title}' của $sellerName?")
+                    .setPositiveButton("Gỡ bài") { _, _ ->
+                        launchInActivity(this) {
+                            EngagementRepository.moderateCombo(
+                                this@AdminComboAndDemandsModerationActivity,
+                                combo,
+                                "REMOVE",
+                                "Combo bị quản trị viên gỡ do không đạt quy chuẩn đăng bán."
+                            )
+                            Toast.makeText(
+                                this@AdminComboAndDemandsModerationActivity,
+                                "Đã gỡ bỏ bài đăng combo!",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            loadModerationQueue()
+                        }
+                    }
+                    .setNegativeButton("Hủy", null)
+                    .show()
+            }
+
+            containerDynamicAdminCombos.addView(itemBinding.root)
+        }
+    }
+
+    private fun renderDemandCards(demands: List<AdminDemandModerationDisplay>) {
+        containerDynamicAdminDemands.removeAllViews()
+        containerDynamicAdminDemands.visibility = if (demands.isEmpty()) View.GONE else View.VISIBLE
+
+        for (entry in demands) {
+            val demand = entry.demand
+            val buyer = entry.buyer
+            val itemBinding = ItemAdminDemandModerationBinding.inflate(
+                LayoutInflater.from(this),
+                containerDynamicAdminDemands,
+                false
+            )
+
+            val buyerName = buyer?.fullName ?: "Sinh viên UniTrade"
+            itemBinding.tvAdminDemandAvatarInitial.text =
+                buyerName.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "S"
+            itemBinding.tvAdminDemandBuyerName.text = buyerName
+            itemBinding.tvAdminDemandBuyerInfo.text = listOfNotNull(
+                buyer?.university?.takeIf { it.isNotBlank() },
+                buyer?.studentId?.takeIf { it.isNotBlank() }?.let { "MSSV: $it" }
+            ).joinToString(" • ").ifBlank { "Sinh viên Campus" }
+
+            itemBinding.tvAdminDemandStatusBadge.text = if (demand.aiFlagged || demand.status == "FLAGGED") "AI gắn cờ" else demand.status
+            itemBinding.tvAdminDemandTitle.text = demand.itemName
+            val budgetDisplay = if (demand.maxPrice > 0L) "Tối đa ${currencyFormat.format(demand.maxPrice)}đ" else "Thương lượng"
+            itemBinding.tvAdminDemandMeta.text =
+                "Ngân sách: $budgetDisplay • ${if (demand.visibility == "PUBLIC") "Công khai" else "Riêng tư"} • ${demand.categoryName}"
+            itemBinding.tvAdminDemandFlagNote.text =
+                "⚠ Ghi chú kiểm duyệt: ${demand.aiFlagReason?.takeIf { it.isNotBlank() } ?: "Nghi ngờ nội dung cần xác minh quy chế (${demand.notes.ifBlank { demand.itemName }})."}"
+
+            itemBinding.btnAdminKeepDemand.setOnClickListener {
+                launchInActivity(this) {
+                    EngagementRepository.moderateDemand(
+                        this@AdminComboAndDemandsModerationActivity,
+                        demand,
+                        "KEEP"
+                    )
+                    Toast.makeText(
+                        this@AdminComboAndDemandsModerationActivity,
+                        "Đã giữ lại nhu cầu và bỏ cờ cảnh báo.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    loadModerationQueue()
+                }
+            }
+
+            itemBinding.btnAdminHideDemand.setOnClickListener {
+                launchInActivity(this) {
+                    EngagementRepository.moderateDemand(
+                        this@AdminComboAndDemandsModerationActivity,
+                        demand,
+                        "HIDE"
+                    )
+                    Toast.makeText(
+                        this@AdminComboAndDemandsModerationActivity,
+                        "Đã ẩn nhu cầu tìm mua khỏi bản tin công khai.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    loadModerationQueue()
+                }
+            }
+
+            itemBinding.btnAdminWarnDemand.setOnClickListener {
+                AlertDialog.Builder(this)
+                    .setTitle("Gửi cảnh cáo sinh viên")
+                    .setMessage("Gửi cảnh cáo vi phạm quy chế đến $buyerName và ẩn nhu cầu này?")
+                    .setPositiveButton("Xác nhận cảnh cáo") { _, _ ->
+                        launchInActivity(this) {
+                            EngagementRepository.moderateDemand(
+                                this@AdminComboAndDemandsModerationActivity,
+                                demand,
+                                "WARN"
+                            )
+                            Toast.makeText(
+                                this@AdminComboAndDemandsModerationActivity,
+                                "Đã gửi cảnh cáo vi phạm tới $buyerName!",
+                                Toast.LENGTH_LONG
+                            ).show()
+                            loadModerationQueue()
+                        }
+                    }
+                    .setNegativeButton("Hủy", null)
+                    .show()
+            }
+
+            containerDynamicAdminDemands.addView(itemBinding.root)
         }
     }
 
@@ -287,7 +587,7 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
             .setMessage("Nhập nội dung nhắc nhở sinh viên:")
             .setView(input)
             .setPositiveButton("Gửi yêu cầu") { _, _ ->
-                onConfirm(input.text.toString())
+                onConfirm(input.text.toString().trim().ifBlank { defaultReason })
             }
             .setNegativeButton("Hủy", null)
             .show()

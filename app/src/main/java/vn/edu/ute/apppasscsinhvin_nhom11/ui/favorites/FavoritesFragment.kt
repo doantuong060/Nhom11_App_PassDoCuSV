@@ -7,9 +7,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.adapter.ProductAdapter
+import vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.FragmentFavoritesBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.model.Product
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity
@@ -38,15 +42,27 @@ class FavoritesFragment : Fragment() {
 
         setupFavoriteList()
         setupFilterChips()
+        loadFavoritesFromDb()
 
         binding.btnFavExploreNow.setOnClickListener {
             (activity as? vn.edu.ute.apppasscsinhvin_nhom11.MainActivity)?.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNavigation)?.selectedItemId = R.id.nav_home
         }
     }
 
+    private fun loadFavoritesFromDb() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val ctx = context ?: return@launch
+            val refreshed = FavoriteManager.refreshFromDb(ctx)
+            if (_binding == null) return@launch
+            allFavorites.clear()
+            allFavorites.addAll(refreshed)
+            filterFavorites(currentFilterType, showToast = false)
+        }
+    }
+
     private fun setupFavoriteList() {
         allFavorites.clear()
-        allFavorites.addAll(vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.getAllFavorites())
+        allFavorites.addAll(FavoriteManager.getAllFavorites())
 
         displayedFavorites.clear()
         displayedFavorites.addAll(allFavorites)
@@ -61,21 +77,18 @@ class FavoritesFragment : Fragment() {
                     putExtra(ProductDetailActivity.EXTRA_ORIGINAL_PRICE, product.originalPrice ?: 0L)
                     putExtra(ProductDetailActivity.EXTRA_CONDITION, product.condition)
                     putExtra(ProductDetailActivity.EXTRA_LOCATION, product.location)
-                    putExtra(ProductDetailActivity.EXTRA_IS_FAVORITE, vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.isFavorite(product))
+                    putExtra(ProductDetailActivity.EXTRA_IS_FAVORITE, FavoriteManager.isFavorite(product))
                     putExtra(ProductDetailActivity.EXTRA_IMAGE_RES, product.imageResId ?: R.drawable.img_product_giai_tich)
                 }
                 startActivity(intent)
             },
             onFavoriteToggle = { product, isFav ->
-                vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.setFavorite(product, isFav)
+                FavoriteManager.setFavorite(product, isFav)
                 if (!isFav) {
                     allFavorites.removeAll { it.title == product.title || it.id == product.id }
                     displayedFavorites.removeAll { it.title == product.title || it.id == product.id }
                     productAdapter.notifyDataSetChanged()
-                    binding.tvFavCountBadge.text = "${displayedFavorites.size} món đang lưu"
-                    if (displayedFavorites.isEmpty()) {
-                        binding.layoutFavEmptyState.visibility = View.VISIBLE
-                    }
+                    updateSummaryMetrics()
                     Toast.makeText(requireContext(), "Đã gỡ ${product.title} khỏi Yêu thích", Toast.LENGTH_SHORT).show()
                 }
             }
@@ -85,60 +98,83 @@ class FavoritesFragment : Fragment() {
             layoutManager = GridLayoutManager(requireContext(), 2)
             adapter = productAdapter
         }
+        updateSummaryMetrics()
     }
 
     private fun setupFilterChips() {
         binding.chipFavAll.setOnClickListener {
-            filterFavorites("ALL")
+            filterFavorites("ALL", showToast = false)
         }
 
         binding.chipFavBooks.setOnClickListener {
-            filterFavorites("BOOKS")
+            filterFavorites("BOOKS", showToast = true)
         }
 
         binding.chipFavDorm.setOnClickListener {
-            filterFavorites("DORM")
+            filterFavorites("DORM", showToast = true)
         }
 
         binding.chipFavDiscount.setOnClickListener {
-            filterFavorites("DISCOUNT")
+            filterFavorites("DISCOUNT", showToast = true)
         }
     }
 
-    private fun filterFavorites(filterType: String) {
+    private fun filterFavorites(filterType: String, showToast: Boolean = false) {
+        currentFilterType = filterType
         displayedFavorites.clear()
         when (filterType) {
             "ALL" -> {
                 displayedFavorites.addAll(allFavorites)
             }
             "BOOKS" -> {
-                // Chỉ hiện sách giáo trình
-                displayedFavorites.addAll(allFavorites.filter { it.title.contains("giáo trình", ignoreCase = true) || it.title.contains("sách", ignoreCase = true) })
-                Toast.makeText(requireContext(), "Đang hiển thị danh mục Sách & Giáo trình", Toast.LENGTH_SHORT).show()
+                displayedFavorites.addAll(allFavorites.filter {
+                    it.categoryId == "books" ||
+                        it.title.contains("giáo trình", ignoreCase = true) ||
+                        it.title.contains("sách", ignoreCase = true) ||
+                        it.title.contains("tài liệu", ignoreCase = true)
+                })
+                if (showToast) Toast.makeText(requireContext(), "Đang hiển thị danh mục Sách & Giáo trình", Toast.LENGTH_SHORT).show()
             }
             "DORM" -> {
-                // Hiện thiết bị KTX
-                displayedFavorites.addAll(allFavorites.filter { !it.title.contains("giáo trình", ignoreCase = true) && !it.title.contains("sách", ignoreCase = true) })
-                Toast.makeText(requireContext(), "Đang hiển thị danh mục Thiết bị KTX", Toast.LENGTH_SHORT).show()
+                displayedFavorites.addAll(allFavorites.filter {
+                    it.categoryId == "dorm" || (
+                        it.categoryId != "books" &&
+                            !it.title.contains("giáo trình", ignoreCase = true) &&
+                            !it.title.contains("sách", ignoreCase = true)
+                    )
+                })
+                if (showToast) Toast.makeText(requireContext(), "Đang hiển thị danh mục Thiết bị KTX", Toast.LENGTH_SHORT).show()
             }
             "DISCOUNT" -> {
-                displayedFavorites.addAll(allFavorites.filter { (it.discountPercent ?: 0) > 0 })
-                Toast.makeText(requireContext(), "Đang hiển thị món đồ Đang giảm giá", Toast.LENGTH_SHORT).show()
+                displayedFavorites.addAll(allFavorites.filter {
+                    (it.discountPercent ?: 0) > 0 || (it.originalPrice ?: 0L) > it.price
+                })
+                if (showToast) Toast.makeText(requireContext(), "Đang hiển thị món đồ Đang giảm giá", Toast.LENGTH_SHORT).show()
             }
         }
         productAdapter.notifyDataSetChanged()
-        binding.tvFavCountBadge.text = "${displayedFavorites.size} món đang lưu"
+        updateSummaryMetrics()
+    }
 
+    private fun updateSummaryMetrics() {
+        if (_binding == null) return
+        binding.chipFavAll.text = "Tất cả (${allFavorites.size})"
+        binding.tvFavCountBadge.text = "${displayedFavorites.size} món đang lưu"
+        val totalSavings = allFavorites.sumOf { product ->
+            val orig = product.originalPrice ?: product.price
+            (orig - product.price).coerceAtLeast(0L)
+        }
+        binding.tvTotalSavings.text = if (totalSavings > 0) {
+            "~${SecurityUtils.formatVnd(totalSavings)}"
+        } else {
+            "0đ"
+        }
         binding.layoutFavEmptyState.visibility = if (displayedFavorites.isEmpty()) View.VISIBLE else View.GONE
     }
 
     override fun onResume() {
         super.onResume()
-        if (::productAdapter.isInitialized) {
-            allFavorites.clear()
-            allFavorites.addAll(vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.getAllFavorites())
-            filterFavorites(currentFilterType)
-        }
+        loadFavoritesFromDb()
     }
 
     override fun onDestroyView() {

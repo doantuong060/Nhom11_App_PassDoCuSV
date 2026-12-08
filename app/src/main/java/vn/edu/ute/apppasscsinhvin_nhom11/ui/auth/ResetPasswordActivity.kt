@@ -17,8 +17,11 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
 
 class ResetPasswordActivity : AppCompatActivity() {
 
@@ -36,6 +39,7 @@ class ResetPasswordActivity : AppCompatActivity() {
 
     private var isNewPassVisible = false
     private var isConfirmPassVisible = false
+    private var targetEmail: String = "minhanh@truong.udn.vn"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,6 +52,8 @@ class ResetPasswordActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
             insets
         }
+
+        targetEmail = intent.getStringExtra("EXTRA_EMAIL") ?: "minhanh@truong.udn.vn"
 
         initViews()
         setupListeners()
@@ -68,19 +74,16 @@ class ResetPasswordActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        btnBackReset.setOnClickListener {
-            finish()
-        }
+        btnBackReset.setOnClickListener { finish() }
 
         btnAvatarCorner.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Bảo mật tài khoản sinh viên")
-                .setMessage("Mật khẩu mới cần đảm bảo tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt (@, #, $, %...) để tránh bị tấn công dò quét.")
+                .setMessage("Mật khẩu mới cần đảm bảo tối thiểu 6-8 ký tự để bảo vệ tài khoản UniTrade của bạn.")
                 .setPositiveButton("Đã hiểu", null)
                 .show()
         }
 
-        // Toggle mật khẩu mới
         btnToggleNewPass.setOnClickListener {
             isNewPassVisible = !isNewPassVisible
             if (isNewPassVisible) {
@@ -93,7 +96,6 @@ class ResetPasswordActivity : AppCompatActivity() {
             edtNewPassword.setSelection(edtNewPassword.text.length)
         }
 
-        // Toggle xác nhận mật khẩu
         btnToggleConfirmPass.setOnClickListener {
             isConfirmPassVisible = !isConfirmPassVisible
             if (isConfirmPassVisible) {
@@ -106,43 +108,47 @@ class ResetPasswordActivity : AppCompatActivity() {
             edtConfirmPassword.setSelection(edtConfirmPassword.text.length)
         }
 
-        // Kiểm tra khớp mật khẩu
         val watcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val pass = edtNewPassword.text.toString()
                 val confirm = edtConfirmPassword.text.toString()
-                if (pass.isNotEmpty() && pass == confirm) {
-                    layoutMatchIndicator.visibility = View.VISIBLE
-                } else {
-                    layoutMatchIndicator.visibility = View.INVISIBLE
-                }
+                layoutMatchIndicator.visibility =
+                    if (pass.isNotEmpty() && pass == confirm) View.VISIBLE else View.INVISIBLE
             }
             override fun afterTextChanged(s: Editable?) {}
         }
-
         edtNewPassword.addTextChangedListener(watcher)
         edtConfirmPassword.addTextChangedListener(watcher)
 
-        // Nút Lưu mật khẩu ➔ Mở màn hình Đổi mật khẩu thành công!
         btnSaveNewPassword.setOnClickListener {
             val pass = edtNewPassword.text.toString().trim()
             val confirm = edtConfirmPassword.text.toString().trim()
 
             if (pass.length < 6) {
-                Toast.makeText(this, "Mật khẩu phải có tối thiểu 6-8 ký tự", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Mật khẩu phải có tối thiểu 6 ký tự", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-
             if (pass != confirm) {
                 Toast.makeText(this, "Mật khẩu xác nhận không trùng khớp", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            Toast.makeText(this, "Đang lưu mật khẩu mới cho tài khoản...", Toast.LENGTH_SHORT).show()
-            val intent = Intent(this, ResetPasswordSuccessActivity::class.java)
-            startActivity(intent)
-            finish()
+            btnSaveNewPassword.isEnabled = false
+            lifecycleScope.launch {
+                val updated = AuthRepository.resetPassword(this@ResetPasswordActivity, targetEmail, pass)
+                btnSaveNewPassword.isEnabled = true
+                if (updated) {
+                    Toast.makeText(this@ResetPasswordActivity, "✓ Đã cập nhật mật khẩu mới vào CSDL!", Toast.LENGTH_SHORT).show()
+                    val intent = Intent(this@ResetPasswordActivity, ResetPasswordSuccessActivity::class.java).apply {
+                        putExtra("EXTRA_EMAIL", targetEmail)
+                    }
+                    startActivity(intent)
+                    finish()
+                } else {
+                    Toast.makeText(this@ResetPasswordActivity, "Không tìm thấy tài khoản $targetEmail", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
 }

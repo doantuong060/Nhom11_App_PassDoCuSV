@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F8FAF9"
@@ -99,14 +98,12 @@
                     android:orientation="vertical"
                     android:padding="16dp">
 
-                    <!-- Top Profile Row -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <!-- Avatar with verified badge -->
                         <FrameLayout
                             android:layout_width="72dp"
                             android:layout_height="72dp">
@@ -120,14 +117,15 @@
                                 app:strokeWidth="1.5dp">
 
                                 <ImageView
+                                    android:id="@+id/ivSellerProfileAvatar"
                                     android:layout_width="match_parent"
                                     android:layout_height="match_parent"
                                     android:scaleType="centerCrop"
                                     android:src="@drawable/img_detail_seller_avatar" />
                             </com.google.android.material.card.MaterialCardView>
 
-                            <!-- Verified Badge -->
                             <ImageView
+                                android:id="@+id/ivSellerHeaderVerifiedTick"
                                 android:layout_width="22dp"
                                 android:layout_height="22dp"
                                 android:layout_gravity="bottom|end"
@@ -135,7 +133,6 @@
                                 app:tint="#2563EB" />
                         </FrameLayout>
 
-                        <!-- User Meta Column -->
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
@@ -144,6 +141,7 @@
                             android:orientation="vertical">
 
                             <TextView
+                                android:id="@+id/tvSellerProfileName"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Trần Hoàng Nam"
@@ -151,8 +149,8 @@
                                 android:textSize="17sp"
                                 android:textStyle="bold" />
 
-                            <!-- Badge Đã xác minh sinh viên -->
                             <LinearLayout
+                                android:id="@+id/layoutSellerVerifiedBadge"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
@@ -173,6 +171,7 @@
                                     app:tint="#027A48" />
 
                                 <TextView
+                                    android:id="@+id/tvSellerVerifiedBadgeText"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="Đã xác minh sinh viên"
@@ -182,6 +181,7 @@
                             </LinearLayout>
 
                             <TextView
+                                android:id="@+id/tvSellerFacultyUniv"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
@@ -190,6 +190,7 @@
                                 android:textSize="11sp" />
 
                             <TextView
+                                android:id="@+id/tvSellerJoinedDate"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
@@ -199,15 +200,15 @@
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Bio Box -->
                     <TextView
+                        android:id="@+id/tvSellerBio"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:background="@drawable/bg_profile_input"
                         android:lineSpacingExtra="3dp"
                         android:padding="10dp"
-                        android:text="Sinh viên năm 3 khoa CNTT, hay pass lại giáo trình chuyên ngành và phụ kiện máy tính, đồ dùng KTX còn dùng tốt. Giao dịch trực tiếp tại khuôn viên trường."
+                        android:text=""
                         android:textColor="#475569"
                         android:textSize="12sp" />
 
@@ -218,7 +219,6 @@
                         android:layout_marginTop="12dp"
                         android:orientation="horizontal">
 
-                        <!-- Bento 1: 4.8 Rating -->
                         <LinearLayout
                             android:id="@+id/bentoSellerRating"
                             android:layout_width="0dp"
@@ -233,6 +233,7 @@
                             android:padding="8dp">
 
                             <TextView
+                                android:id="@+id/tvBentoSellerRating"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="★ 4.8"
@@ -241,21 +242,20 @@
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/tvBentoSellerRatingCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="28 đánh giá"
+                                android:text="2 đánh giá"
                                 android:textColor="#64748B"
                                 android:textSize="10sp" />
                         </LinearLayout>
 
-                        <!-- Bento 2: 12 Đang bán -->
                         <LinearLayout
                             android:id="@+id/bentoSellerSelling"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="2dp"
-                            android:layout_marginEnd="2dp"
+                            android:layout_marginHorizontal="2dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_bento_stat_pill"
                             android:clickable="true"
@@ -265,9 +265,10 @@
                             android:padding="8dp">
 
                             <TextView
+                                android:id="@+id/tvBentoSellerSellingCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="12"
+                                android:text="0"
                                 android:textColor="#0F172A"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -281,13 +282,11 @@
                                 android:textSize="10sp" />
                         </LinearLayout>
 
-                        <!-- Bento 3: 34 Đã bán -->
                         <LinearLayout
                             android:id="@+id/bentoSellerSold"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="2dp"
-                            android:layout_marginEnd="2dp"
+                            android:layout_marginHorizontal="2dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_bento_stat_pill"
                             android:clickable="true"
@@ -297,9 +296,10 @@
                             android:padding="8dp">
 
                             <TextView
+                                android:id="@+id/tvBentoSellerSoldCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="✓ 34"
+                                android:text="✓ 0"
                                 android:textColor="#005237"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -313,7 +313,6 @@
                                 android:textSize="10sp" />
                         </LinearLayout>
 
-                        <!-- Bento 4: ~5p Phản hồi -->
                         <LinearLayout
                             android:id="@+id/bentoSellerResponse"
                             android:layout_width="0dp"
@@ -326,6 +325,7 @@
                             android:padding="8dp">
 
                             <TextView
+                                android:id="@+id/tvBentoSellerResponseTime"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="⚡ ~5p"
@@ -343,7 +343,7 @@
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- ACTION BUTTONS: NHẮN TIN | GỌI | LƯU -->
+                    <!-- ACTION BUTTONS -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="44dp"
@@ -351,7 +351,6 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <!-- Nút Nhắn tin (Chính) -->
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnMessageSeller"
                             android:layout_width="0dp"
@@ -368,7 +367,6 @@
                             android:textStyle="bold"
                             app:cornerRadius="12dp" />
 
-                        <!-- Nút Gọi điện -->
                         <FrameLayout
                             android:id="@+id/btnCallSeller"
                             android:layout_width="44dp"
@@ -386,7 +384,6 @@
                                 app:tint="#1E293B" />
                         </FrameLayout>
 
-                        <!-- Nút Lưu / Bookmark người bán -->
                         <FrameLayout
                             android:id="@+id/btnSaveSeller"
                             android:layout_width="44dp"
@@ -404,11 +401,10 @@
                                 app:tint="#1E293B" />
                         </FrameLayout>
                     </LinearLayout>
-
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- SEGMENTED TABS: ĐANG BÁN (12) / ĐÁNH GIÁ (28) -->
+            <!-- SEGMENTED TABS -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="46dp"
@@ -418,7 +414,6 @@
                 android:orientation="horizontal"
                 android:padding="4dp">
 
-                <!-- Tab 1: Đang bán -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardTabSellerSelling"
                     android:layout_width="0dp"
@@ -447,14 +442,13 @@
                             android:id="@+id/tvTabSellerSelling"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Đang bán (12)"
+                            android:text="Đang bán (0)"
                             android:textColor="#0F172A"
                             android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Tab 2: Đánh giá -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardTabSellerReviews"
                     android:layout_width="0dp"
@@ -483,7 +477,7 @@
                             android:id="@+id/tvTabSellerReviews"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Đánh giá (28)"
+                            android:text="Đánh giá (0)"
                             android:textColor="#64748B"
                             android:textSize="13sp" />
                     </LinearLayout>
@@ -492,6 +486,7 @@
 
             <!-- SECTION HEADER: MÓN ĐỒ SINH VIÊN ĐĂNG BÁN -->
             <LinearLayout
+                android:id="@+id/layoutSellerSellingHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -515,410 +510,15 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <!-- 2x2 GRID OF PRODUCT CARDS -->
-            <GridLayout
-                android:id="@+id/gridSellerProducts"
+            <!-- DYNAMIC GRID OF SELLER PRODUCTS -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvSellerProducts"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:columnCount="2"
-                android:rowCount="2">
+                android:nestedScrollingEnabled="false" />
 
-                <!-- Product 1: Giáo trình Giải tích 1 & 2 -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardProduct1"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:layout_marginEnd="5dp"
-                    android:layout_marginBottom="10dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="#FFFFFF"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="1dp"
-                    app:strokeColor="#E2E8F0"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <FrameLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="140dp">
-
-                            <ImageView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/img_listing_giai_tich" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_margin="8dp"
-                                android:background="@drawable/bg_badge_emerald_pill"
-                                android:backgroundTint="#EFF6FF"
-                                android:paddingStart="6dp"
-                                android:paddingTop="2dp"
-                                android:paddingEnd="6dp"
-                                android:paddingBottom="2dp"
-                                android:text="Tốt 90%"
-                                android:textColor="#2563EB"
-                                android:textSize="9sp"
-                                android:textStyle="bold" />
-
-                            <FrameLayout
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_gravity="top|end"
-                                android:layout_margin="8dp"
-                                android:background="@drawable/bg_circle_white">
-
-                                <ImageView
-                                    android:layout_width="16dp"
-                                    android:layout_height="16dp"
-                                    android:layout_gravity="center"
-                                    android:src="@drawable/ic_favorite_border"
-                                    app:tint="#64748B" />
-                            </FrameLayout>
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="10dp">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:text="Giáo trình Giải tích 1 &amp; 2"
-                                android:textColor="#0F172A"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="100.000đ"
-                                android:textColor="#005237"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="📍 KTX A · Sảnh tầng 1"
-                                android:textColor="#64748B"
-                                android:textSize="10sp" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Product 2: Máy tính Casio fx-580VN X -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardProduct2"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:layout_marginStart="5dp"
-                    android:layout_marginBottom="10dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="#FFFFFF"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="1dp"
-                    app:strokeColor="#E2E8F0"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <FrameLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="140dp">
-
-                            <ImageView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/img_search_res_1" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_margin="8dp"
-                                android:background="@drawable/bg_badge_emerald_pill"
-                                android:backgroundTint="#D1FADF"
-                                android:paddingStart="6dp"
-                                android:paddingTop="2dp"
-                                android:paddingEnd="6dp"
-                                android:paddingBottom="2dp"
-                                android:text="Như mới 99%"
-                                android:textColor="#027A48"
-                                android:textSize="9sp"
-                                android:textStyle="bold" />
-
-                            <FrameLayout
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_gravity="top|end"
-                                android:layout_margin="8dp"
-                                android:background="@drawable/bg_circle_white">
-
-                                <ImageView
-                                    android:layout_width="16dp"
-                                    android:layout_height="16dp"
-                                    android:layout_gravity="center"
-                                    android:src="@drawable/ic_favorite_border"
-                                    app:tint="#64748B" />
-                            </FrameLayout>
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="10dp">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:text="Máy tính Casio fx-580VN X"
-                                android:textColor="#0F172A"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="380.000đ"
-                                android:textColor="#005237"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="📍 Thư viện trung tâm"
-                                android:textColor="#64748B"
-                                android:textSize="10sp" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Product 3: Đèn học LED chống cận -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardProduct3"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:layout_marginEnd="5dp"
-                    android:layout_marginBottom="10dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="#FFFFFF"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="1dp"
-                    app:strokeColor="#E2E8F0"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <FrameLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="140dp">
-
-                            <ImageView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/img_combo_lamp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_margin="8dp"
-                                android:background="@drawable/bg_badge_emerald_pill"
-                                android:backgroundTint="#EFF6FF"
-                                android:paddingStart="6dp"
-                                android:paddingTop="2dp"
-                                android:paddingEnd="6dp"
-                                android:paddingBottom="2dp"
-                                android:text="Tốt 90%"
-                                android:textColor="#2563EB"
-                                android:textSize="9sp"
-                                android:textStyle="bold" />
-
-                            <FrameLayout
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_gravity="top|end"
-                                android:layout_margin="8dp"
-                                android:background="@drawable/bg_circle_white">
-
-                                <ImageView
-                                    android:layout_width="16dp"
-                                    android:layout_height="16dp"
-                                    android:layout_gravity="center"
-                                    android:src="@drawable/ic_favorite_border"
-                                    app:tint="#64748B" />
-                            </FrameLayout>
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="10dp">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:text="Đèn học LED chống cận tích điện"
-                                android:textColor="#0F172A"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="85.000đ"
-                                android:textColor="#005237"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="📍 Sảnh Giảng đường C"
-                                android:textColor="#64748B"
-                                android:textSize="10sp" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Product 4: Bình giữ nhiệt Lock&Lock 500ml -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardProduct4"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:layout_marginStart="5dp"
-                    android:layout_marginBottom="10dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="#FFFFFF"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="1dp"
-                    app:strokeColor="#E2E8F0"
-                    app:strokeWidth="1dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <FrameLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="140dp">
-
-                            <ImageView
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/img_listing_binh_giu_nhiet" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_margin="8dp"
-                                android:background="@drawable/bg_badge_emerald_pill"
-                                android:backgroundTint="#D1FADF"
-                                android:paddingStart="6dp"
-                                android:paddingTop="2dp"
-                                android:paddingEnd="6dp"
-                                android:paddingBottom="2dp"
-                                android:text="Như mới 99%"
-                                android:textColor="#027A48"
-                                android:textSize="9sp"
-                                android:textStyle="bold" />
-
-                            <FrameLayout
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:layout_gravity="top|end"
-                                android:layout_margin="8dp"
-                                android:background="@drawable/bg_circle_white">
-
-                                <ImageView
-                                    android:layout_width="16dp"
-                                    android:layout_height="16dp"
-                                    android:layout_gravity="center"
-                                    android:src="@drawable/ic_favorite_border"
-                                    app:tint="#64748B" />
-                            </FrameLayout>
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:padding="10dp">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:text="Bình giữ nhiệt Lock&amp;Lock 500ml"
-                                android:textColor="#0F172A"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="70.000đ"
-                                android:textColor="#005237"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="📍 Căn tin nhà B"
-                                android:textColor="#64748B"
-                                android:textSize="10sp" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-            </GridLayout>
-
-            <!-- SECTION: ĐÁNH GIÁ TỪ BẠN HỌC (ẢNH 3) -->
+            <!-- SECTION: ĐÁNH GIÁ TỪ BẠN HỌC -->
             <LinearLayout
                 android:id="@+id/layoutSellerReviewsHeader"
                 android:layout_width="match_parent"
@@ -935,8 +535,8 @@
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
-                <!-- Badge 4.8 * -->
                 <TextView
+                    android:id="@+id/tvReviewsHeaderRatingBadge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
@@ -957,282 +557,20 @@
                     android:layout_weight="1" />
 
                 <TextView
+                    android:id="@+id/tvReviewsHeaderCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="28 giao dịch gần đây"
+                    android:text="0 giao dịch gần đây"
                     android:textColor="#64748B"
                     android:textSize="11sp" />
             </LinearLayout>
 
-            <!-- Review Card 1: Lê Minh Anh -->
-            <com.google.android.material.card.MaterialCardView
+            <!-- DYNAMIC SELLER REVIEWS LIST -->
+            <LinearLayout
+                android:id="@+id/containerSellerReviews"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1dp"
-                app:strokeColor="#E2E8F0"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="12dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <!-- Circle Letter Avatar A -->
-                        <FrameLayout
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:layout_marginEnd="8dp"
-                            android:background="@drawable/bg_circle_dot_green"
-                            android:backgroundTint="#D1FADF">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="center"
-                                android:text="A"
-                                android:textColor="#027A48"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Lê Minh Anh"
-                                android:textColor="#0F172A"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Khoa Kinh tế Quốc tế • 1 ngày trước"
-                                android:textColor="#64748B"
-                                android:textSize="10sp" />
-                        </LinearLayout>
-
-                        <!-- 5 Stars -->
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="12dp"
-                                android:layout_height="12dp"
-                                android:src="@drawable/ic_star"
-                                app:tint="#F59E0B" />
-
-                            <ImageView
-                                android:layout_width="12dp"
-                                android:layout_height="12dp"
-                                android:src="@drawable/ic_star"
-                                app:tint="#F59E0B" />
-
-                            <ImageView
-                                android:layout_width="12dp"
-                                android:layout_height="12dp"
-                                android:src="@drawable/ic_star"
-                                app:tint="#F59E0B" />
-
-                            <ImageView
-                                android:layout_width="12dp"
-                                android:layout_height="12dp"
-                                android:src="@drawable/ic_star"
-                                app:tint="#F59E0B" />
-
-                            <ImageView
-                                android:layout_width="12dp"
-                                android:layout_height="12dp"
-                                android:src="@drawable/ic_star"
-                                app:tint="#F59E0B" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:lineSpacingExtra="2dp"
-                        android:text="Bạn Nam rep tin nhắn siêu nhanh, hẹn gặp đúng giờ tại sảnh KTX, giáo trình Giải tích còn rất mới và có sẵn đề cương bài tập. Rất cảm ơn bạn!"
-                        android:textColor="#334155"
-                        android:textSize="12sp" />
-
-                    <!-- Purchased product tag -->
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="12dp"
-                            android:layout_height="12dp"
-                            android:layout_marginEnd="4dp"
-                            android:src="@drawable/ic_check_circle"
-                            app:tint="#027A48" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Đã mua: Giáo trình Giải tích"
-                            android:textColor="#027A48"
-                            android:textSize="10sp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Review Card 2: Đỗ Phương Uyên -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1dp"
-                app:strokeColor="#E2E8F0"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="12dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <!-- Circle Letter Avatar U -->
-                        <FrameLayout
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:layout_marginEnd="8dp"
-                            android:background="@drawable/bg_circle_dot_green"
-                            android:backgroundTint="#EFF6FF">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="center"
-                                android:text="U"
-                                android:textColor="#2563EB"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Đỗ Phương Uyên"
-                                android:textColor="#0F172A"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Khoa Luật học • 3 ngày trước"
-                                android:textColor="#64748B"
-                                android:textSize="10sp" />
-                        </LinearLayout>
-
-                        <!-- 5 Stars -->
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="12dp"
-                                android:layout_height="12dp"
-                                android:src="@drawable/ic_star"
-                                app:tint="#F59E0B" />
-
-                            <ImageView
-                                android:layout_width="12dp"
-                                android:layout_height="12dp"
-                                android:src="@drawable/ic_star"
-                                app:tint="#F59E0B" />
-
-                            <ImageView
-                                android:layout_width="12dp"
-                                android:layout_height="12dp"
-                                android:src="@drawable/ic_star"
-                                app:tint="#F59E0B" />
-
-                            <ImageView
-                                android:layout_width="12dp"
-                                android:layout_height="12dp"
-                                android:src="@drawable/ic_star"
-                                app:tint="#F59E0B" />
-
-                            <ImageView
-                                android:layout_width="12dp"
-                                android:layout_height="12dp"
-                                android:src="@drawable/ic_star"
-                                app:tint="#F59E0B" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:lineSpacingExtra="2dp"
-                        android:text="Máy tính casio bấm êm, bạn còn tặng kèm pin dự phòng rất nhiệt tình. Vote 5 sao cho bạn sinh viên uy tín."
-                        android:textColor="#334155"
-                        android:textSize="12sp" />
-
-                    <!-- Purchased product tag -->
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="12dp"
-                            android:layout_height="12dp"
-                            android:layout_marginEnd="4dp"
-                            android:src="@drawable/ic_check_circle"
-                            app:tint="#027A48" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Đã mua: Phụ kiện học tập"
-                            android:textColor="#027A48"
-                            android:textSize="10sp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                android:orientation="vertical" />
 
             <!-- CAM KẾT AN TOÀN SINH VIÊN BOX -->
             <LinearLayout

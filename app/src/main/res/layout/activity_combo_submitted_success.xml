@@ -130,6 +130,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvComboSuccessSavingsBadge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
@@ -208,6 +209,7 @@
                             android:src="@drawable/ic_school_cap_blue" />
 
                         <TextView
+                            android:id="@+id/tvComboSuccessSchool"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
@@ -233,6 +235,7 @@
                             app:tint="#0D9488" />
 
                         <TextView
+                            android:id="@+id/tvComboSuccessLocation"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"

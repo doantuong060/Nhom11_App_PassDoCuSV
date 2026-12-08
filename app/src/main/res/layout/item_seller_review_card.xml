@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    app:cardBackgroundColor="#FFFFFF"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#E2E8F0"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_circle_dot_green"
+                android:backgroundTint="#D1FADF">
+
+                <TextView
+                    android:id="@+id/tvSellerReviewAvatarLetter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:text="A"
+                    android:textColor="#027A48"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvSellerReviewAuthorName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Lê Minh Anh"
+                    android:textColor="#0F172A"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvSellerReviewAuthorMeta"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Khoa CNTT • 1 ngày trước"
+                    android:textColor="#64748B"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <ImageView android:id="@+id/ivSStar1" android:layout_width="12dp" android:layout_height="12dp" android:src="@drawable/ic_star" app:tint="#F59E0B" />
+                <ImageView android:id="@+id/ivSStar2" android:layout_width="12dp" android:layout_height="12dp" android:src="@drawable/ic_star" app:tint="#F59E0B" />
+                <ImageView android:id="@+id/ivSStar3" android:layout_width="12dp" android:layout_height="12dp" android:src="@drawable/ic_star" app:tint="#F59E0B" />
+                <ImageView android:id="@+id/ivSStar4" android:layout_width="12dp" android:layout_height="12dp" android:src="@drawable/ic_star" app:tint="#F59E0B" />
+                <ImageView android:id="@+id/ivSStar5" android:layout_width="12dp" android:layout_height="12dp" android:src="@drawable/ic_star" app:tint="#F59E0B" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvSellerReviewComment"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:lineSpacingExtra="2dp"
+            android:text=""
+            android:textColor="#334155"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="4dp"
+                android:src="@drawable/ic_check_circle"
+                app:tint="#027A48" />
+
+            <TextView
+                android:id="@+id/tvSellerReviewProduct"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Đã mua: Giáo trình Giải tích"
+                android:textColor="#027A48"
+                android:textSize="10sp" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

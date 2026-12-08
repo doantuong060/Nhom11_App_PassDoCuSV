@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootAccountSecurity"
@@ -223,7 +224,7 @@
                         android:background="@null"
                         android:hint="Nhập mật khẩu đang dùng"
                         android:inputType="textPassword"
-                        android:text="SinhVienBK@2025"
+                        android:text="MatKhauBaoMat"
                         android:textColor="#0F172A"
                         android:textColorHint="#94A3B8"
                         android:textSize="13.5sp" />
@@ -659,6 +660,7 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvDeviceCountSubtitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -699,6 +701,7 @@
                             android:orientation="horizontal">
 
                             <TextView
+                                android:id="@+id/tvCurrentDeviceName"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:includeFontPadding="false"
@@ -723,6 +726,7 @@
                         </LinearLayout>
 
                         <TextView
+                            android:id="@+id/tvCurrentDeviceLocation"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -735,6 +739,7 @@
 
                 <!-- Thiết bị 2: Chrome trên Windows (Laptop) -->
                 <LinearLayout
+                    android:id="@+id/layoutChromeSession"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -863,6 +868,7 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvGoogleLinkedBadge"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
@@ -894,6 +900,7 @@
                 </RelativeLayout>
 
                 <TextView
+                    android:id="@+id/tvGoogleLinkedEmail"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"

@@ -178,24 +178,71 @@ class PostProductFragment : Fragment() {
 
         binding.btnSubmitPost.setOnClickListener {
             val title = binding.etPostTitle.text.toString().trim()
-            val price = binding.etPostPrice.text.toString().trim()
+            val priceText = binding.etPostPrice.text.toString().trim()
+            val isFree = binding.switchGiveFree.isChecked
 
             if (title.isEmpty()) {
                 Toast.makeText(requireContext(), "Vui lòng nhập tiêu đề món đồ", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            if (price.isEmpty() && !binding.switchGiveFree.isChecked) {
+            if (priceText.isEmpty() && !isFree) {
                 Toast.makeText(requireContext(), "Vui lòng nhập giá hoặc chọn Tặng 0đ", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            Toast.makeText(requireContext(), "🎉 Đã gửi tin đăng thành công!", Toast.LENGTH_SHORT).show()
-            val intent = Intent(requireContext(), SingleListingSubmittedSuccessActivity::class.java).apply {
-                putExtra("EXTRA_PRODUCT_TITLE", title)
-                putExtra("EXTRA_PRODUCT_PRICE", price)
+            val numericPrice = if (isFree) 0L else vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils.parseVnd(priceText)
+            val categoryId = when (currentSelectedCategory) {
+                "BOOKS" -> "books"
+                "TECH" -> "electronics"
+                "DORM" -> "dorm"
+                "TOOLS" -> "tools"
+                else -> "books"
             }
-            startActivity(intent)
+            val condition = when (binding.chipGroupPostCondition.checkedChipId) {
+                R.id.chipCondLikeNew -> "Như mới"
+                R.id.chipCondFair -> "Khá"
+                else -> "Tốt"
+            }
+            val checkedHubChip = binding.root.findViewById<com.google.android.material.chip.Chip>(binding.chipGroupPostHub.checkedChipId)
+            val hubName = checkedHubChip?.text?.toString()?.replace("📍 ", "")?.trim().orEmpty()
+                .ifBlank { "Sảnh Thư viện" }
+            val description = binding.etPostDescription.text.toString().trim()
+            val imgList = when (currentSelectedCategory) {
+                "BOOKS" -> bookImages
+                "TECH" -> techImages
+                "DORM" -> dormImages
+                "TOOLS" -> toolsImages
+                else -> bookImages
+            }
+            val chosenImageResId = imgList[photoIndex % imgList.size]
+
+            binding.btnSubmitPost.isEnabled = false
+            vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchWithView(this) {
+                val ctx = context ?: return@launchWithView
+                val created = vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository.createSingleListing(
+                    context = ctx,
+                    title = title,
+                    categoryId = categoryId,
+                    condition = condition,
+                    price = numericPrice,
+                    isFree = isFree,
+                    hubName = hubName,
+                    description = description,
+                    imageResId = chosenImageResId
+                )
+                if (_binding != null) {
+                    binding.btnSubmitPost.isEnabled = true
+                }
+                Toast.makeText(ctx, "🎉 Đã đăng tin thành công!", Toast.LENGTH_SHORT).show()
+                val intent = Intent(ctx, SingleListingSubmittedSuccessActivity::class.java).apply {
+                    putExtra("EXTRA_PRODUCT_ID", created.id)
+                    putExtra("EXTRA_PRODUCT_TITLE", created.title)
+                    putExtra("EXTRA_PRODUCT_PRICE", created.price.toString())
+                    putExtra("EXTRA_PRODUCT_LOCATION", created.hubName)
+                }
+                startActivity(intent)
+            }
         }
     }
 

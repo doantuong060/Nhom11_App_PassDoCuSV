@@ -147,6 +147,9 @@ class HomeFragment : Fragment() {
         return binding.root
     }
 
+    private var allCategoryList = mutableListOf<Category>()
+    private var currentHubList = listOf<CampusHub>()
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -154,6 +157,62 @@ class HomeFragment : Fragment() {
         setupCampusHubs()
         setupProducts()
         setupClickListeners()
+        loadHomeDataFromDb(showLoadingToast = false)
+    }
+
+    private fun loadHomeDataFromDb(showLoadingToast: Boolean = false) {
+        vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchWithView(this) {
+            val ctx = context ?: return@launchWithView
+            val user = vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository.getCurrentUser(ctx)
+            vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.refreshFromDb(ctx)
+            val dbProducts = vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository.getActiveProductsFromDb(ctx)
+            val dbCategories = vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository.getCategories(ctx)
+            val dbHubs = vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository.getHubsForCampus(ctx, currentCampusId)
+
+            if (_binding == null) return@launchWithView
+
+            if (user != null) {
+                val displayFirstName = user.nickname.ifBlank { user.fullName }
+                binding.tvGreeting.text = "Chào $displayFirstName! 👋"
+                vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver.bindImage(
+                    ctx,
+                    binding.ivHomeAvatar,
+                    user.avatarResName,
+                    user.avatarUri,
+                    R.drawable.img_avatar_le_minh_anh
+                )
+                binding.layoutVerificationBanner.visibility =
+                    if (user.verificationStatus == "VERIFIED") View.GONE else View.VISIBLE
+            }
+
+            if (dbCategories.isNotEmpty()) {
+                allCategoryList.clear()
+                allCategoryList.addAll(dbCategories.map { cat ->
+                    Category(cat.id, cat.name, cat.id == currentCategoryId)
+                })
+                categoryAdapter = CategoryAdapter(allCategoryList) { selectedCategory ->
+                    currentCategoryId = selectedCategory.id
+                    applyFilters()
+                    Toast.makeText(requireContext(), "Danh mục: ${selectedCategory.name}", Toast.LENGTH_SHORT).show()
+                }
+                binding.rvCategories.adapter = categoryAdapter
+            }
+
+            if (dbHubs.isNotEmpty()) {
+                val hubs = dbHubs.map { h ->
+                    CampusHub(h.id, if (h.id == "hub_all") "📍 ${h.name}" else "📍 ${h.name}")
+                }
+                bindHubAdapter(hubs)
+            }
+
+            allProductsMaster.clear()
+            allProductsMaster.addAll(dbProducts)
+            applyFilters()
+
+            if (showLoadingToast) {
+                Toast.makeText(ctx, "Đã cập nhật dữ liệu mới nhất", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun setupCategories() {
@@ -166,8 +225,10 @@ class HomeFragment : Fragment() {
             Category("fashion", "Thời trang & Đồng phục"),
             Category("vehicles", "Xe cộ & Khác")
         )
+        allCategoryList.clear()
+        allCategoryList.addAll(categories)
 
-        categoryAdapter = CategoryAdapter(categories) { selectedCategory ->
+        categoryAdapter = CategoryAdapter(allCategoryList) { selectedCategory ->
             currentCategoryId = selectedCategory.id
             applyFilters()
             Toast.makeText(requireContext(), "Danh mục: ${selectedCategory.name}", Toast.LENGTH_SHORT).show()
@@ -187,69 +248,17 @@ class HomeFragment : Fragment() {
             CampusHub("hub4", "📍 Căn tin"),
             CampusHub("hub5", "📍 Giảng đường A")
         )
-
-        hubAdapter = CampusHubAdapter(hubs) { hub, isSelected ->
-            currentHubId = if (isSelected) hub.id else null
-            applyFilters()
-            if (isSelected) {
-                Toast.makeText(requireContext(), "📍 Lọc đồ tại: ${hub.name.replace("📍 ", "")}", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(requireContext(), "📍 Hiển thị tất cả địa điểm", Toast.LENGTH_SHORT).show()
-            }
-        }
-
-        binding.rvCampusHubs.apply {
-            layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-            adapter = hubAdapter
-        }
+        bindHubAdapter(hubs)
+        binding.rvCampusHubs.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
     }
 
-    private fun updateCampusHubsForCampus(campusId: String) {
-        val hubs = when (campusId) {
-            "campus_bk" -> listOf(
-                CampusHub("hub1", "📍 Cổng KTX"),
-                CampusHub("hub3", "📍 Thư viện BK"),
-                CampusHub("hub4", "📍 Căn tin BK"),
-                CampusHub("hub5", "📍 Giảng đường A"),
-                CampusHub("hub6", "📍 Sân thể thao BK")
-            )
-            "campus_ktx" -> listOf(
-                CampusHub("hub1", "📍 Cổng KTX"),
-                CampusHub("hub2", "📍 Ký túc xá khu B"),
-                CampusHub("hub4", "📍 Căn tin KTX"),
-                CampusHub("hub7", "📍 Sân nội khu KTX")
-            )
-            "campus_ute" -> listOf(
-                CampusHub("hub_ute1", "📍 Cổng trường UTE"),
-                CampusHub("hub_ute2", "📍 Thư viện UTE"),
-                CampusHub("hub_ute3", "📍 Xưởng cơ khí"),
-                CampusHub("hub_ute4", "📍 Căn tin UTE")
-            )
-            "campus_vku" -> listOf(
-                CampusHub("hub_vku1", "📍 Cổng chính VKU"),
-                CampusHub("hub_vku2", "📍 Tòa nhà V"),
-                CampusHub("hub_vku3", "📍 Thư viện VKU"),
-                CampusHub("hub_vku4", "📍 KTX VKU")
-            )
-            "campus_due" -> listOf(
-                CampusHub("hub_due1", "📍 Cổng chính DUE"),
-                CampusHub("hub_due2", "📍 Thư viện DUE"),
-                CampusHub("hub_due3", "📍 Giảng đường H"),
-                CampusHub("hub_due4", "📍 Căn tin DUE")
-            )
-            else -> listOf(
-                CampusHub("hub1", "📍 Cổng KTX"),
-                CampusHub("hub2", "📍 Ký túc xá"),
-                CampusHub("hub3", "📍 Thư viện"),
-                CampusHub("hub4", "📍 Căn tin"),
-                CampusHub("hub5", "📍 Giảng đường A")
-            )
-        }
-
+    private fun bindHubAdapter(hubs: List<CampusHub>) {
+        currentHubList = hubs
         hubAdapter = CampusHubAdapter(hubs) { hub, isSelected ->
-            currentHubId = if (isSelected) hub.id else null
+            currentHubId = if (isSelected && hub.id != "hub_all") hub.id else null
             applyFilters()
-            if (isSelected) {
+            if (isSelected && hub.id != "hub_all") {
                 Toast.makeText(requireContext(), "📍 Lọc đồ tại: ${hub.name.replace("📍 ", "")}", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(requireContext(), "📍 Hiển thị tất cả địa điểm", Toast.LENGTH_SHORT).show()
@@ -259,245 +268,66 @@ class HomeFragment : Fragment() {
         binding.rvCampusHubs.adapter = hubAdapter
     }
 
+    private fun updateCampusHubsForCampus(campusId: String) {
+        vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchWithView(this) {
+            val ctx = context ?: return@launchWithView
+            val dbHubs = vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository.getHubsForCampus(ctx, campusId)
+            if (_binding == null) return@launchWithView
+            val hubs = dbHubs.map { h -> CampusHub(h.id, "📍 ${h.name}") }
+            bindHubAdapter(hubs)
+        }
+    }
+
     private fun applyFilters() {
+        if (_binding == null) return
+        val selectedHubName = currentHubId?.let { id ->
+            when (id) {
+                "hub1" -> "Cổng KTX"
+                "hub2" -> "Ký túc xá"
+                "hub3" -> "Thư viện"
+                "hub4" -> "Căn tin"
+                "hub5" -> "Giảng đường"
+                else -> currentHubList.firstOrNull { it.id == id }?.name?.replace("📍 ", "")
+            }
+        }
+
+        val campusFilter = when (currentCampusId) {
+            "campus_all" -> null
+            else -> currentCampusId
+        }
+
+        val filteredAll = vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository.filterProductList(
+            source = allProductsMaster,
+            campus = campusFilter,
+            categoryId = currentCategoryId,
+            hubName = selectedHubName
+        )
+
+        val displayLimit = (currentPage * 8).coerceAtLeast(8)
+        val displayed = filteredAll.take(displayLimit)
+
         productList.clear()
-        var filtered = allProductsMaster.toList()
-
-        // 1. Filter by Campus / Khuôn viên
-        when (currentCampusId) {
-            "campus_all" -> { /* Tất cả */ }
-            "campus_bk" -> {
-                filtered = filtered.filter {
-                    it.location.contains("Bách khoa", ignoreCase = true) ||
-                    it.location.contains("A1", ignoreCase = true) ||
-                    it.location.contains("Giảng đường", ignoreCase = true) ||
-                    it.location.contains("Cổng KTX", ignoreCase = true) ||
-                    it.location.contains("Căng tin", ignoreCase = true) ||
-                    it.title.contains("Giải tích", ignoreCase = true) ||
-                    it.title.contains("Bàn học", ignoreCase = true)
-                }
-            }
-            "campus_ktx" -> {
-                filtered = filtered.filter {
-                    it.location.contains("Ký túc xá", ignoreCase = true) ||
-                    it.location.contains("KTX", ignoreCase = true) ||
-                    it.location.contains("Cổng", ignoreCase = true) ||
-                    it.title.contains("Bình giữ nhiệt", ignoreCase = true) ||
-                    it.title.contains("Nồi cơm", ignoreCase = true) ||
-                    it.title.contains("Triết", ignoreCase = true)
-                }
-            }
-            "campus_ute" -> {
-                filtered = filtered.filter {
-                    it.location.contains("UTE", ignoreCase = true) ||
-                    it.location.contains("cơ khí", ignoreCase = true) ||
-                    it.location.contains("Căng tin", ignoreCase = true) ||
-                    it.title.contains("dụng cụ", ignoreCase = true) ||
-                    it.title.contains("vẽ", ignoreCase = true) ||
-                    it.title.contains("Tai nghe", ignoreCase = true)
-                }
-            }
-            "campus_vku" -> {
-                filtered = filtered.filter {
-                    it.location.contains("VKU", ignoreCase = true) ||
-                    it.location.contains("Ngũ Hành Sơn", ignoreCase = true) ||
-                    it.title.contains("Cấu trúc", ignoreCase = true) ||
-                    it.title.contains("Giải tích", ignoreCase = true)
-                }
-            }
-            "campus_due" -> {
-                filtered = filtered.filter {
-                    it.location.contains("Kinh tế", ignoreCase = true) ||
-                    it.title.contains("Triết", ignoreCase = true) ||
-                    it.title.contains("Bình", ignoreCase = true)
-                }
-            }
-        }
-
-        // 2. Filter by Category
-        when (currentCategoryId) {
-            "all" -> { /* No filter */ }
-            "books" -> {
-                filtered = filtered.filter {
-                    it.title.contains("giáo trình", ignoreCase = true) ||
-                    it.title.contains("sách", ignoreCase = true) ||
-                    it.title.contains("tài liệu", ignoreCase = true) ||
-                    it.title.contains("triết", ignoreCase = true) ||
-                    it.title.contains("cấu trúc", ignoreCase = true)
-                }
-            }
-            "electronics" -> {
-                filtered = filtered.filter {
-                    it.title.contains("tai nghe", ignoreCase = true) ||
-                    it.title.contains("máy tính", ignoreCase = true) ||
-                    it.title.contains("casio", ignoreCase = true)
-                }
-            }
-            "dorm" -> {
-                filtered = filtered.filter {
-                    it.title.contains("nồi cơm", ignoreCase = true) ||
-                    it.title.contains("bình giữ nhiệt", ignoreCase = true)
-                }
-            }
-            "tools" -> {
-                filtered = filtered.filter {
-                    it.title.contains("bàn học", ignoreCase = true) ||
-                    it.title.contains("dụng cụ", ignoreCase = true) ||
-                    it.title.contains("thước", ignoreCase = true)
-                }
-            }
-            else -> { /* No filter */ }
-        }
-
-        // 3. Filter by Location / Campus Hub
-        currentHubId?.let { hubId ->
-            if (hubId != "hub_all") {
-                when {
-                    hubId == "hub1" || hubId.contains("hub1") -> { // Cổng KTX
-                        filtered = filtered.filter {
-                            it.location.contains("Cổng", ignoreCase = true) ||
-                            it.title.contains("Triết", ignoreCase = true)
-                        }
-                    }
-                    hubId == "hub2" || hubId.contains("hub2") -> { // Ký túc xá
-                        filtered = filtered.filter {
-                            (it.location.contains("Ký túc xá", ignoreCase = true) || it.location.contains("KTX", ignoreCase = true)) &&
-                            !it.location.contains("Cổng", ignoreCase = true)
-                        }
-                    }
-                    hubId.contains("hub3") || hubId.contains("Thư viện") -> { // Thư viện
-                        filtered = filtered.filter { it.location.contains("Thư viện", ignoreCase = true) }
-                    }
-                    hubId.contains("hub4") || hubId.contains("Căn tin") -> { // Căn tin
-                        filtered = filtered.filter {
-                            it.location.contains("Căn tin", ignoreCase = true) ||
-                            it.location.contains("Căng tin", ignoreCase = true)
-                        }
-                    }
-                    hubId.contains("hub5") || hubId.contains("Giảng đường") -> { // Giảng đường
-                        filtered = filtered.filter {
-                            it.location.contains("Giảng đường", ignoreCase = true) ||
-                            it.location.contains("Sảnh A1", ignoreCase = true) ||
-                            it.location.contains("A1", ignoreCase = true)
-                        }
-                    }
-                    hubId.contains("ute") -> {
-                        filtered = filtered.filter { it.location.contains("UTE", ignoreCase = true) || it.location.contains("cơ khí", ignoreCase = true) }
-                    }
-                    hubId.contains("vku") -> {
-                        filtered = filtered.filter { it.location.contains("VKU", ignoreCase = true) }
-                    }
-                    hubId.contains("due") -> {
-                        filtered = filtered.filter { it.location.contains("Kinh tế", ignoreCase = true) }
-                    }
-                }
-            }
-        }
-
-        productList.addAll(filtered)
+        productList.addAll(displayed)
         if (::productAdapter.isInitialized) {
             productAdapter.notifyDataSetChanged()
         }
-        binding.tvItemCountSummary.text = "Đang hiển thị ${productList.size} trên ${allProductsMaster.size} món đồ"
+        binding.tvItemCountSummary.text = "Đang hiển thị ${productList.size} trên ${filteredAll.size} món đồ"
+
+        if (displayed.size >= filteredAll.size && allProductsMaster.isNotEmpty()) {
+            binding.btnLoadMore.isEnabled = false
+            binding.btnLoadMore.text = "✓ Đã hiển thị tất cả sản phẩm (${filteredAll.size})"
+            binding.btnLoadMore.strokeColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#94A3B8"))
+            binding.btnLoadMore.setTextColor(android.graphics.Color.parseColor("#64748B"))
+            binding.btnLoadMore.setIconResource(0)
+        } else {
+            binding.btnLoadMore.isEnabled = true
+            binding.btnLoadMore.text = "Tải thêm sản phẩm sinh viên"
+            binding.btnLoadMore.setTextColor(android.graphics.Color.parseColor("#0D6C4B"))
+        }
     }
 
     private fun setupProducts() {
         allProductsMaster.clear()
-        allProductsMaster.addAll(
-            listOf(
-                Product(
-                    id = "p1",
-                    title = "Giáo trình Giải tích 1 & 2",
-                    price = 100000,
-                    originalPrice = 180000,
-                    discountPercent = 44,
-                    condition = "Tốt",
-                    isVerifiedSeller = true,
-                    location = "Thư viện ĐH Bách khoa",
-                    timeAgo = "2h trước",
-                    imageResId = R.drawable.img_product_giai_tich
-                ),
-                Product(
-                    id = "p2",
-                    title = "Bình giữ nhiệt Lock&Lock 500ml",
-                    price = 80000,
-                    originalPrice = 150000,
-                    discountPercent = 47,
-                    condition = "Như mới",
-                    isVerifiedSeller = true,
-                    location = "Ký túc xá khu B",
-                    timeAgo = "1h trước",
-                    imageResId = R.drawable.img_product_binh_giu_nhiet
-                ),
-                Product(
-                    id = "p3",
-                    title = "Bộ tài liệu Ôn thi Triết & Đề cương",
-                    price = 0,
-                    condition = "Khá",
-                    isVerifiedSeller = false,
-                    isFree = true,
-                    location = "Cổng KTX",
-                    timeAgo = "30p trước",
-                    imageResId = R.drawable.img_product_tai_lieu_triet
-                ),
-                Product(
-                    id = "p4",
-                    title = "Nồi cơm điện mini 1L Lock&Lock",
-                    price = 180000,
-                    originalPrice = 350000,
-                    discountPercent = 48,
-                    condition = "Tốt",
-                    isVerifiedSeller = true,
-                    location = "Ký túc xá",
-                    timeAgo = "Hôm qua",
-                    imageResId = R.drawable.img_product_noi_com_dien
-                ),
-                Product(
-                    id = "p5",
-                    title = "Bàn học gấp gọn sinh viên",
-                    price = 220000,
-                    condition = "Như mới",
-                    isVerifiedSeller = true,
-                    location = "Sảnh A1",
-                    timeAgo = "Hôm nay",
-                    imageResId = R.drawable.img_product_ban_hoc_gap
-                ),
-                Product(
-                    id = "p6",
-                    title = "Tai nghe Type-C chống ồn nhẹ",
-                    price = 60000,
-                    condition = "Tốt",
-                    isVerifiedSeller = false,
-                    location = "Căng tin",
-                    timeAgo = "Hôm qua",
-                    imageResId = R.drawable.img_product_tai_nghe
-                ),
-                Product(
-                    id = "p7",
-                    title = "Bộ dụng cụ vẽ Kỹ thuật & Thước chữ T",
-                    price = 75000,
-                    originalPrice = 130000,
-                    discountPercent = 42,
-                    condition = "Tốt",
-                    isVerifiedSeller = true,
-                    location = "Xưởng cơ khí UTE Đà Nẵng",
-                    timeAgo = "3h trước",
-                    imageResId = R.drawable.img_product_dung_cu_ve
-                ),
-                Product(
-                    id = "p8",
-                    title = "Giáo trình Cấu trúc dữ liệu & Giải thuật",
-                    price = 55000,
-                    originalPrice = 110000,
-                    discountPercent = 50,
-                    condition = "Như mới",
-                    isVerifiedSeller = true,
-                    location = "Khuôn viên VKU Ngũ Hành Sơn",
-                    timeAgo = "4h trước",
-                    imageResId = R.drawable.img_search_res_4
-                )
-            )
-        )
 
         productAdapter = ProductAdapter(
             products = productList,
@@ -523,7 +353,6 @@ class HomeFragment : Fragment() {
         )
 
         productList.clear()
-        productList.addAll(allProductsMaster)
 
         binding.rvProducts.apply {
             layoutManager = GridLayoutManager(requireContext(), 2)
@@ -549,9 +378,13 @@ class HomeFragment : Fragment() {
         // Filter button
         binding.btnFilter.setOnClickListener {
             val filterBottomSheet = vn.edu.ute.apppasscsinhvin_nhom11.ui.search.FilterBottomSheetFragment.newInstance()
-            filterBottomSheet.onFilterApplied = { _, _, _, _ ->
+            filterBottomSheet.onFilterApplied = { price, cond, campus, verified ->
                 val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.search.SearchResultsActivity::class.java).apply {
                     putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.search.SearchResultsActivity.EXTRA_QUERY, "")
+                    price?.let { putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.search.SearchResultsActivity.EXTRA_PRICE, it) }
+                    cond?.let { putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.search.SearchResultsActivity.EXTRA_CONDITION, it) }
+                    campus?.let { putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.search.SearchResultsActivity.EXTRA_CAMPUS, it) }
+                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.search.SearchResultsActivity.EXTRA_VERIFIED_ONLY, verified)
                 }
                 startActivity(intent)
             }
@@ -600,41 +433,9 @@ class HomeFragment : Fragment() {
     }
 
     private fun loadMoreProducts() {
-        val nextBatch = when (currentPage) {
-            1 -> extraProductsPool.take(4)
-            2 -> extraProductsPool.drop(4).take(4)
-            else -> emptyList()
-        }
-
-        if (nextBatch.isNotEmpty()) {
-            binding.btnLoadMore.isEnabled = false
-            binding.btnLoadMore.text = "Đang tải thêm sản phẩm..."
-
-            // Simulate quick smooth loading
-            binding.root.postDelayed({
-                if (_binding == null) return@postDelayed
-                allProductsMaster.addAll(nextBatch)
-                currentPage++
-                applyFilters()
-
-                if (currentPage >= maxPages) {
-                    binding.btnLoadMore.isEnabled = false
-                    binding.btnLoadMore.text = "✓ Đã hiển thị tất cả sản phẩm"
-                    binding.btnLoadMore.strokeColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#94A3B8"))
-                    binding.btnLoadMore.setTextColor(android.graphics.Color.parseColor("#64748B"))
-                    binding.btnLoadMore.setIconResource(0)
-                } else {
-                    binding.btnLoadMore.isEnabled = true
-                    binding.btnLoadMore.text = "Tải thêm sản phẩm sinh viên"
-                }
-
-                Toast.makeText(requireContext(), "✓ Đã tải thêm ${nextBatch.size} sản phẩm mới!", Toast.LENGTH_SHORT).show()
-            }, 300)
-        } else {
-            binding.btnLoadMore.isEnabled = false
-            binding.btnLoadMore.text = "✓ Đã hiển thị tất cả sản phẩm"
-            Toast.makeText(requireContext(), "Đã hiển thị toàn bộ bài đăng hiện có", Toast.LENGTH_SHORT).show()
-        }
+        currentPage++
+        applyFilters()
+        Toast.makeText(requireContext(), "Đã cập nhật danh sách sản phẩm!", Toast.LENGTH_SHORT).show()
     }
 
     private fun showCampusMapBottomSheet() {
@@ -766,9 +567,7 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        if (::productAdapter.isInitialized) {
-            productAdapter.notifyDataSetChanged()
-        }
+        loadHomeDataFromDb(showLoadingToast = false)
     }
 
     override fun onDestroyView() {

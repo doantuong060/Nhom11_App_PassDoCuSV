@@ -105,6 +105,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvChatUnreadBadge"
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:layout_marginStart="6dp"
@@ -146,6 +147,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvNotifyUnreadBadge"
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:layout_marginStart="6dp"
@@ -180,11 +182,17 @@
             android:layout_marginEnd="8dp"
             android:src="@drawable/ic_search" />
 
-        <TextView
+        <EditText
+            android:id="@+id/etSearchChat"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Tìm theo tên bạn học hoặc món đồ..."
-            android:textColor="@color/text_tertiary"
+            android:layout_height="match_parent"
+            android:background="@null"
+            android:hint="Tìm theo tên bạn học hoặc món đồ..."
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_tertiary"
             android:textSize="@dimen/text_size_body_sm" />
     </LinearLayout>
 

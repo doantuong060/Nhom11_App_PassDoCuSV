@@ -706,13 +706,15 @@
 
             <!-- BOX 2: Email này đã tồn tại -->
             <LinearLayout
+                android:id="@+id/cardDuplicateEmailError"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:background="@drawable/bg_btn_action_pink"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:padding="14dp">
+                android:padding="14dp"
+                android:visibility="gone">
 
                 <FrameLayout
                     android:layout_width="32dp"
@@ -748,6 +750,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvDuplicateEmailMessage"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"

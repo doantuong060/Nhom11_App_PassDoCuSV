@@ -12,13 +12,18 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.UserProfileManager
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SessionManager
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthResult
 
 class LoginActivity : AppCompatActivity() {
 
@@ -53,6 +58,19 @@ class LoginActivity : AppCompatActivity() {
 
         initViews()
         setupListeners()
+        checkRememberedSession()
+    }
+
+    private fun checkRememberedSession() {
+        cbRememberDevice.isChecked = SessionManager.isRememberDevice(this)
+        lifecycleScope.launch {
+            if (SessionManager.isLoggedIn(this@LoginActivity) && SessionManager.isRememberDevice(this@LoginActivity)) {
+                val user = AuthRepository.getCurrentUser(this@LoginActivity)
+                if (user != null) {
+                    edtEmail.setText(user.email)
+                }
+            }
+        }
     }
 
     private fun initViews() {
@@ -74,13 +92,11 @@ class LoginActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         tabRegister.setOnClickListener {
-            val intent = Intent(this, RegisterActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, RegisterActivity::class.java))
         }
 
         btnRegisterNow.setOnClickListener {
-            val intent = Intent(this, RegisterActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, RegisterActivity::class.java))
         }
 
         btnTogglePassword.setOnClickListener {
@@ -111,13 +127,10 @@ class LoginActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        // Banner Huy hiệu sinh viên -> Mở màn hình Xác minh sinh viên
         findViewById<LinearLayout>(R.id.bannerVerifiedBadge)?.setOnClickListener {
-            val intent = Intent(this, StudentVerificationActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, StudentVerificationActivity::class.java))
         }
 
-        // Bấm Đăng nhập -> Chuyển sang Trang chủ (MainActivity)
         btnLoginSubmit.setOnClickListener {
             val email = edtEmail.text.toString().trim()
             val password = edtPassword.text.toString().trim()
@@ -131,29 +144,67 @@ class LoginActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            Toast.makeText(this, "✓ Đăng nhập thành công! Chào mừng bạn trở lại UniTrade.", Toast.LENGTH_SHORT).show()
-            val intent = Intent(this, MainActivity::class.java)
-            startActivity(intent)
-            finish()
-        }
-
-        // Đăng nhập Google
-        btnGoogleLogin.setOnClickListener {
-            Toast.makeText(this, "Đang liên kết tài khoản Google sinh viên (@udn.vn)...", Toast.LENGTH_SHORT).show()
-            val intent = Intent(this, MainActivity::class.java)
-            startActivity(intent)
-            finish()
-        }
-    }
-
-    private fun showRegisterDialog() {
-        AlertDialog.Builder(this)
-            .setTitle("Đăng ký tài khoản sinh viên")
-            .setMessage("Để đăng ký thành viên UniTrade, bạn cần chuẩn bị:\n• Email do trường cấp (@*.udn.vn)\n• Thẻ sinh viên để nhận huy hiệu Đã xác minh")
-            .setPositiveButton("Tiếp tục đăng ký") { _, _ ->
-                Toast.makeText(this, "Chuyển đến biểu mẫu đăng ký thành viên mới...", Toast.LENGTH_SHORT).show()
+            btnLoginSubmit.isEnabled = false
+            lifecycleScope.launch {
+                val result = AuthRepository.login(this@LoginActivity, email, password, cbRememberDevice.isChecked)
+                btnLoginSubmit.isEnabled = true
+                when (result) {
+                    is AuthResult.Success -> {
+                        val user = result.user
+                        UserProfileManager.syncCacheFromUser(
+                            this@LoginActivity,
+                            user.fullName,
+                            user.nickname,
+                            user.faculty,
+                            user.batch,
+                            user.bio,
+                            user.preferredAddress
+                        )
+                        Toast.makeText(
+                            this@LoginActivity,
+                            "✓ Đăng nhập thành công! Chào mừng ${user.fullName} trở lại UniTrade.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        startActivity(Intent(this@LoginActivity, MainActivity::class.java))
+                        finish()
+                    }
+                    is AuthResult.Error -> {
+                        Toast.makeText(this@LoginActivity, result.message, Toast.LENGTH_LONG).show()
+                    }
+                }
             }
-            .setNegativeButton("Đóng", null)
-            .show()
+        }
+
+        btnGoogleLogin.setOnClickListener {
+            btnGoogleLogin.isEnabled = false
+            lifecycleScope.launch {
+                val result = AuthRepository.loginWithGoogle(this@LoginActivity)
+                btnGoogleLogin.isEnabled = true
+                when (result) {
+                    is AuthResult.Success -> {
+                        val user = result.user
+                        UserProfileManager.syncCacheFromUser(
+                            this@LoginActivity,
+                            user.fullName,
+                            user.nickname,
+                            user.faculty,
+                            user.batch,
+                            user.bio,
+                            user.preferredAddress
+                        )
+                        Toast.makeText(
+                            this@LoginActivity,
+                            "Đã đăng nhập Google: ${user.fullName} (${user.email})",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        startActivity(Intent(this@LoginActivity, MainActivity::class.java))
+                        finish()
+                    }
+                    is AuthResult.Error -> {
+                        Toast.makeText(this@LoginActivity, result.message, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
     }
 }

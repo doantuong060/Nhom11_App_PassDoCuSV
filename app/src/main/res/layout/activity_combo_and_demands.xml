@@ -236,6 +236,7 @@
                             app:tint="#00875A" />
 
                         <TextView
+                            android:id="@+id/tvDemandQuotaText"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
@@ -263,6 +264,7 @@
 
                 <!-- Quota ProgressBar -->
                 <ProgressBar
+                    android:id="@+id/pbDemandQuota"
                     style="?android:attr/progressBarStyleHorizontal"
                     android:layout_width="match_parent"
                     android:layout_height="6dp"
@@ -348,10 +350,17 @@
 
             <!-- DANH SÁCH CÁC THẺ NHU CẦU -->
             <LinearLayout
+                android:id="@+id/containerAllDemandsWrapper"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/containerDynamicDemands"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
 
                 <!-- ITEM 1: GIÁO TRÌNH GIẢI TÍCH 1 -->
                 <LinearLayout
@@ -882,6 +891,7 @@
                     android:src="@drawable/ic_inbox_drawer_green" />
 
                 <TextView
+                    android:id="@+id/tvComboSummaryBanner"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
@@ -975,10 +985,17 @@
 
             <!-- DANH SÁCH THẺ COMBO -->
             <LinearLayout
+                android:id="@+id/containerAllCombosWrapper"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/containerDynamicCombos"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
 
                 <!-- THẺ COMBO 1: Combo 4 món góc học tập KTX -->
                 <LinearLayout

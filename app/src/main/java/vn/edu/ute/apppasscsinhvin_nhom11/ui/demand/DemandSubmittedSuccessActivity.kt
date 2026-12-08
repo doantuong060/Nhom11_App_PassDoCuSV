@@ -67,7 +67,9 @@ class DemandSubmittedSuccessActivity : AppCompatActivity() {
 
     private fun setupListeners() {
         val openDemandDetailAction = {
+            val demandId = intent.getStringExtra(EXTRA_DEMAND_ID)
             val intent = Intent(this, DemandDetailActivity::class.java).apply {
+                if (!demandId.isNullOrBlank()) putExtra(DemandDetailActivity.EXTRA_DEMAND_ID, demandId)
                 putExtra(DemandDetailActivity.EXTRA_ITEM_NAME, tvSummaryItemName.text.toString())
                 putExtra(DemandDetailActivity.EXTRA_MAX_PRICE, tvSummaryMaxPrice.text.toString())
                 putExtra(DemandDetailActivity.EXTRA_CATEGORY, tvSummaryCategory.text.toString())
@@ -110,6 +112,7 @@ class DemandSubmittedSuccessActivity : AppCompatActivity() {
     }
 
     companion object {
+        const val EXTRA_DEMAND_ID = "extra_demand_id"
         const val EXTRA_ITEM_NAME = "extra_item_name"
         const val EXTRA_MAX_PRICE = "extra_max_price"
         const val EXTRA_CATEGORY = "extra_category"

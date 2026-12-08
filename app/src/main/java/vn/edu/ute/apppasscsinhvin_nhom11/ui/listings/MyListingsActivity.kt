@@ -208,7 +208,201 @@ class MyListingsActivity : AppCompatActivity() {
         setupTabs()
         setupSearch()
         setupClickEvents()
-        renderListings()
+        loadListingsFromDatabase()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadListingsFromDatabase()
+    }
+
+    private val listingEntitiesById = mutableMapOf<String, vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.ListingEntity>()
+
+    private fun loadListingsFromDatabase() {
+        vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchInActivity(this) {
+            val entities = vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository.getMyListings(
+                context = this@MyListingsActivity,
+                statusTab = "ALL",
+                searchQuery = ""
+            )
+            listingEntitiesById.clear()
+            allListings.clear()
+
+            var viewsSum = 0
+            var activeCount = 0
+            var pendingCount = 0
+            var revisionCount = 0
+            var soldCount = 0
+            var removedCount = 0
+            var draftCount = 0
+
+            for (e in entities) {
+                listingEntitiesById[e.id] = e
+                viewsSum += e.viewCount
+                when (e.status) {
+                    "ACTIVE" -> activeCount++
+                    "PENDING" -> pendingCount++
+                    "REVISION" -> revisionCount++
+                    "SOLD", "GIVEN" -> soldCount++
+                    "REMOVED" -> removedCount++
+                    "DRAFT" -> draftCount++
+                }
+                allListings.add(entityToListingModel(e))
+            }
+
+            binding.tvWeeklyViewsCount.text = viewsSum.toString()
+            binding.tvActiveListingsStatCount.text = activeCount.toString()
+            binding.tvSoldListingsStatCount.text = soldCount.toString()
+
+            binding.tvTabActiveBadge.text = activeCount.toString()
+            binding.tvTabPendingBadge.text = pendingCount.toString()
+            binding.tvTabRevisionBadge.text = revisionCount.toString()
+            binding.tvTabSoldBadge.text = soldCount.toString()
+            binding.tvTabRemovedBadge.text = removedCount.toString()
+            binding.tvTabDraftBadge.text = draftCount.toString()
+
+            renderListings()
+        }
+    }
+
+    private fun entityToListingModel(e: vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.ListingEntity): ListingModel {
+        val imgRes = vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver.resolveDrawableId(
+            this,
+            e.primaryImageResName
+        )
+        val priceFormatted = if (e.isFree || e.price == 0L) {
+            "0đ (Miễn phí)"
+        } else {
+            vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils.formatVnd(e.price)
+        }
+        return when (e.status) {
+            "ACTIVE" -> ListingModel(
+                id = e.id,
+                title = e.title,
+                price = priceFormatted,
+                priceColor = if (e.isFree || e.price == 0L) Color.parseColor("#0D6C4B") else Color.parseColor("#006947"),
+                imageRes = imgRes,
+                badgeText = if (e.listingType == "COMBO") "COMBO · ${e.condition}" else e.condition,
+                badgeBgColor = Color.parseColor("#006947"),
+                badgeTextColor = Color.WHITE,
+                statusTab = "ACTIVE",
+                locationTime = "${e.hubName} • ${e.timeAgoLabel}",
+                views = "${e.viewCount} xem",
+                saves = "${e.saveCount} lưu",
+                btnSecondaryText = "Sửa tin",
+                btnSecondaryIconRes = R.drawable.ic_edit,
+                btnPrimaryText = if (e.isFree || e.price == 0L) "Đánh dấu đã tặng" else "Đánh dấu đã bán",
+                btnPrimaryBgColor = Color.parseColor("#006947"),
+                btnPrimaryTextColor = Color.WHITE,
+                btnPrimaryIconRes = R.drawable.ic_check_circle
+            )
+            "PENDING" -> ListingModel(
+                id = e.id,
+                title = e.title,
+                price = priceFormatted,
+                priceColor = Color.parseColor("#006947"),
+                imageRes = imgRes,
+                badgeText = "CHỜ DUYỆT",
+                badgeBgColor = Color.parseColor("#F59E0B"),
+                badgeTextColor = Color.WHITE,
+                statusTab = "PENDING",
+                locationTime = "${e.hubName} • ${e.timeAgoLabel}",
+                views = "${e.viewCount} xem",
+                saves = "${e.saveCount} lưu",
+                reviewEstimate = e.revisionNote ?: "Đang kiểm duyệt tự động (khoảng 10 phút)",
+                btnSecondaryText = "Sửa tin",
+                btnSecondaryIconRes = R.drawable.ic_edit,
+                btnPrimaryText = "Hủy đăng tin",
+                btnPrimaryBgColor = Color.parseColor("#FEE2E2"),
+                btnPrimaryTextColor = Color.parseColor("#B91C1C"),
+                btnPrimaryIconRes = R.drawable.ic_close
+            )
+            "REVISION" -> ListingModel(
+                id = e.id,
+                title = e.title,
+                price = priceFormatted,
+                priceColor = Color.parseColor("#006947"),
+                imageRes = imgRes,
+                badgeText = "CẦN SỬA",
+                badgeBgColor = Color.parseColor("#D97706"),
+                badgeTextColor = Color.WHITE,
+                statusTab = "REVISION",
+                locationTime = "${e.hubName} • ${e.timeAgoLabel}",
+                views = "${e.viewCount} xem",
+                saves = "${e.saveCount} lưu",
+                noticeTitle = "Yêu cầu chỉnh sửa từ BQT:",
+                noticeDesc = e.revisionNote ?: "Vui lòng cập nhật ảnh/mô tả rõ hơn để được duyệt.",
+                btnSecondaryText = "Xóa bài",
+                btnSecondaryIconRes = R.drawable.ic_close,
+                btnPrimaryText = "Sửa ngay",
+                btnPrimaryBgColor = Color.parseColor("#B45309"),
+                btnPrimaryTextColor = Color.WHITE,
+                btnPrimaryIconRes = R.drawable.ic_edit
+            )
+            "SOLD", "GIVEN" -> ListingModel(
+                id = e.id,
+                title = e.title,
+                price = priceFormatted,
+                priceColor = Color.parseColor("#6D7A71"),
+                isPriceStrikethrough = !e.isFree && e.price > 0L,
+                imageRes = imgRes,
+                badgeText = if (e.status == "GIVEN") "ĐÃ TẶNG" else "ĐÃ BÁN",
+                badgeBgColor = Color.parseColor("#F5F5F5"),
+                badgeTextColor = Color.parseColor("#141E19"),
+                statusTab = "SOLD",
+                locationTime = "Giao dịch tại ${e.hubName}",
+                views = "${e.viewCount} xem",
+                saves = "${e.saveCount} lưu",
+                btnSecondaryText = null,
+                btnPrimaryText = "Đăng lại tin tương tự",
+                btnPrimaryBgColor = Color.parseColor("#FFFFFF"),
+                btnPrimaryTextColor = Color.parseColor("#006947"),
+                btnPrimaryIconRes = R.drawable.ic_refresh,
+                isDimmed = true
+            )
+            "REMOVED" -> ListingModel(
+                id = e.id,
+                title = e.title,
+                price = "Vi phạm quy định sàn",
+                priceColor = Color.parseColor("#BA1A1A"),
+                imageRes = if (imgRes == 0) R.drawable.ic_shield_check else imgRes,
+                badgeText = "Bị gỡ",
+                badgeBgColor = Color.parseColor("#BA1A1A"),
+                badgeTextColor = Color.WHITE,
+                statusTab = "REMOVED",
+                locationTime = e.timeAgoLabel,
+                views = "",
+                saves = "",
+                noticeTitle = "Lý do gỡ bài:",
+                noticeDesc = e.revisionNote ?: "Tin đăng vi phạm chính sách cộng đồng UniTrade.",
+                btnSecondaryText = null,
+                btnPrimaryText = "Gửi khiếu nại",
+                btnPrimaryBgColor = Color.parseColor("#FFDAD6"),
+                btnPrimaryTextColor = Color.parseColor("#93000A"),
+                btnPrimaryIconRes = R.drawable.ic_warning_amber,
+                isDimmed = true
+            )
+            else -> ListingModel(
+                id = e.id,
+                title = e.title,
+                price = priceFormatted,
+                priceColor = Color.parseColor("#64748B"),
+                imageRes = imgRes,
+                badgeText = "BẢN NHÁP",
+                badgeBgColor = Color.parseColor("#64748B"),
+                badgeTextColor = Color.WHITE,
+                statusTab = "DRAFT",
+                locationTime = "${e.hubName} • Bản nháp",
+                views = "",
+                saves = "",
+                btnSecondaryText = "Xóa bài",
+                btnSecondaryIconRes = R.drawable.ic_close,
+                btnPrimaryText = "Sửa ngay",
+                btnPrimaryBgColor = Color.parseColor("#006947"),
+                btnPrimaryTextColor = Color.WHITE,
+                btnPrimaryIconRes = R.drawable.ic_edit
+            )
+        }
     }
 
     private fun setupTabs() {
@@ -448,9 +642,13 @@ class MyListingsActivity : AppCompatActivity() {
 
             // Click card to view details
             itemBinding.root.setOnClickListener {
+                val entity = listingEntitiesById[item.id]
                 val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity::class.java).apply {
+                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_ID, item.id)
                     putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_TITLE, item.title)
-                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_CONDITION, item.badgeText)
+                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_PRICE, entity?.price ?: 0L)
+                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_CONDITION, entity?.condition ?: item.badgeText)
+                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_LOCATION, entity?.hubName ?: item.locationTime)
                     putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_IMAGE_RES, item.imageRes)
                 }
                 startActivity(intent)
@@ -461,23 +659,27 @@ class MyListingsActivity : AppCompatActivity() {
     }
 
     private fun showChoosePostTypeBottomSheet() {
-        val bottomSheet = ChoosePostTypeBottomSheetFragment.newInstance(isVerified = true)
-        bottomSheet.onPostSingleSelected = {
-            val intent = Intent(this, MainActivity::class.java).apply {
-                putExtra("EXTRA_TARGET_TAB", R.id.nav_sell)
-                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchInActivity(this) {
+            val user = vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository.getCurrentUser(this@MyListingsActivity)
+            val isVerified = user?.verificationStatus == "VERIFIED"
+            val bottomSheet = ChoosePostTypeBottomSheetFragment.newInstance(isVerified = isVerified)
+            bottomSheet.onPostSingleSelected = {
+                val intent = Intent(this@MyListingsActivity, MainActivity::class.java).apply {
+                    putExtra("EXTRA_TARGET_TAB", R.id.nav_sell)
+                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                }
+                startActivity(intent)
             }
-            startActivity(intent)
+            bottomSheet.onPostComboSelected = {
+                val intent = Intent(this@MyListingsActivity, vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.CreateComboStep1Activity::class.java)
+                startActivity(intent)
+            }
+            bottomSheet.onPostBuyerRequestSelected = {
+                val intent = Intent(this@MyListingsActivity, vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.PostBuyDemandActivity::class.java)
+                startActivity(intent)
+            }
+            bottomSheet.show(supportFragmentManager, ChoosePostTypeBottomSheetFragment.TAG)
         }
-        bottomSheet.onPostComboSelected = {
-            val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.CreateComboStep1Activity::class.java)
-            startActivity(intent)
-        }
-        bottomSheet.onPostBuyerRequestSelected = {
-            val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.PostBuyDemandActivity::class.java)
-            startActivity(intent)
-        }
-        bottomSheet.show(supportFragmentManager, ChoosePostTypeBottomSheetFragment.TAG)
     }
 
     private fun openEditListing(item: ListingModel) {
@@ -495,9 +697,11 @@ class MyListingsActivity : AppCompatActivity() {
             .setTitle("Xác nhận xóa bài đăng")
             .setMessage("Bạn có chắc chắn muốn xóa bài đăng \"${item.title}\"? Bài viết sau khi xóa sẽ không thể phục hồi.")
             .setPositiveButton("Xóa bài") { _, _ ->
-                allListings.removeAll { it.id == item.id }
-                renderListings()
-                Toast.makeText(this, "Đã xóa bài đăng \"${item.title}\" thành công!", Toast.LENGTH_SHORT).show()
+                vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchInActivity(this) {
+                    vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository.deleteListing(this@MyListingsActivity, item.id)
+                    loadListingsFromDatabase()
+                    Toast.makeText(this@MyListingsActivity, "Đã xóa bài đăng \"${item.title}\" thành công!", Toast.LENGTH_SHORT).show()
+                }
             }
             .setNegativeButton("Hủy", null)
             .show()
@@ -508,9 +712,11 @@ class MyListingsActivity : AppCompatActivity() {
             .setTitle("Hủy đăng tin")
             .setMessage("Bạn có chắc muốn hủy đăng tin \"${item.title}\" đang chờ duyệt?")
             .setPositiveButton("Hủy đăng") { _, _ ->
-                allListings.removeAll { it.id == item.id }
-                renderListings()
-                Toast.makeText(this, "Đã hủy đăng tin thành công!", Toast.LENGTH_SHORT).show()
+                vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchInActivity(this) {
+                    vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository.deleteListing(this@MyListingsActivity, item.id)
+                    loadListingsFromDatabase()
+                    Toast.makeText(this@MyListingsActivity, "Đã hủy đăng tin thành công!", Toast.LENGTH_SHORT).show()
+                }
             }
             .setNegativeButton("Không", null)
             .show()
@@ -521,19 +727,17 @@ class MyListingsActivity : AppCompatActivity() {
             .setTitle("Đánh dấu đã tặng")
             .setMessage("Xác nhận bạn đã trao tặng món đồ này cho bạn sinh viên khác?")
             .setPositiveButton("Xác nhận") { _, _ ->
-                val index = allListings.indexOfFirst { it.id == item.id }
-                if (index != -1) {
-                    allListings[index] = allListings[index].copy(
-                        badgeText = "ĐÃ TẶNG",
-                        badgeBgColor = Color.parseColor("#F5F5F5"),
-                        badgeTextColor = Color.parseColor("#141E19"),
-                        statusTab = "SOLD",
-                        btnSecondaryText = null,
-                        btnPrimaryText = "Đăng lại tin tương tự",
-                        isDimmed = true
+                vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchInActivity(this) {
+                    vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository.markListingCompleted(
+                        context = this@MyListingsActivity,
+                        listingId = item.id,
+                        partnerId = null,
+                        partnerName = "Sinh viên UniTrade",
+                        soldOutsideApp = false,
+                        isGiveAway = true
                     )
-                    renderListings()
-                    Toast.makeText(this, "🎉 Đã đánh dấu bài đăng được trao tặng thành công!", Toast.LENGTH_SHORT).show()
+                    loadListingsFromDatabase()
+                    Toast.makeText(this@MyListingsActivity, "🎉 Đã đánh dấu bài đăng được trao tặng thành công!", Toast.LENGTH_SHORT).show()
                 }
             }
             .setNegativeButton("Hủy", null)
@@ -541,20 +745,33 @@ class MyListingsActivity : AppCompatActivity() {
     }
 
     private fun repostListing(item: ListingModel) {
-        val intent = Intent(this, EditListingActivity::class.java).apply {
-            putExtra("EXTRA_LISTING_TITLE", item.title)
-            putExtra("EXTRA_LISTING_PRICE", item.price)
+        vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchInActivity(this) {
+            vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository.repostListing(this@MyListingsActivity, item.id)
+            loadListingsFromDatabase()
+            Toast.makeText(this@MyListingsActivity, "✓ Đã đăng lại \"${item.title}\" lên sàn Campus!", Toast.LENGTH_SHORT).show()
         }
-        startActivity(intent)
-        Toast.makeText(this, "Đang mở trình tạo tin đăng cho \"${item.title}\"...", Toast.LENGTH_SHORT).show()
     }
 
     private fun showAppealDialog(item: ListingModel) {
+        val input = android.widget.EditText(this).apply {
+            hint = "Nhập lý do khiếu nại (tối thiểu 10 ký tự)..."
+            setPadding(40, 28, 40, 28)
+        }
         AlertDialog.Builder(this)
             .setTitle("Gửi khiếu nại bài viết")
-            .setMessage("Gửi yêu cầu Ban Quản Trị xem xét lại việc gỡ bài \"${item.title}\"?")
+            .setMessage("Yêu cầu Ban Quản Trị xem xét lại việc gỡ bài \"${item.title}\":")
+            .setView(input)
             .setPositiveButton("Gửi khiếu nại") { _, _ ->
-                Toast.makeText(this, "Đã gửi khiếu nại đến BQT UniTrade. Kết quả sẽ phản hồi qua Thông báo!", Toast.LENGTH_SHORT).show()
+                val reason = input.text.toString().trim().ifBlank { "Đề nghị xem xét lại nội dung bài đăng đúng quy định." }
+                vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchInActivity(this) {
+                    vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository.submitListingAppeal(
+                        context = this@MyListingsActivity,
+                        listingId = item.id,
+                        appealReason = reason
+                    )
+                    loadListingsFromDatabase()
+                    Toast.makeText(this@MyListingsActivity, "Đã gửi khiếu nại đến BQT UniTrade!", Toast.LENGTH_SHORT).show()
+                }
             }
             .setNegativeButton("Đóng", null)
             .show()
@@ -570,6 +787,7 @@ class MyListingsActivity : AppCompatActivity() {
         val tvSoldProductPrice = bottomSheetView.findViewById<TextView>(R.id.tvSoldProductPrice)
         val tvSoldProductLocation = bottomSheetView.findViewById<TextView>(R.id.tvSoldProductLocation)
         val btnCloseMarkSold = bottomSheetView.findViewById<ImageView>(R.id.btnCloseMarkSold)
+        val tvBuyerCountHeader = bottomSheetView.findViewById<TextView>(R.id.tvBuyerCountHeader)
 
         val cardBuyer1 = bottomSheetView.findViewById<MaterialCardView>(R.id.cardBuyer1)
         val cardBuyer2 = bottomSheetView.findViewById<MaterialCardView>(R.id.cardBuyer2)
@@ -589,12 +807,58 @@ class MyListingsActivity : AppCompatActivity() {
         tvSoldProductPrice?.text = item.price
         tvSoldProductLocation?.text = item.locationTime
 
-        var selectedBuyerName = "Trần Hoàng Nam"
+        val buyerIds = mutableListOf<String?>("u_nam", "u_thao", "u_dang", null)
+        val buyerNames = mutableListOf("Trần Hoàng Nam", "Lê Minh Thảo", "Vũ Hải Đăng", "Bán ngoài UniTrade")
+        var selectedIndex = 0
+
+        vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchInActivity(this) {
+            val buyers = vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository.getPotentialBuyers(this@MyListingsActivity)
+            if (buyers.isNotEmpty()) {
+                tvBuyerCountHeader?.text = "${buyers.size.coerceAtMost(3)} người nhắn"
+                val avatars = listOf(
+                    bottomSheetView.findViewById<ImageView>(R.id.ivBuyerAvatar1),
+                    bottomSheetView.findViewById<ImageView>(R.id.ivBuyerAvatar2),
+                    bottomSheetView.findViewById<ImageView>(R.id.ivBuyerAvatar3)
+                )
+                val nameTvs = listOf(
+                    bottomSheetView.findViewById<TextView>(R.id.tvBuyerName1),
+                    bottomSheetView.findViewById<TextView>(R.id.tvBuyerName2),
+                    bottomSheetView.findViewById<TextView>(R.id.tvBuyerName3)
+                )
+                val uniTvs = listOf(
+                    bottomSheetView.findViewById<TextView>(R.id.tvBuyerUni1),
+                    bottomSheetView.findViewById<TextView>(R.id.tvBuyerUni2),
+                    bottomSheetView.findViewById<TextView>(R.id.tvBuyerUni3)
+                )
+                val cardsTop3 = listOf(cardBuyer1, cardBuyer2, cardBuyer3)
+                for (i in 0 until 3) {
+                    if (i < buyers.size) {
+                        val b = buyers[i]
+                        cardsTop3[i]?.visibility = View.VISIBLE
+                        buyerIds[i] = b.id
+                        buyerNames[i] = b.fullName
+                        nameTvs[i]?.text = b.fullName
+                        uniTvs[i]?.text = b.university
+                        avatars[i]?.let {
+                            vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver.bindImage(
+                                this@MyListingsActivity,
+                                it,
+                                b.avatarResName,
+                                b.avatarUri,
+                                R.drawable.img_detail_seller_avatar
+                            )
+                        }
+                    } else {
+                        cardsTop3[i]?.visibility = View.GONE
+                    }
+                }
+            }
+        }
 
         fun updateBuyerSelection(index: Int) {
+            selectedIndex = index
             val cards = listOf(cardBuyer1, cardBuyer2, cardBuyer3, cardBuyer4)
             val radios = listOf(ivRadioBuyer1, ivRadioBuyer2, ivRadioBuyer3, ivRadioBuyer4)
-            val names = listOf("Trần Hoàng Nam", "Lê Minh Thảo", "Vũ Hải Đăng", "Bán ngoài UniTrade")
 
             for (i in cards.indices) {
                 if (i == index) {
@@ -602,7 +866,6 @@ class MyListingsActivity : AppCompatActivity() {
                     cards[i]?.strokeColor = Color.parseColor("#86EFAC")
                     cards[i]?.strokeWidth = (1.5 * resources.displayMetrics.density).toInt()
                     radios[i]?.setImageResource(R.drawable.ic_radio_checked_green)
-                    selectedBuyerName = names[i]
                 } else {
                     cards[i]?.setCardBackgroundColor(Color.WHITE)
                     cards[i]?.strokeColor = Color.parseColor("#E2E8F0")
@@ -621,27 +884,35 @@ class MyListingsActivity : AppCompatActivity() {
         btnCancelMarkSold?.setOnClickListener { dialog.dismiss() }
 
         btnConfirmMarkSold?.setOnClickListener {
-            val index = allListings.indexOfFirst { it.id == item.id }
-            if (index != -1) {
-                allListings[index] = item.copy(
-                    statusTab = "SOLD",
-                    badgeText = "Đã bán",
-                    badgeBgColor = Color.parseColor("#475569"),
-                    btnPrimaryText = null,
-                    btnSecondaryText = "Đăng lại",
-                    isDimmed = true
-                )
-                renderListings()
-            }
+            val soldOutside = selectedIndex == 3
+            val selectedBuyerId = buyerIds[selectedIndex]
+            val selectedBuyerName = buyerNames[selectedIndex]
             dialog.dismiss()
 
-            // Nối nút Xác nhận đã bán sang giao diện Đánh giá giao dịch
-            val reviewIntent = Intent(this, TransactionReviewActivity::class.java).apply {
-                putExtra(TransactionReviewActivity.EXTRA_PRODUCT_TITLE, item.title)
-                putExtra(TransactionReviewActivity.EXTRA_PRODUCT_PRICE, item.price)
-                putExtra(TransactionReviewActivity.EXTRA_PARTNER_NAME, selectedBuyerName)
+            vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchInActivity(this) {
+                val tx = vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository.markListingCompleted(
+                    context = this@MyListingsActivity,
+                    listingId = item.id,
+                    partnerId = selectedBuyerId,
+                    partnerName = selectedBuyerName,
+                    soldOutsideApp = soldOutside,
+                    isGiveAway = false
+                )
+                loadListingsFromDatabase()
+                if (!soldOutside) {
+                    val reviewIntent = Intent(this@MyListingsActivity, TransactionReviewActivity::class.java).apply {
+                        putExtra("extra_transaction_id", tx?.id ?: "")
+                        putExtra("extra_listing_id", item.id)
+                        putExtra("extra_partner_id", selectedBuyerId ?: "")
+                        putExtra(TransactionReviewActivity.EXTRA_PRODUCT_TITLE, item.title)
+                        putExtra(TransactionReviewActivity.EXTRA_PRODUCT_PRICE, item.price)
+                        putExtra(TransactionReviewActivity.EXTRA_PARTNER_NAME, selectedBuyerName)
+                    }
+                    startActivity(reviewIntent)
+                } else {
+                    Toast.makeText(this@MyListingsActivity, "✓ Đã đánh dấu đã bán xong!", Toast.LENGTH_SHORT).show()
+                }
             }
-            startActivity(reviewIntent)
         }
 
         dialog.show()

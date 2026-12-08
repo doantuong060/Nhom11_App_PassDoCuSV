@@ -317,6 +317,7 @@
                             app:tint="#6D7A71" />
 
                         <TextView
+                            android:id="@+id/tvDetailViewCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="4dp"
@@ -796,6 +797,7 @@
                                         android:textStyle="bold" />
 
                                     <ImageView
+                                        android:id="@+id/ivSellerVerifiedBadge"
                                         android:layout_width="16dp"
                                         android:layout_height="16dp"
                                         android:layout_marginStart="4dp"
@@ -804,6 +806,7 @@
                                 </LinearLayout>
 
                                 <TextView
+                                    android:id="@+id/tvSellerSchoolFaculty"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
@@ -860,6 +863,7 @@
                                     android:orientation="vertical">
 
                                     <TextView
+                                        android:id="@+id/tvSellerRating"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="4.8 ★"
@@ -868,6 +872,7 @@
                                         android:textStyle="bold" />
 
                                     <TextView
+                                        android:id="@+id/tvSellerReviewCount"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="28 đánh giá"
@@ -900,6 +905,7 @@
                                     android:orientation="vertical">
 
                                     <TextView
+                                        android:id="@+id/tvSellerResponseSpeed"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="~5 phút"

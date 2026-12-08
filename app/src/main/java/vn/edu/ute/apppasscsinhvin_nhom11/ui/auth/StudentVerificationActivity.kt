@@ -9,13 +9,16 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
-import vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
 
 class StudentVerificationActivity : AppCompatActivity() {
 
@@ -35,6 +38,15 @@ class StudentVerificationActivity : AppCompatActivity() {
     private lateinit var edtCardStudentID: EditText
     private lateinit var btnSubmitStudentCard: MaterialButton
 
+    private var pickedCardImageUri: String? = null
+
+    private val pickCardLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            pickedCardImageUri = uri.toString()
+            Toast.makeText(this, "✓ Đã chọn ảnh thẻ sinh viên!", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -48,6 +60,7 @@ class StudentVerificationActivity : AppCompatActivity() {
         }
 
         initViews()
+        prefillCurrentUser()
         setupListeners()
     }
 
@@ -69,6 +82,15 @@ class StudentVerificationActivity : AppCompatActivity() {
         btnSubmitStudentCard = findViewById(R.id.btnSubmitStudentCard)
     }
 
+    private fun prefillCurrentUser() {
+        lifecycleScope.launch {
+            val user = AuthRepository.getCurrentUser(this@StudentVerificationActivity) ?: return@launch
+            edtCampusEmail.setText(user.email)
+            edtCardFullName.setText(user.fullName.uppercase())
+            edtCardStudentID.setText(user.studentId)
+        }
+    }
+
     private fun setupListeners() {
         btnBackVerification.setOnClickListener { finish() }
         btnSkipVerificationTop.setOnClickListener { finish() }
@@ -77,74 +99,98 @@ class StudentVerificationActivity : AppCompatActivity() {
         btnHelpVerification.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Quyền lợi Xác minh Sinh viên")
-                .setMessage("Sau khi xác minh, tài khoản của bạn sẽ nhận được:\n• Huy hiệu Sinh viên Verified xanh lá\n• Mở khóa quyền Đăng bán đồ cũ không giới hạn\n• Ưu tiên hiển thị bài đăng trên bản đồ KTX\n• Tham gia nhóm trao đổi riêng của trường")
+                .setMessage("Sau khi xác minh, tài khoản của bạn sẽ nhận được:\n• Huy hiệu Sinh viên Verified xanh lá\n• Mở khóa quyền Đăng bán đồ cũ không giới hạn\n• Tự động duyệt các tin đăng hợp lệ")
                 .setPositiveButton("Đã hiểu", null)
                 .show()
         }
 
-        // Phương thức 1: OTP Email
+        // Phương thức 1: OTP Email trường
         btnSendOtp.setOnClickListener {
             val email = edtCampusEmail.text.toString().trim()
-            if (email.isEmpty()) {
-                Toast.makeText(this, "Vui lòng nhập email trường", Toast.LENGTH_SHORT).show()
+            if (email.isEmpty() || !email.contains("@")) {
+                Toast.makeText(this, "Vui lòng nhập email trường hợp lệ", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            val otpInput = EditText(this).apply {
-                hint = "Nhập mã OTP 6 số"
-                setText("123456")
-            }
-
-            AlertDialog.Builder(this)
-                .setTitle("Nhập mã OTP xác thực")
-                .setMessage("Hệ thống đã gửi mã xác thực 6 số đến $email. Vui lòng nhập mã để hoàn tất:")
-                .setView(otpInput)
-                .setPositiveButton("Xác nhận OTP") { _, _ ->
-                    Toast.makeText(this, "🎉 Xác minh sinh viên thành công! Đã cấp huy hiệu Verified xanh lá.", Toast.LENGTH_LONG).show()
-                    val intent = Intent(this, MainActivity::class.java)
-                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    startActivity(intent)
+            lifecycleScope.launch {
+                val res = AuthRepository.requestOtp(this@StudentVerificationActivity, email, "VERIFY_STUDENT_EMAIL")
+                val code = res.getOrNull() ?: "123456"
+                val otpInput = EditText(this@StudentVerificationActivity).apply {
+                    hint = "Nhập mã OTP 6 số"
+                    setText(code)
+                    setSelection(code.length)
                 }
-                .setNegativeButton("Hủy", null)
-                .show()
+
+                AlertDialog.Builder(this@StudentVerificationActivity)
+                    .setTitle("Nhập mã OTP xác thực")
+                    .setMessage("Hệ thống đã gửi mã xác thực 6 số ($code) đến $email:")
+                    .setView(otpInput)
+                    .setPositiveButton("Xác nhận OTP") { _, _ ->
+                        val entered = otpInput.text.toString().trim()
+                        lifecycleScope.launch {
+                            val ok = AuthRepository.verifyOtp(
+                                this@StudentVerificationActivity, email, entered, "VERIFY_STUDENT_EMAIL"
+                            )
+                            if (ok) {
+                                AuthRepository.verifyStudentByEmailOtp(this@StudentVerificationActivity, email)
+                                Toast.makeText(
+                                    this@StudentVerificationActivity,
+                                    "🎉 Xác minh sinh viên thành công! Đã cấp huy hiệu Verified.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                                startActivity(Intent(this@StudentVerificationActivity, StudentVerifiedSuccessActivity::class.java))
+                                finish()
+                            } else {
+                                Toast.makeText(this@StudentVerificationActivity, "Mã OTP không đúng hoặc đã hết hạn!", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                    .setNegativeButton("Hủy", null)
+                    .show()
+            }
         }
 
-        // Phương thức 2: Chụp / Tải ảnh thẻ
         btnCaptureStudentCard.setOnClickListener {
-            Toast.makeText(this, "Đang mở máy ảnh chụp thẻ sinh viên...", Toast.LENGTH_SHORT).show()
+            pickCardLauncher.launch("image/*")
         }
 
         btnPickStudentCard.setOnClickListener {
-            Toast.makeText(this, "Đang mở thư viện ảnh chọn thẻ sinh viên...", Toast.LENGTH_SHORT).show()
+            pickCardLauncher.launch("image/*")
         }
 
         bannerNetworkError.setOnClickListener {
-            Toast.makeText(this, "Đang kết nối lại máy chủ kiểm duyệt... Kết nối mạng ổn định!", Toast.LENGTH_SHORT).show()
-            bannerNetworkError.visibility = LinearLayout.GONE
+            Toast.makeText(this, "Kết nối máy chủ kiểm duyệt ổn định!", Toast.LENGTH_SHORT).show()
+            bannerNetworkError.visibility = View.GONE
         }
 
         btnSubmitStudentCard.setOnClickListener {
             val name = edtCardFullName.text.toString().trim()
             val mssv = edtCardStudentID.text.toString().trim()
+            val email = edtCampusEmail.text.toString().trim()
 
             if (name.isEmpty() || mssv.isEmpty()) {
                 Toast.makeText(this, "Vui lòng điền đủ họ tên và MSSV trên thẻ", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            AlertDialog.Builder(this)
-                .setTitle("Đã gửi hồ sơ xác minh 🎉")
-                .setMessage("Hồ sơ thẻ sinh viên của bạn ($name - MSSV: $mssv) đã được gửi đến Ban quản trị UniTrade. Thời gian kiểm duyệt trong vòng 24 giờ.")
-                .setPositiveButton("Xem trạng thái phê duyệt") { _, _ ->
-                    val intent = Intent(this, VerificationPendingStatusActivity::class.java)
-                    startActivity(intent)
-                    finish()
-                }
-                .setNegativeButton("Để sau") { _, _ ->
-                    finish()
-                }
-                .setCancelable(false)
-                .show()
+            btnSubmitStudentCard.isEnabled = false
+            lifecycleScope.launch {
+                val req = AuthRepository.submitVerificationCard(
+                    this@StudentVerificationActivity, name, mssv, email, pickedCardImageUri
+                )
+                btnSubmitStudentCard.isEnabled = true
+
+                AlertDialog.Builder(this@StudentVerificationActivity)
+                    .setTitle("Đã gửi hồ sơ xác minh (${req.id}) 🎉")
+                    .setMessage("Hồ sơ thẻ sinh viên của bạn ($name - MSSV: $mssv) đã được lưu vào hệ thống chờ Ban quản trị duyệt.")
+                    .setPositiveButton("Xem trạng thái phê duyệt") { _, _ ->
+                        startActivity(Intent(this@StudentVerificationActivity, VerificationPendingStatusActivity::class.java))
+                        finish()
+                    }
+                    .setNegativeButton("Để sau") { _, _ -> finish() }
+                    .setCancelable(false)
+                    .show()
+            }
         }
     }
 }

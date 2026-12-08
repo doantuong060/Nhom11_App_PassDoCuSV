@@ -13,9 +13,15 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.text.HtmlCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.imageview.ShapeableImageView
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
 
 class VerificationPendingStatusActivity : AppCompatActivity() {
 
@@ -27,7 +33,19 @@ class VerificationPendingStatusActivity : AppCompatActivity() {
     private lateinit var btnCancelOrUpdatePhoto: MaterialButton
 
     private lateinit var cardPendingHero: LinearLayout
-    private lateinit var tvStatusPendingTitle: android.widget.TextView
+    private lateinit var tvStatusPendingTitle: TextView
+    private lateinit var tvStatusPendingDesc: TextView
+    private lateinit var tvPendingRequestCode: TextView
+    private lateinit var ivPendingStudentCard: ShapeableImageView
+    private lateinit var tvPendingFullName: TextView
+    private lateinit var tvPendingStudentId: TextView
+    private lateinit var tvPendingUniversity: TextView
+    private lateinit var tvPendingEmail: TextView
+
+    private var currentRequestCode = "#UN-241088"
+    private var currentSubmittedName = "Nguyễn Thị Lan Anh"
+    private var currentCardResName = "img_student_card_submitted"
+    private var currentCardUri: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,6 +60,7 @@ class VerificationPendingStatusActivity : AppCompatActivity() {
         }
 
         initViews()
+        loadVerificationDetails()
         setupListeners()
     }
 
@@ -55,56 +74,85 @@ class VerificationPendingStatusActivity : AppCompatActivity() {
 
         cardPendingHero = findViewById(R.id.cardPendingHero)
         tvStatusPendingTitle = findViewById(R.id.tvStatusPendingTitle)
-        val tvStatusPendingDesc = findViewById<TextView>(R.id.tvStatusPendingDesc)
-        tvStatusPendingDesc?.text = HtmlCompat.fromHtml(
-            "Yêu cầu đã gửi lúc <b>14:32 hôm nay</b> (18 phút trước). Ban quản trị thường xét duyệt trong vòng <font color='#047857'><b>tối đa 24 giờ</b></font>.",
-            HtmlCompat.FROM_HTML_MODE_LEGACY
-        )
+        tvStatusPendingDesc = findViewById(R.id.tvStatusPendingDesc)
+        tvPendingRequestCode = findViewById(R.id.tvPendingRequestCode)
+        ivPendingStudentCard = findViewById(R.id.ivPendingStudentCard)
+        tvPendingFullName = findViewById(R.id.tvPendingFullName)
+        tvPendingStudentId = findViewById(R.id.tvPendingStudentId)
+        tvPendingUniversity = findViewById(R.id.tvPendingUniversity)
+        tvPendingEmail = findViewById(R.id.tvPendingEmail)
+    }
 
-        val stepAdminApproval = findViewById<LinearLayout>(R.id.stepAdminApproval)
-        stepAdminApproval?.setOnClickListener {
-            Toast.makeText(this, "Hồ sơ của bạn đã được Admin phê duyệt thành công! 🎉", Toast.LENGTH_SHORT).show()
-            val intent = Intent(this, StudentVerifiedSuccessActivity::class.java)
-            startActivity(intent)
+    private fun loadVerificationDetails() {
+        lifecycleScope.launch {
+            val req = AuthRepository.getLatestVerification(this@VerificationPendingStatusActivity)
+            val user = AuthRepository.getCurrentUser(this@VerificationPendingStatusActivity)
+            if (req != null) {
+                currentRequestCode = req.id
+                currentSubmittedName = req.submittedName
+                currentCardResName = req.cardImageResName
+                currentCardUri = req.cardImageUri
+                tvPendingRequestCode.text = "Mã đơn: ${req.id}"
+                tvPendingFullName.text = req.submittedName
+                tvPendingStudentId.text = req.submittedStudentId
+                tvPendingUniversity.text = req.university
+                tvPendingEmail.text = req.campusEmail
+                DrawableResolver.bindImage(ivPendingStudentCard, req.cardImageResName, req.cardImageUri, R.drawable.img_student_card_submitted)
+                val timeAgo = SecurityUtils.formatRelativeTime(req.submittedAt, "18 phút trước")
+                tvStatusPendingDesc.text = HtmlCompat.fromHtml(
+                    "Yêu cầu đã gửi (<b>$timeAgo</b>). Ban quản trị thường xét duyệt trong vòng <font color='#047857'><b>tối đa 24 giờ</b></font>.",
+                    HtmlCompat.FROM_HTML_MODE_LEGACY
+                )
+            } else if (user != null) {
+                tvPendingFullName.text = user.fullName
+                tvPendingStudentId.text = user.studentId
+                tvPendingUniversity.text = user.university
+                tvPendingEmail.text = user.email
+            }
         }
     }
 
     private fun setupListeners() {
-        // Bấm vào chữ "Hồ sơ đang chờ phê duyệt" hoặc thẻ Hero trạng thái -> Chuyển sang màn hình Đã xác minh thành công!
         val openVerifiedSuccess = {
-            Toast.makeText(this, "Hồ sơ của bạn đã được Admin phê duyệt thành công! 🎉", Toast.LENGTH_SHORT).show()
-            val intent = Intent(this, StudentVerifiedSuccessActivity::class.java)
-            startActivity(intent)
+            lifecycleScope.launch {
+                AuthRepository.simulateApproveLatestVerification(this@VerificationPendingStatusActivity)
+                Toast.makeText(
+                    this@VerificationPendingStatusActivity,
+                    "Hồ sơ của bạn đã được Admin phê duyệt thành công! 🎉",
+                    Toast.LENGTH_SHORT
+                ).show()
+                startActivity(Intent(this@VerificationPendingStatusActivity, StudentVerifiedSuccessActivity::class.java))
+                finish()
+            }
         }
+
+        findViewById<LinearLayout>(R.id.stepAdminApproval)?.setOnClickListener { openVerifiedSuccess() }
         cardPendingHero.setOnClickListener { openVerifiedSuccess() }
         tvStatusPendingTitle.setOnClickListener { openVerifiedSuccess() }
-        btnBackPending.setOnClickListener {
-            finish()
-        }
+        btnBackPending.setOnClickListener { finish() }
 
         btnHelpPending.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Quy trình phê duyệt hồ sơ")
-                .setMessage("Hồ sơ thẻ sinh viên của bạn trải qua 3 giai đoạn:\n1. Tiếp nhận hồ sơ: Tải ảnh thẻ sinh viên lên hệ thống.\n2. Đối soát tự động: Quét OCR nhận diện MSSV và trường ĐH KHXH&NV (ĐHQG-HCM).\n3. Ban kiểm duyệt xác thực: Kiểm tra niên khóa K2020-2024 và cấp Huy hiệu Verified xanh lá trong vòng 24 giờ.")
+                .setMessage("Hồ sơ thẻ sinh viên của bạn trải qua 3 giai đoạn:\n1. Tiếp nhận hồ sơ\n2. Đối soát tự động\n3. Ban kiểm duyệt xác thực và cấp Huy hiệu Verified trong vòng 24 giờ.")
                 .setPositiveButton("Đã hiểu", null)
                 .show()
         }
 
         btnZoomStudentCard.setOnClickListener {
             val zoomView = ImageView(this).apply {
-                setImageResource(R.drawable.img_student_card_submitted)
+                DrawableResolver.bindImage(this, currentCardResName, currentCardUri, R.drawable.img_student_card_submitted)
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 adjustViewBounds = true
                 setPadding(16, 16, 16, 16)
             }
             AlertDialog.Builder(this)
-                .setTitle("Bản chụp thẻ sinh viên Nguyễn Thị Lan Anh")
+                .setTitle("Bản chụp thẻ sinh viên $currentSubmittedName")
                 .setView(zoomView)
                 .setPositiveButton("Đóng", null)
                 .show()
         }
 
-        // Bấm tiếp tục khám phá chợ sinh viên -> Về Trang chủ (MainActivity)
         btnContinueExplore.setOnClickListener {
             val intent = Intent(this, MainActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -112,11 +160,10 @@ class VerificationPendingStatusActivity : AppCompatActivity() {
             finish()
         }
 
-        // Hủy yêu cầu hoặc cập nhật ảnh mới
         btnCancelOrUpdatePhoto.setOnClickListener {
             val options = arrayOf(
                 "Cập nhật lại ảnh chụp thẻ mới",
-                "Xem trạng thái hồ sơ bị từ chối (Mô phỏng)",
+                "Mô phỏng hồ sơ bị từ chối",
                 "Hủy yêu cầu xét duyệt hồ sơ này"
             )
             AlertDialog.Builder(this)
@@ -124,22 +171,33 @@ class VerificationPendingStatusActivity : AppCompatActivity() {
                 .setItems(options) { _, which ->
                     when (which) {
                         0 -> {
-                            Toast.makeText(this, "Quay lại màn hình chụp lại thẻ sinh viên...", Toast.LENGTH_SHORT).show()
-                            val intent = Intent(this, StudentVerificationActivity::class.java)
-                            startActivity(intent)
+                            startActivity(Intent(this, StudentVerificationActivity::class.java))
                             finish()
                         }
                         1 -> {
-                            val intent = Intent(this, StudentVerificationRejectedActivity::class.java)
-                            startActivity(intent)
+                            lifecycleScope.launch {
+                                AuthRepository.simulateRejectLatestVerification(
+                                    this@VerificationPendingStatusActivity,
+                                    "Ảnh thẻ sinh viên bị chói sáng hoặc mất nét, không đọc rõ MSSV."
+                                )
+                                startActivity(Intent(this@VerificationPendingStatusActivity, StudentVerificationRejectedActivity::class.java))
+                                finish()
+                            }
                         }
                         else -> {
                             AlertDialog.Builder(this)
                                 .setTitle("Xác nhận hủy yêu cầu")
-                                .setMessage("Bạn có chắc chắn muốn hủy yêu cầu xác minh sinh viên #UN-241088?")
+                                .setMessage("Bạn có chắc chắn muốn hủy yêu cầu xác minh $currentRequestCode?")
                                 .setPositiveButton("Xác nhận hủy") { _, _ ->
-                                    Toast.makeText(this, "Đã hủy yêu cầu xét duyệt hồ sơ thành công!", Toast.LENGTH_SHORT).show()
-                                    finish()
+                                    lifecycleScope.launch {
+                                        AuthRepository.cancelLatestVerification(this@VerificationPendingStatusActivity)
+                                        Toast.makeText(
+                                            this@VerificationPendingStatusActivity,
+                                            "Đã hủy yêu cầu xét duyệt hồ sơ thành công!",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                        finish()
+                                    }
                                 }
                                 .setNegativeButton("Không", null)
                                 .show()

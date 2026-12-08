@@ -8,13 +8,26 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager
+import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.data.UserProfileManager
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.FragmentProfileBinding
-import vn.edu.ute.apppasscsinhvin_nhom11.ui.admin.AdminStudentApprovalActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.LoginActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerificationActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerificationRejectedActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerifiedSuccessActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.VerificationPendingStatusActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.ComboAndDemandsActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.help.HelpAndCommunityGuidelinesActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.listings.MyListingsActivity
 
@@ -23,12 +36,15 @@ class ProfileFragment : Fragment() {
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
 
+    private var currentVerificationStatus: String = "VERIFIED"
+    private var currentPreferredAddress: String = "KTX Bách Khoa"
+    private var currentResponseSpeed: String = "~5 phút"
+
     private val editProfileLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            loadUserProfile()
-            Toast.makeText(requireContext(), "✓ Đã cập nhật hồ sơ cá nhân", Toast.LENGTH_SHORT).show()
+            loadUserProfileFromDb()
         }
     }
 
@@ -44,133 +60,116 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        loadUserProfile()
-        updateFavoriteCount()
+        loadUserProfileFromDb()
 
-        // Quản lý bài đăng của tôi
         binding.menuMyListings.setOnClickListener {
-            val intent = Intent(requireContext(), MyListingsActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(requireContext(), MyListingsActivity::class.java))
         }
 
-        // Sản phẩm yêu thích -> Chuyển sang tab Yêu thích
         binding.menuFavorites.setOnClickListener {
             (activity as? MainActivity)?.findViewById<BottomNavigationView>(R.id.bottomNavigation)?.selectedItemId = R.id.nav_favorites
         }
 
-        // Nhu cầu & Combo của tôi -> Mở ComboAndDemandsActivity
         binding.menuDemandsAndCombos.setOnClickListener {
-            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.ComboAndDemandsActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(requireContext(), ComboAndDemandsActivity::class.java))
         }
 
-        // Thông tin trường & xác minh -> Mở Thẻ sinh viên Đã xác minh chính thức
         binding.menuUniversityVerification.setOnClickListener {
-            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerifiedSuccessActivity::class.java)
-            startActivity(intent)
+            val target = when (currentVerificationStatus) {
+                "VERIFIED" -> StudentVerifiedSuccessActivity::class.java
+                "PENDING" -> VerificationPendingStatusActivity::class.java
+                "REJECTED" -> StudentVerificationRejectedActivity::class.java
+                else -> StudentVerificationActivity::class.java
+            }
+            startActivity(Intent(requireContext(), target))
         }
+
         binding.menuUniversityVerification.setOnLongClickListener {
-            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerificationRejectedActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(requireContext(), StudentVerificationRejectedActivity::class.java))
             true
         }
 
-        // Đổi ảnh đại diện
         binding.btnChangeAvatar.setOnClickListener {
-            val intent = Intent(requireContext(), EditStudentProfileActivity::class.java)
-            editProfileLauncher.launch(intent)
+            editProfileLauncher.launch(Intent(requireContext(), EditStudentProfileActivity::class.java))
         }
-
-        // Chỉnh sửa thông tin sinh viên / hồ sơ
         binding.btnEditProfileName.setOnClickListener {
-            val intent = Intent(requireContext(), EditStudentProfileActivity::class.java)
-            editProfileLauncher.launch(intent)
+            editProfileLauncher.launch(Intent(requireContext(), EditStudentProfileActivity::class.java))
         }
         binding.menuEditProfile.setOnClickListener {
-            val intent = Intent(requireContext(), EditStudentProfileActivity::class.java)
-            editProfileLauncher.launch(intent)
+            editProfileLauncher.launch(Intent(requireContext(), EditStudentProfileActivity::class.java))
         }
 
-        // Đánh giá của tôi (từ Menu hoặc từ Bento Rating)
         val openReviews = View.OnClickListener {
-            val intent = Intent(requireContext(), MyReviewsActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(requireContext(), MyReviewsActivity::class.java))
         }
         binding.menuReviews.setOnClickListener(openReviews)
         binding.cardBentoRating.setOnClickListener(openReviews)
         binding.cardBentoFeedback.setOnClickListener(openReviews)
 
-        // Bento Listings -> MyListingsActivity
         binding.cardBentoListings.setOnClickListener {
             startActivity(Intent(requireContext(), MyListingsActivity::class.java))
         }
 
-        // Bento Response Time -> Toast
         binding.cardBentoResponse.setOnClickListener {
-            Toast.makeText(requireContext(), "Tốc độ phản hồi trung bình: ~5 phút (Rất nhanh)", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                requireContext(),
+                "Tốc độ phản hồi trung bình: $currentResponseSpeed (Rất nhanh)",
+                Toast.LENGTH_SHORT
+            ).show()
         }
-
-        // Đổi địa chỉ giao dịch ưu tiên
-        val savedPref = requireContext().getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
-        val currentAddress = savedPref.getString("preferred_address", "KTX Bách Khoa") ?: "KTX Bách Khoa"
-        binding.tvProfilePreferredAddress.text = currentAddress
 
         binding.menuAddressDorm.setOnClickListener {
             showPreferredAddressDialog()
         }
 
-        // Đổi mật khẩu & bảo mật
         binding.menuSecurity.setOnClickListener {
-            val intent = Intent(requireContext(), AccountSecurityActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(requireContext(), AccountSecurityActivity::class.java))
         }
 
-        // Trợ giúp & quy tắc cộng đồng
         binding.menuAppointments.setOnClickListener {
-            val intent = Intent(requireContext(), HelpAndCommunityGuidelinesActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(requireContext(), HelpAndCommunityGuidelinesActivity::class.java))
         }
 
-        // Cài đặt -> Mở cài đặt tài khoản bảo mật
         binding.btnSettings.setOnClickListener {
             startActivity(Intent(requireContext(), AccountSecurityActivity::class.java))
         }
 
-        // Đăng xuất
         binding.menuLogout.setOnClickListener {
-            Toast.makeText(requireContext(), "Đã đăng xuất tài khoản thành công", Toast.LENGTH_SHORT).show()
-            val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.LoginActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(intent)
+            viewLifecycleOwner.lifecycleScope.launch {
+                AuthRepository.logout(requireContext())
+                Toast.makeText(requireContext(), "Đã đăng xuất tài khoản thành công", Toast.LENGTH_SHORT).show()
+                val intent = Intent(requireContext(), LoginActivity::class.java)
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                startActivity(intent)
+            }
         }
     }
 
     private fun showPreferredAddressDialog() {
         val addresses = arrayOf(
-            "KTX Bách Khoa (497 Hòa Hảo, Q.10)",
-            "KTX Khu A – ĐHQG TP.HCM (Sảnh D5 - D6)",
-            "KTX Khu B – ĐHQG TP.HCM (Sảnh BA1 - BA2)",
-            "Thư viện Trung tâm ĐHQG TP.HCM",
-            "Trường ĐH Sư phạm Kỹ thuật (Số 1 Võ Văn Ngân, Thủ Đức)",
-            "Trường ĐH Khoa học Tự nhiên (Linh Trung, Thủ Đức)",
-            "Nhà Văn hóa Sinh viên ĐHQG (Khu đô thị ĐHQG)",
+            "KTX Bách Khoa",
+            "KTX Khu A – ĐHQG (Sảnh D5 - D6)",
+            "KTX Khu B – ĐHQG (Sảnh BA1 - BA2)",
+            "Thư viện Trung tâm ĐH Bách khoa",
+            "Trường ĐH Sư phạm Kỹ thuật (UTE)",
+            "Trường ĐH Kinh tế – ĐH Đà Nẵng (DUE)",
+            "ĐH CNTT & TT Việt – Hàn (VKU)",
             "Nhập địa chỉ / KTX khác..."
         )
 
-        val prefs = requireContext().getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
-        val current = prefs.getString("preferred_address", "KTX Bách Khoa") ?: "KTX Bách Khoa"
-        var selectedIdx = addresses.indexOfFirst { it.startsWith(current) || current.startsWith(it) }
+        var selectedIdx = addresses.indexOfFirst {
+            it.equals(currentPreferredAddress, true) || currentPreferredAddress.startsWith(it)
+        }
         if (selectedIdx < 0) selectedIdx = 0
 
-        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(requireContext())
             .setTitle("Chọn địa chỉ giao dịch ưu tiên")
             .setSingleChoiceItems(addresses, selectedIdx) { dialog, which ->
                 if (which == addresses.size - 1) {
                     dialog.dismiss()
                     showCustomAddressInputDialog()
                 } else {
-                    val chosen = addresses[which]
-                    savePreferredAddress(chosen)
+                    savePreferredAddress(addresses[which])
                     dialog.dismiss()
                 }
             }
@@ -183,7 +182,7 @@ class ProfileFragment : Fragment() {
             hint = "Ví dụ: Phòng 304, KTX Khu B, Tòa B3..."
             setPadding(48, 32, 48, 32)
         }
-        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        AlertDialog.Builder(requireContext())
             .setTitle("Nhập địa chỉ giao dịch ưu tiên")
             .setView(input)
             .setPositiveButton("Lưu") { _, _ ->
@@ -198,36 +197,87 @@ class ProfileFragment : Fragment() {
             .show()
     }
 
-    private fun loadUserProfile() {
+    private fun loadUserProfileFromDb() {
         val ctx = context ?: return
-        val name = UserProfileManager.getFullName(ctx)
-        val faculty = UserProfileManager.getFaculty(ctx)
-        val batch = UserProfileManager.getBatch(ctx)
-        val address = UserProfileManager.getPreferredAddress(ctx)
+        viewLifecycleOwner.lifecycleScope.launch {
+            val user = AuthRepository.getCurrentUser(ctx) ?: return@launch
+            val favs = FavoriteManager.refreshFromDb(ctx)
+            val myListings = ProductRepository.getMyListings(ctx)
+            val myDemands = EngagementRepository.getMyDemands(ctx)
+            val myCombos = ProductRepository.getMyCombos(ctx)
+            val reviews = EngagementRepository.getMyReviews(ctx).first
 
-        binding.tvProfileName.text = name
-        val shortBatch = batch.split(" ").firstOrNull() ?: batch
-        binding.tvProfileFaculty.text = "$faculty • $shortBatch"
-        binding.tvProfilePreferredAddress.text = address
+            if (_binding == null) return@launch
+
+            UserProfileManager.syncCacheFromUser(
+                ctx, user.fullName, user.nickname, user.faculty, user.batch, user.bio, user.preferredAddress
+            )
+
+            currentVerificationStatus = user.verificationStatus
+            currentPreferredAddress = user.preferredAddress
+            currentResponseSpeed = user.responseSpeedText
+
+            DrawableResolver.bindImage(binding.ivAvatar, user.avatarResName, user.avatarUri, R.drawable.img_avatar_le_minh_anh)
+            binding.tvProfileName.text = user.fullName
+            binding.tvProfileUniversity.text = user.university
+            val shortBatch = user.batch.split(" ").firstOrNull() ?: user.batch
+            binding.tvProfileFaculty.text = "${user.faculty} • $shortBatch"
+            binding.tvProfilePreferredAddress.text = user.preferredAddress
+
+            binding.tvProfileVerifiedLabel.text = when (user.verificationStatus) {
+                "VERIFIED" -> "Đã xác minh sinh viên"
+                "PENDING" -> "Đang chờ duyệt thẻ"
+                "REJECTED" -> "Hồ sơ bị từ chối"
+                else -> "Chưa xác minh sinh viên"
+            }
+
+            val activeListings = myListings.count { it.status == "ACTIVE" && it.listingType == "SINGLE" }
+            val actionNeededCount = myListings.count { it.status == "PENDING" || it.status == "REVISION" }
+
+            binding.tvBentoRatingValue.text = String.format("%.1f ", user.ratingAvg)
+            binding.tvBentoRatingCount.text = "${reviews.size} lượt đánh giá"
+            binding.tvBentoListingsCount.text = myListings.size.toString()
+            binding.tvBentoFeedbackRate.text = "${user.positiveFeedbackRate}%"
+            binding.tvBentoResponseSpeed.text = user.responseSpeedText
+
+            binding.tvGreenCo2Saved.text = String.format("Giảm %.1f kg CO₂", user.co2SavedKg)
+            binding.tvGreenTradedCount.text = "${user.itemsTradedCount} đồ dùng"
+
+            binding.tvMenuListingsSubtitle.text = "$activeListings tin đang hiển thị"
+            if (actionNeededCount > 0) {
+                binding.tvMenuListingsBadge.visibility = View.VISIBLE
+                binding.tvMenuListingsBadge.text = "$actionNeededCount cần xử lý"
+            } else {
+                binding.tvMenuListingsBadge.visibility = View.GONE
+            }
+
+            binding.tvFavoriteCountSubtitle.text = "${favs.size} món đang lưu"
+            binding.tvProfileFavCountBadge.text = "${favs.size} món"
+
+            binding.tvMenuDemandsCombosSubtitle.text = "${myDemands.size} nhu cầu đang theo dõi · ${myCombos.size} combo"
+            binding.tvMenuReviewsSubtitle.text = "${String.format("%.1f", user.ratingAvg)} ★ / ${reviews.size} lượt"
+
+            binding.tvMenuVerifySubtitle.text = user.email
+            binding.tvMenuVerifyBadge.text = when (user.verificationStatus) {
+                "VERIFIED" -> "Đã kích hoạt"
+                "PENDING" -> "Đang duyệt"
+                "REJECTED" -> "Cần sửa"
+                else -> "Xác minh ngay"
+            }
+        }
     }
 
     private fun savePreferredAddress(address: String) {
-        val ctx = requireContext()
+        val ctx = context ?: return
+        currentPreferredAddress = address
         UserProfileManager.savePreferredAddress(ctx, address)
         binding.tvProfilePreferredAddress.text = address
-        Toast.makeText(ctx, "✓ Đã cập nhật địa chỉ giao dịch ưu tiên: $address", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, "✓ Đã lưu địa chỉ giao dịch ưu tiên: $address", Toast.LENGTH_SHORT).show()
     }
 
     override fun onResume() {
         super.onResume()
-        loadUserProfile()
-        updateFavoriteCount()
-    }
-
-    private fun updateFavoriteCount() {
-        val count = vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.getFavoriteCount()
-        binding.tvFavoriteCountSubtitle.text = "$count món đang lưu"
-        binding.tvProfileFavCountBadge.text = "$count món"
+        loadUserProfileFromDb()
     }
 
     override fun onDestroyView() {

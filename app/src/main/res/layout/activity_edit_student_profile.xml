@@ -526,6 +526,7 @@
                             android:textSize="11sp" />
 
                         <TextView
+                            android:id="@+id/tvLockedEmail"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -572,6 +573,7 @@
                             android:textSize="11sp" />
 
                         <TextView
+                            android:id="@+id/tvLockedUniversity"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
@@ -618,6 +620,7 @@
                             android:textSize="11sp" />
 
                         <TextView
+                            android:id="@+id/tvLockedMssv"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"

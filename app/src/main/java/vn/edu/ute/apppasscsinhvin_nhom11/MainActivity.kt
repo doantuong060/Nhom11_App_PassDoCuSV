@@ -69,10 +69,26 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.nav_sell -> {
-                    val bottomSheet = ChoosePostTypeBottomSheetFragment.newInstance(isVerified = true)
+                    val bottomSheet = ChoosePostTypeBottomSheetFragment.newInstance(isVerified = false)
                     bottomSheet.onPostSingleSelected = {
                         loadFragment(PostProductFragment.newInstance())
                         binding.bottomNavigation.menu.findItem(R.id.nav_sell)?.isChecked = true
+                    }
+                    bottomSheet.onPostComboSelected = {
+                        startActivity(
+                            android.content.Intent(
+                                this,
+                                vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.CreateComboStep1Activity::class.java
+                            )
+                        )
+                    }
+                    bottomSheet.onPostBuyerRequestSelected = {
+                        startActivity(
+                            android.content.Intent(
+                                this,
+                                vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.PostBuyDemandActivity::class.java
+                            )
+                        )
                     }
                     bottomSheet.show(supportFragmentManager, ChoosePostTypeBottomSheetFragment.TAG)
                     false

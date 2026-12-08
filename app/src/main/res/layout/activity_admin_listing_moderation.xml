@@ -77,6 +77,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvStatPendingCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
@@ -106,6 +107,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvStatReportedCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
@@ -134,6 +136,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvStatRemovedCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
@@ -166,16 +169,18 @@
                         android:text="Bị tố cáo vi phạm (3)" />
 
                     <com.google.android.material.chip.Chip
+                        android:id="@+id/chipTabPendingNew"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Chờ duyệt mới (28)" />
+                        android:text="Chờ duyệt mới" />
 
                     <com.google.android.material.chip.Chip
+                        android:id="@+id/chipTabRemoved"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Đã gỡ bỏ (12)" />
+                        android:text="Đã gỡ bỏ" />
                 </com.google.android.material.chip.ChipGroup>
             </HorizontalScrollView>
 

@@ -10,9 +10,14 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.widget.SwitchCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SessionManager
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.NotificationSettingEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository
 
 class NotificationSettingsBottomSheetFragment : BottomSheetDialogFragment() {
 
@@ -45,7 +50,22 @@ class NotificationSettingsBottomSheetFragment : BottomSheetDialogFragment() {
         tvQuietHoursRange = view.findViewById(R.id.tvQuietHoursRange)
         btnSaveConfig = view.findViewById(R.id.btnSaveConfig)
 
+        loadSettingsFromDb()
         setupListeners()
+    }
+
+    private fun loadSettingsFromDb() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val ctx = context ?: return@launch
+            val setting = EngagementRepository.getNotificationSettings(ctx)
+            switchMatchingNotify.isChecked = setting.notifyDemandMatch
+            switchDiscountNotify.isChecked = setting.notifyPriceDrop
+            switchApprovalNotify.isChecked = setting.notifyListingApproval
+            switchQuietHours.isChecked = setting.quietHoursEnabled
+            tvQuietHoursRange.text = "${setting.quietStartTime} – ${setting.quietEndTime}"
+            layoutQuietHoursTime.alpha = if (setting.quietHoursEnabled) 1.0f else 0.5f
+            layoutQuietHoursTime.isEnabled = setting.quietHoursEnabled
+        }
     }
 
     private fun setupListeners() {
@@ -96,8 +116,27 @@ class NotificationSettingsBottomSheetFragment : BottomSheetDialogFragment() {
         }
 
         btnSaveConfig.setOnClickListener {
-            Toast.makeText(requireContext(), "✓ Đã lưu cài đặt thông báo & cảnh báo thành công!", Toast.LENGTH_SHORT).show()
-            dismiss()
+            val range = tvQuietHoursRange.text.toString()
+            val parts = range.split("–", "-").map { it.trim() }
+            val startTime = parts.getOrNull(0)?.ifBlank { "22:00" } ?: "22:00"
+            val endTime = parts.getOrNull(1)?.ifBlank { "07:00" } ?: "07:00"
+            viewLifecycleOwner.lifecycleScope.launch {
+                val ctx = context ?: return@launch
+                EngagementRepository.saveNotificationSettings(
+                    ctx,
+                    NotificationSettingEntity(
+                        userId = SessionManager.getCurrentUserId(ctx),
+                        notifyDemandMatch = switchMatchingNotify.isChecked,
+                        notifyPriceDrop = switchDiscountNotify.isChecked,
+                        notifyListingApproval = switchApprovalNotify.isChecked,
+                        quietHoursEnabled = switchQuietHours.isChecked,
+                        quietStartTime = startTime,
+                        quietEndTime = endTime
+                    )
+                )
+                Toast.makeText(ctx, "✓ Đã lưu cài đặt thông báo vào SQLite!", Toast.LENGTH_SHORT).show()
+                dismiss()
+            }
         }
     }
 

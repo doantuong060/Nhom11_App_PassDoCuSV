@@ -5,7 +5,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import kotlinx.coroutines.launch
+import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.BottomSheetFilterBinding
 
 class FilterBottomSheetFragment : BottomSheetDialogFragment() {
@@ -74,36 +77,77 @@ class FilterBottomSheetFragment : BottomSheetDialogFragment() {
             binding.chipCondAll.isChecked = true
             binding.switchVerifiedOnly.isChecked = false
             binding.switchNearKtx.isChecked = false
+            updateLiveMatchCount()
             Toast.makeText(requireContext(), "Đã thiết lập lại bộ lọc", Toast.LENGTH_SHORT).show()
         }
 
+        val refreshListener = { _: Any?, _: Any? -> updateLiveMatchCount() }
+        binding.chipGroupCampus.setOnCheckedStateChangeListener(refreshListener)
+        binding.chipGroupPrice.setOnCheckedStateChangeListener(refreshListener)
+        binding.chipGroupCondition.setOnCheckedStateChangeListener(refreshListener)
+        binding.switchVerifiedOnly.setOnCheckedChangeListener { _, _ -> updateLiveMatchCount() }
+        binding.switchNearKtx.setOnCheckedChangeListener { _, _ -> updateLiveMatchCount() }
+
+        updateLiveMatchCount()
+
         binding.btnApplyFilter.setOnClickListener {
-            val selectedCampus = when {
-                binding.chipCampusKtxA.isChecked -> "KTX Khu A"
-                binding.chipCampusKhuB.isChecked -> "Khu B"
-                binding.chipCampusCentral.isChecked -> "Thư viện"
-                else -> null
-            }
-
-            val selectedPrice = when {
-                binding.chipPriceUnder50.isChecked -> "< 50k"
-                binding.chipPrice50to200.isChecked -> "50k – 200k"
-                binding.chipPrice200to500.isChecked -> "200k – 500k"
-                binding.chipPriceFree.isChecked -> "Tặng 0đ"
-                else -> null
-            }
-
-            val selectedCondition = when {
-                binding.chipCondLikeNew.isChecked -> "Như mới"
-                binding.chipCondGood.isChecked -> "Tốt"
-                binding.chipCondFair.isChecked -> "Khá"
-                else -> null
-            }
-
-            val verifiedOnly = binding.switchVerifiedOnly.isChecked
-
+            val (selectedPrice, selectedCondition, selectedCampus, verifiedOnly) = currentSelection()
             dismiss()
             onFilterApplied?.invoke(selectedPrice, selectedCondition, selectedCampus, verifiedOnly)
+        }
+    }
+
+    private data class FilterSelection(
+        val price: String?,
+        val condition: String?,
+        val campus: String?,
+        val verifiedOnly: Boolean
+    )
+
+    private fun currentSelection(): FilterSelection {
+        var selectedCampus = when {
+            binding.chipCampusKtxA.isChecked -> "KTX Khu A"
+            binding.chipCampusKhuB.isChecked -> "Khu B"
+            binding.chipCampusCentral.isChecked -> "Thư viện"
+            else -> null
+        }
+        if (binding.switchNearKtx.isChecked && selectedCampus == null) {
+            selectedCampus = "KTX"
+        }
+
+        val selectedPrice = when {
+            binding.chipPriceUnder50.isChecked -> "< 50k"
+            binding.chipPrice50to200.isChecked -> "50k – 200k"
+            binding.chipPrice200to500.isChecked -> "200k – 500k"
+            binding.chipPriceFree.isChecked -> "Tặng 0đ"
+            else -> null
+        }
+
+        val selectedCondition = when {
+            binding.chipCondLikeNew.isChecked -> "Như mới"
+            binding.chipCondGood.isChecked -> "Tốt"
+            binding.chipCondFair.isChecked -> "Khá"
+            else -> null
+        }
+
+        val verifiedOnly = binding.switchVerifiedOnly.isChecked
+        return FilterSelection(selectedPrice, selectedCondition, selectedCampus, verifiedOnly)
+    }
+
+    private fun updateLiveMatchCount() {
+        val sel = currentSelection()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val ctx = context ?: return@launch
+            val matches = ProductRepository.searchProductsFromDb(
+                context = ctx,
+                priceRange = sel.price,
+                condition = sel.condition,
+                campus = sel.campus,
+                verifiedOnly = sel.verifiedOnly
+            )
+            if (_binding != null) {
+                binding.btnApplyFilter.text = "Áp dụng bộ lọc (${matches.size} kết quả)"
+            }
         }
     }
 

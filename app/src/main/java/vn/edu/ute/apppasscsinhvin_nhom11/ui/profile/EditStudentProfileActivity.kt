@@ -11,12 +11,17 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.data.UserProfileManager
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
 
 class EditStudentProfileActivity : AppCompatActivity() {
 
@@ -25,13 +30,11 @@ class EditStudentProfileActivity : AppCompatActivity() {
     private lateinit var btnHeaderStudentBadge: View
     private lateinit var badgeVerifiedStudent: LinearLayout
 
-    // Avatar
     private lateinit var btnAvatarImageContainer: MaterialCardView
     private lateinit var btnCameraFloating: View
     private lateinit var tvChangeAvatarLabel: TextView
     private lateinit var ivEditAvatar: ImageView
 
-    // Input fields
     private lateinit var edtFullName: EditText
     private lateinit var edtNickname: EditText
     private lateinit var layoutFacultyPicker: LinearLayout
@@ -41,24 +44,24 @@ class EditStudentProfileActivity : AppCompatActivity() {
     private lateinit var edtBio: EditText
     private lateinit var tvBioCounter: TextView
 
-    // Locked items
     private lateinit var cardLockedEmail: LinearLayout
     private lateinit var cardLockedUniversity: LinearLayout
     private lateinit var cardLockedMSSV: LinearLayout
+    private lateinit var tvLockedEmail: TextView
+    private lateinit var tvLockedUniversity: TextView
+    private lateinit var tvLockedMssv: TextView
     private lateinit var btnContactSupportIdentity: LinearLayout
 
-    // Bottom Action
     private lateinit var btnSaveProfile: MaterialButton
 
-    // Data lists
     private val faculties = arrayOf(
         "Khoa Công nghệ Thông tin",
-        "Khoa Điện tử - Viễn thông",
+        "Khoa Khoa học & Kỹ thuật Máy tính",
+        "Khoa Điện - Điện tử",
         "Khoa Cơ khí",
         "Khoa Xây dựng Cầu đường",
-        "Khoa Quản lý Dự án",
-        "Khoa Hóa & Công nghệ Thực phẩm",
-        "Khoa Kiến trúc"
+        "Khoa Quản trị Kinh doanh",
+        "Khoa Hóa & Công nghệ Thực phẩm"
     )
     private var selectedFacultyIndex = 0
 
@@ -70,12 +73,22 @@ class EditStudentProfileActivity : AppCompatActivity() {
         "K68 (2024 - 2028)"
     )
     private var selectedBatchIndex = 0
+    private var pickedAvatarUri: String? = null
+
+    private val avatarPickerLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            pickedAvatarUri = uri.toString()
+            ivEditAvatar.setImageURI(uri)
+            Toast.makeText(this, "✓ Đã chọn ảnh đại diện mới!", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_edit_student_profile)
 
         initViews()
+        loadUserFromDb()
         setupListeners()
     }
 
@@ -102,54 +115,50 @@ class EditStudentProfileActivity : AppCompatActivity() {
         cardLockedEmail = findViewById(R.id.cardLockedEmail)
         cardLockedUniversity = findViewById(R.id.cardLockedUniversity)
         cardLockedMSSV = findViewById(R.id.cardLockedMSSV)
+        tvLockedEmail = findViewById(R.id.tvLockedEmail)
+        tvLockedUniversity = findViewById(R.id.tvLockedUniversity)
+        tvLockedMssv = findViewById(R.id.tvLockedMssv)
         btnContactSupportIdentity = findViewById(R.id.btnContactSupportIdentity)
 
         btnSaveProfile = findViewById(R.id.btnSaveProfile)
+    }
 
-        // Load saved profile data
-        val currentName = UserProfileManager.getFullName(this)
-        val currentNickname = UserProfileManager.getNickname(this)
-        val currentFaculty = UserProfileManager.getFaculty(this)
-        val currentBatch = UserProfileManager.getBatch(this)
-        val currentBio = UserProfileManager.getBio(this)
+    private fun loadUserFromDb() {
+        lifecycleScope.launch {
+            val user = AuthRepository.getCurrentUser(this@EditStudentProfileActivity) ?: return@launch
+            pickedAvatarUri = user.avatarUri
+            DrawableResolver.bindImage(ivEditAvatar, user.avatarResName, user.avatarUri, R.drawable.img_avatar_le_minh_anh)
+            edtFullName.setText(user.fullName)
+            edtNickname.setText(user.nickname)
+            tvFaculty.text = user.faculty
+            tvBatch.text = user.batch
+            edtBio.setText(user.bio)
+            tvBioCounter.text = "${user.bio.length}/150"
 
-        edtFullName.setText(currentName)
-        edtNickname.setText(currentNickname)
-        tvFaculty.text = currentFaculty
-        tvBatch.text = currentBatch
-        edtBio.setText(currentBio)
-        tvBioCounter.text = "${currentBio.length}/150"
+            tvLockedEmail.text = user.email
+            tvLockedUniversity.text = user.university
+            tvLockedMssv.text = user.studentId
 
-        selectedFacultyIndex = faculties.indexOf(currentFaculty).let { if (it >= 0) it else 0 }
-        selectedBatchIndex = batches.indexOf(currentBatch).let { if (it >= 0) it else 0 }
+            selectedFacultyIndex = faculties.indexOf(user.faculty).let { if (it >= 0) it else 0 }
+            selectedBatchIndex = batches.indexOf(user.batch).let { if (it >= 0) it else 0 }
+        }
     }
 
     private fun setupListeners() {
-        // Nút quay lại & Hủy -> Quay về Hồ sơ
-        btnBackEditProfile.setOnClickListener {
-            finish()
-        }
+        btnBackEditProfile.setOnClickListener { finish() }
+        tvCancelEdit.setOnClickListener { finish() }
 
-        tvCancelEdit.setOnClickListener {
-            finish()
-        }
-
-        // Badge & Icon sinh viên đã xác minh
         val showVerifiedToast = View.OnClickListener {
-            Toast.makeText(this, "Hồ sơ sinh viên đã được xác minh chính thức từ ĐH Bách Khoa Đà Nẵng ✓", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Hồ sơ sinh viên đã được xác minh chính thức ✓", Toast.LENGTH_SHORT).show()
         }
         badgeVerifiedStudent.setOnClickListener(showVerifiedToast)
         btnHeaderStudentBadge.setOnClickListener(showVerifiedToast)
 
-        // Đổi ảnh đại diện
-        val avatarClickListener = View.OnClickListener {
-            showAvatarOptionsDialog()
-        }
+        val avatarClickListener = View.OnClickListener { showAvatarOptionsDialog() }
         btnAvatarImageContainer.setOnClickListener(avatarClickListener)
         btnCameraFloating.setOnClickListener(avatarClickListener)
         tvChangeAvatarLabel.setOnClickListener(avatarClickListener)
 
-        // Chọn Khoa / Viện
         val openFacultyPicker = View.OnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Chọn Khoa / Viện trực thuộc")
@@ -164,7 +173,6 @@ class EditStudentProfileActivity : AppCompatActivity() {
         layoutFacultyPicker.setOnClickListener(openFacultyPicker)
         tvFaculty.setOnClickListener(openFacultyPicker)
 
-        // Chọn Niên khóa
         val openBatchPicker = View.OnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Chọn Niên khóa")
@@ -179,21 +187,18 @@ class EditStudentProfileActivity : AppCompatActivity() {
         layoutBatchPicker.setOnClickListener(openBatchPicker)
         tvBatch.setOnClickListener(openBatchPicker)
 
-        // Đếm ký tự Bio
         edtBio.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                val len = s?.length ?: 0
-                tvBioCounter.text = "$len/150"
+                tvBioCounter.text = "${s?.length ?: 0}/150"
             }
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        // Thông tin định danh bị khóa (Locked fields)
         val lockedClickListener = View.OnClickListener {
             Toast.makeText(
                 this,
-                "🔒 Thông tin định danh đã xác thực theo thẻ sinh viên. Vui lòng bấm 'Liên hệ hỗ trợ' nếu muốn chỉnh sửa.",
+                "🔒 Thông tin định danh đã xác thực theo thẻ sinh viên. Bấm 'Liên hệ hỗ trợ' nếu cần chỉnh sửa.",
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -201,16 +206,14 @@ class EditStudentProfileActivity : AppCompatActivity() {
         cardLockedUniversity.setOnClickListener(lockedClickListener)
         cardLockedMSSV.setOnClickListener(lockedClickListener)
 
-        // Liên hệ hỗ trợ để thay đổi
         btnContactSupportIdentity.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("🎧 Hỗ trợ thay đổi thông tin định danh")
-                .setMessage("Để đổi Email trường, Trường đại học hoặc MSSV, bạn cần gửi yêu cầu xác minh lại qua Ban Quản Trị UniTrade Campus.\n\n• Hotline/Zalo KTX: 0912 345 678\n• Email hỗ trợ: hotro@unitrade.edu.vn")
+                .setMessage("Để đổi Email trường, Trường đại học hoặc MSSV, vui lòng liên hệ Ban Quản Trị UniTrade Campus.\n\n• Hotline KTX: 0912 345 678\n• Email: hotro@unitrade.edu.vn")
                 .setPositiveButton("Đã hiểu", null)
                 .show()
         }
 
-        // NÚT LƯU THAY ĐỔI -> BACK VỀ GIAO DIỆN HỒ SƠ
         btnSaveProfile.setOnClickListener {
             val fullName = edtFullName.text.toString().trim()
             val nickname = edtNickname.text.toString().trim()
@@ -224,42 +227,59 @@ class EditStudentProfileActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            // Lưu dữ liệu vào UserProfileManager để dùng xuyên suốt ứng dụng
-            UserProfileManager.saveProfile(
-                context = this,
-                fullName = fullName,
-                nickname = nickname,
-                faculty = faculty,
-                batch = batch,
-                bio = bio
-            )
+            btnSaveProfile.isEnabled = false
+            lifecycleScope.launch {
+                val updated = AuthRepository.updateProfile(
+                    this@EditStudentProfileActivity,
+                    fullName,
+                    nickname,
+                    faculty,
+                    batch,
+                    bio,
+                    pickedAvatarUri
+                )
+                if (updated != null) {
+                    UserProfileManager.syncCacheFromUser(
+                        this@EditStudentProfileActivity,
+                        updated.fullName,
+                        updated.nickname,
+                        updated.faculty,
+                        updated.batch,
+                        updated.bio,
+                        updated.preferredAddress
+                    )
+                }
+                btnSaveProfile.isEnabled = true
 
-            // Gửi kết quả về cho ProfileFragment
-            val resultIntent = Intent().apply {
-                putExtra("UPDATED_NAME", fullName)
-                putExtra("UPDATED_NICKNAME", nickname)
-                putExtra("UPDATED_FACULTY", faculty)
-                putExtra("UPDATED_BATCH", batch)
-                putExtra("UPDATED_BIO", bio)
+                val resultIntent = Intent().apply {
+                    putExtra("UPDATED_NAME", fullName)
+                    putExtra("UPDATED_NICKNAME", nickname)
+                    putExtra("UPDATED_FACULTY", faculty)
+                    putExtra("UPDATED_BATCH", batch)
+                    putExtra("UPDATED_BIO", bio)
+                }
+                setResult(Activity.RESULT_OK, resultIntent)
+                Toast.makeText(
+                    this@EditStudentProfileActivity,
+                    "✓ Đã lưu hồ sơ sinh viên vào CSDL thành công!",
+                    Toast.LENGTH_SHORT
+                ).show()
+                finish()
             }
-            setResult(Activity.RESULT_OK, resultIntent)
-
-            Toast.makeText(this, "✓ Đã lưu thay đổi thông tin sinh viên thành công!", Toast.LENGTH_SHORT).show()
-            finish()
         }
     }
 
     private fun showAvatarOptionsDialog() {
-        val options = arrayOf("Chụp ảnh mới từ Camera", "Chọn ảnh từ Thư viện", "Dùng ảnh thẻ sinh viên đã xác minh")
+        val options = arrayOf("Chọn ảnh từ Thư viện máy", "Dùng ảnh đại diện mặc định")
         AlertDialog.Builder(this)
             .setTitle("Đổi ảnh đại diện sinh viên")
             .setItems(options) { _, which ->
                 when (which) {
-                    0 -> Toast.makeText(this, "Mở máy ảnh chụp ảnh đại diện...", Toast.LENGTH_SHORT).show()
-                    1 -> Toast.makeText(this, "Mở thư viện ảnh...", Toast.LENGTH_SHORT).show()
-                    2 -> {
+                    0 -> avatarPickerLauncher.launch("image/*")
+                    else -> {
+                        pickedAvatarUri = null
                         ivEditAvatar.setImageResource(R.drawable.img_avatar_le_minh_anh)
-                        Toast.makeText(this, "Đã chọn ảnh thẻ sinh viên Lê Minh Anh", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Đã khôi phục ảnh thẻ sinh viên mặc định", Toast.LENGTH_SHORT).show()
                     }
                 }
             }

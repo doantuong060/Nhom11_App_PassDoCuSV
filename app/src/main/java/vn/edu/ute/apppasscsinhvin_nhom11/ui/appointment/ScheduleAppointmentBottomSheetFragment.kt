@@ -15,7 +15,9 @@ import android.widget.TextView
 import android.widget.Toast
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.card.MaterialCardView
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.BottomSheetScheduleAppointmentBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.chat.DirectChatActivity
 
@@ -164,23 +166,61 @@ class ScheduleAppointmentBottomSheetFragment : BottomSheetDialogFragment() {
     private fun setupSubmitButton() {
         binding.btnSubmitSchedule.setOnClickListener {
             val note = binding.etScheduleNote.text.toString().trim()
+            val argThreadId = arguments?.getString(ARG_THREAD_ID).orEmpty()
+            val argListingId = arguments?.getString(ARG_LISTING_ID)
+            val argListingTitle = arguments?.getString(ARG_LISTING_TITLE) ?: "Giáo trình Giải tích 1 & 2"
+            val argReceiverId = arguments?.getString(ARG_RECEIVER_ID).orEmpty()
+            val argReceiverName = arguments?.getString(ARG_RECEIVER_NAME) ?: "Trần Hoàng Nam"
+            val parentAct = activity as? androidx.appcompat.app.AppCompatActivity
+            val appCtx = requireContext().applicationContext
+
+            if (parentAct != null) {
+                vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchInActivity(parentAct) {
+                    val threadDisplay = if (argThreadId.isNotBlank()) {
+                        EngagementRepository.getThreadById(appCtx, argThreadId)
+                    } else {
+                        EngagementRepository.getOrCreateThread(
+                            context = appCtx,
+                            partnerId = argReceiverId.takeIf { it.isNotBlank() },
+                            partnerName = argReceiverName,
+                            listingId = argListingId,
+                            listingTitle = argListingTitle
+                        )
+                    }
+                    if (threadDisplay != null) {
+                        EngagementRepository.scheduleAppointment(
+                            context = appCtx,
+                            threadId = threadDisplay.thread.id,
+                            listingId = argListingId ?: threadDisplay.thread.listingId,
+                            listingTitle = argListingTitle,
+                            receiverId = threadDisplay.partner?.id ?: argReceiverId.ifBlank { "u_hoangnam" },
+                            dateText = selectedDate,
+                            timeText = selectedTime,
+                            locationHub = selectedLocation,
+                            note = note
+                        )
+                    }
+                    onAppointmentSent?.invoke(selectedDate, selectedTime, selectedLocation, note)
+                    if (parentAct !is DirectChatActivity && threadDisplay != null) {
+                        val intent = Intent(parentAct, DirectChatActivity::class.java).apply {
+                            putExtra(DirectChatActivity.EXTRA_THREAD_ID, threadDisplay.thread.id)
+                            putExtra(DirectChatActivity.EXTRA_SELLER_ID, threadDisplay.partner?.id ?: argReceiverId)
+                            putExtra(DirectChatActivity.EXTRA_SELLER_NAME, threadDisplay.partner?.fullName ?: argReceiverName)
+                            putExtra(DirectChatActivity.EXTRA_PRODUCT_TITLE, argListingTitle)
+                        }
+                        parentAct.startActivity(intent)
+                    }
+                }
+            } else {
+                onAppointmentSent?.invoke(selectedDate, selectedTime, selectedLocation, note)
+            }
+
             Toast.makeText(
                 requireContext(),
                 "✓ Đã gửi lời hẹn: $selectedTime ($selectedDate) tại $selectedLocation!",
                 Toast.LENGTH_LONG
             ).show()
-
-            onAppointmentSent?.invoke(selectedDate, selectedTime, selectedLocation, note)
             dismiss()
-
-            // Nếu chưa ở trong màn hình DirectChatActivity, mở DirectChatActivity với thông tin lời hẹn mới
-            if (activity !is DirectChatActivity) {
-                val intent = Intent(requireContext(), DirectChatActivity::class.java).apply {
-                    putExtra(DirectChatActivity.EXTRA_SELLER_NAME, "Trần Hoàng Nam")
-                    putExtra(DirectChatActivity.EXTRA_PRODUCT_TITLE, "Giáo trình Giải tích 1 & 2 – NXB Giáo Dục")
-                }
-                startActivity(intent)
-            }
         }
     }
 
@@ -191,9 +231,28 @@ class ScheduleAppointmentBottomSheetFragment : BottomSheetDialogFragment() {
 
     companion object {
         const val TAG = "ScheduleAppointmentBottomSheet"
+        private const val ARG_THREAD_ID = "arg_thread_id"
+        private const val ARG_LISTING_ID = "arg_listing_id"
+        private const val ARG_LISTING_TITLE = "arg_listing_title"
+        private const val ARG_RECEIVER_ID = "arg_receiver_id"
+        private const val ARG_RECEIVER_NAME = "arg_receiver_name"
 
-        fun newInstance(): ScheduleAppointmentBottomSheetFragment {
-            return ScheduleAppointmentBottomSheetFragment()
+        fun newInstance(
+            threadId: String? = null,
+            listingId: String? = null,
+            listingTitle: String? = null,
+            receiverId: String? = null,
+            receiverName: String? = null
+        ): ScheduleAppointmentBottomSheetFragment {
+            return ScheduleAppointmentBottomSheetFragment().apply {
+                arguments = Bundle().apply {
+                    threadId?.let { putString(ARG_THREAD_ID, it) }
+                    listingId?.let { putString(ARG_LISTING_ID, it) }
+                    listingTitle?.let { putString(ARG_LISTING_TITLE, it) }
+                    receiverId?.let { putString(ARG_RECEIVER_ID, it) }
+                    receiverName?.let { putString(ARG_RECEIVER_NAME, it) }
+                }
+            }
         }
     }
 }

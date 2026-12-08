@@ -12,8 +12,12 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.post.SingleListingSubmittedSuccessActivity
 
 class EditListingActivity : AppCompatActivity() {
@@ -58,6 +62,8 @@ class EditListingActivity : AppCompatActivity() {
     private lateinit var btnCancelEditListing: MaterialButton
     private lateinit var btnSaveDraftListing: MaterialButton
 
+    private var listingId: String = ""
+    private var selectedCondition: String = "Tốt"
     private var isCoverPhotoRetaken = false
     private var isNoonSelected = true
     private var isEveningSelected = true
@@ -75,6 +81,7 @@ class EditListingActivity : AppCompatActivity() {
         val layoutAdminWarningBanner = findViewById<LinearLayout>(R.id.layoutAdminWarningBanner)
         val tvAdminWarningDesc = findViewById<TextView>(R.id.tvAdminWarningDesc)
 
+        listingId = intent.getStringExtra("EXTRA_LISTING_ID").orEmpty()
         val revisionNote = intent.getStringExtra("EXTRA_REVISION_NOTE")
         if (!revisionNote.isNullOrEmpty()) {
             layoutAdminWarningBanner.visibility = View.VISIBLE
@@ -94,8 +101,62 @@ class EditListingActivity : AppCompatActivity() {
         }
         val priceExtra = intent.getStringExtra("EXTRA_LISTING_PRICE")
         if (!priceExtra.isNullOrEmpty()) {
-            val cleanPrice = priceExtra.replace("₫", "").replace("đ", "").replace(".", "").replace(",", "").trim()
-            edtPrice.setText(cleanPrice)
+            edtPrice.setText(SecurityUtils.parseVnd(priceExtra).toString())
+        }
+
+        if (listingId.isNotBlank()) {
+            lifecycleScope.launch {
+                val entity = ProductRepository.getListingById(this@EditListingActivity, listingId) ?: return@launch
+                edtListingTitle.setText(entity.title)
+                edtPrice.setText(entity.price.toString())
+                edtDescription.setText(entity.description)
+                tvCategoryValue.text = when (entity.categoryId) {
+                    "books" -> "Sách & Giáo trình"
+                    "electronics" -> "Đồ điện tử & Phụ kiện"
+                    "dorm" -> "Đồ dùng phòng KTX"
+                    "fashion" -> "Thời trang & Ba lô"
+                    else -> "Thiết bị học tập khác"
+                }
+                if (!entity.revisionNote.isNullOrBlank()) {
+                    layoutAdminWarningBanner.visibility = View.VISIBLE
+                    tvAdminWarningDesc.text = entity.revisionNote
+                    overlayBlurWarning.visibility = View.VISIBLE
+                    layoutBlurIndicator.visibility = View.VISIBLE
+                } else {
+                    layoutAdminWarningBanner.visibility = View.GONE
+                    overlayBlurWarning.visibility = View.GONE
+                    layoutBlurIndicator.visibility = View.GONE
+                }
+                applyConditionHighlight(entity.condition)
+            }
+        }
+    }
+
+    private fun applyConditionHighlight(cond: String) {
+        val conditionPills = listOf(pillCondLikeNew, pillCondGood, pillCondFair, pillCondUsed)
+        val target = when {
+            cond.contains("Như mới", true) -> pillCondLikeNew
+            cond.contains("Khá", true) -> pillCondFair
+            cond.contains("Đã dùng", true) -> pillCondUsed
+            else -> pillCondGood
+        }
+        selectedCondition = cond.ifBlank { "Tốt" }
+        for (pill in conditionPills) {
+            if (pill == target) {
+                pill.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#005237"))
+                pill.setTextColor(Color.WHITE)
+                pill.paint.isFakeBoldText = true
+                if (!pill.text.startsWith("✓ ")) {
+                    pill.text = "✓ ${pill.text}"
+                }
+            } else {
+                pill.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F1F5F9"))
+                pill.setTextColor(Color.parseColor("#334155"))
+                pill.paint.isFakeBoldText = false
+                if (pill.text.startsWith("✓ ")) {
+                    pill.text = pill.text.removePrefix("✓ ")
+                }
+            }
         }
     }
 
@@ -194,6 +255,7 @@ class EditListingActivity : AppCompatActivity() {
                     if (!pill.text.startsWith("✓ ")) {
                         pill.text = "✓ ${pill.text}"
                     }
+                    selectedCondition = pill.text.toString().removePrefix("✓ ").trim()
                 } else {
                     pill.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F1F5F9"))
                     pill.setTextColor(Color.parseColor("#334155"))
@@ -231,7 +293,7 @@ class EditListingActivity : AppCompatActivity() {
 
         // Lưu bản nháp
         btnSaveDraftListing.setOnClickListener {
-            Toast.makeText(this, "💾 Đã lưu bản nháp chỉnh sửa tin đăng Đèn bàn Điện Quang!", Toast.LENGTH_SHORT).show()
+            saveOrResubmit(asDraft = true)
         }
 
         // GỬI LẠI ĐỂ DUYỆT
@@ -245,20 +307,81 @@ class EditListingActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            if (desc.length < 30) {
-                Toast.makeText(this, "Mô tả chi tiết cần tối thiểu 30 ký tự", Toast.LENGTH_SHORT).show()
+            if (desc.length < 15) {
+                Toast.makeText(this, "Mô tả chi tiết cần tối thiểu 15 ký tự", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
+            saveOrResubmit(asDraft = false)
+        }
+    }
 
-            Toast.makeText(this, "✓ Đã gửi lại tin đăng! Đội ngũ CTV KTX sẽ xét duyệt lại trong 15 phút.", Toast.LENGTH_SHORT).show()
+    private fun saveOrResubmit(asDraft: Boolean) {
+        val title = edtListingTitle.text.toString().trim().ifBlank { "Tin đăng sinh viên" }
+        val desc = edtDescription.text.toString().trim()
+        val price = SecurityUtils.parseVnd(edtPrice.text.toString())
+        val catLabel = tvCategoryValue.text.toString()
+        val categoryId = when {
+            catLabel.contains("Sách", true) -> "books"
+            catLabel.contains("điện tử", true) -> "electronics"
+            catLabel.contains("KTX", true) -> "dorm"
+            catLabel.contains("Thời trang", true) -> "fashion"
+            else -> "tools"
+        }
+        val spots = listOf(chipSpot1, chipSpot2, chipSpot3, chipSpot4)
+            .filter { it.text.contains("✓") }
+            .map { it.text.toString().replace("✓", "").replace("📍", "").trim() }
+            .joinToString(", ")
+            .ifBlank { "Sảnh Thư viện trung tâm" }
+        val times = buildList {
+            if (isNoonSelected) add("Buổi trưa (11:30–13:30)")
+            if (isEveningSelected) add("Buổi tối (17:30–20:30)")
+        }.joinToString(", ")
 
-            val intent = Intent(this, SingleListingSubmittedSuccessActivity::class.java).apply {
-                putExtra("PRODUCT_TITLE", title)
-                putExtra("PRODUCT_PRICE", "${edtPrice.text} đ")
-                putExtra("PRODUCT_LOCATION", "Sảnh KTX Khu B • ĐH Bách khoa")
+        btnResubmitForReview.isEnabled = false
+        btnSaveDraftListing.isEnabled = false
+
+        lifecycleScope.launch {
+            val updated = if (listingId.isNotBlank()) {
+                ProductRepository.updateListing(
+                    context = this@EditListingActivity,
+                    listingId = listingId,
+                    title = title,
+                    categoryId = categoryId,
+                    condition = selectedCondition,
+                    price = price,
+                    description = desc,
+                    meetingSpotsCsv = spots,
+                    availableTimesCsv = times,
+                    asDraft = asDraft
+                )
+            } else {
+                ProductRepository.createSingleListing(
+                    context = this@EditListingActivity,
+                    title = title,
+                    categoryId = categoryId,
+                    condition = selectedCondition,
+                    price = price,
+                    isFree = price == 0L,
+                    hubName = spots.substringBefore(",").trim(),
+                    description = desc,
+                    imageResId = R.drawable.img_product_giai_tich
+                )
             }
-            startActivity(intent)
-            finish()
+
+            if (asDraft) {
+                Toast.makeText(this@EditListingActivity, "💾 Đã lưu bản nháp \"$title\"!", Toast.LENGTH_SHORT).show()
+                finish()
+            } else {
+                Toast.makeText(this@EditListingActivity, "✓ Đã cập nhật và đưa tin \"$title\" lên sàn!", Toast.LENGTH_SHORT).show()
+                val intent = Intent(this@EditListingActivity, SingleListingSubmittedSuccessActivity::class.java).apply {
+                    putExtra("EXTRA_PRODUCT_ID", updated?.id ?: listingId)
+                    putExtra("EXTRA_PRODUCT_TITLE", updated?.title ?: title)
+                    putExtra("EXTRA_PRODUCT_PRICE", (updated?.price ?: price).toString())
+                    putExtra("EXTRA_PRODUCT_LOCATION", spots.substringBefore(",").trim())
+                }
+                startActivity(intent)
+                finish()
+            }
         }
     }
 

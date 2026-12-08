@@ -13,8 +13,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.addTextChangedListener
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.chip.Chip
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivitySearchBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemRecentSearchBinding
 
@@ -22,11 +25,7 @@ class SearchActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySearchBinding
 
-    private val recentSearches = mutableListOf(
-        "Giáo trình C++",
-        "Máy tính Casio 580",
-        "Nồi cơm điện KTX Hòa Khánh"
-    )
+    private val recentSearches = mutableListOf<String>()
 
     private val campusTrends = listOf(
         Pair("#1", "Giáo trình Kinh Tế Lượng"),
@@ -57,10 +56,24 @@ class SearchActivity : AppCompatActivity() {
         }
 
         setupSearchInput()
-        setupRecentSearches()
+        loadRecentSearchesFromDb()
         setupCampusTrends()
         setupQuickCategories()
         setupClickEvents()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadRecentSearchesFromDb()
+    }
+
+    private fun loadRecentSearchesFromDb() {
+        lifecycleScope.launch {
+            val saved = EngagementRepository.getRecentSearches(this@SearchActivity)
+            recentSearches.clear()
+            recentSearches.addAll(saved.map { it.query })
+            setupRecentSearches()
+        }
     }
 
     private fun setupSearchInput() {
@@ -113,6 +126,9 @@ class SearchActivity : AppCompatActivity() {
             itemBinding.btnRemoveKeyword.setOnClickListener {
                 recentSearches.remove(keyword)
                 setupRecentSearches()
+                lifecycleScope.launch {
+                    EngagementRepository.removeSearchQuery(this@SearchActivity, keyword)
+                }
             }
             binding.containerRecentList.addView(itemBinding.root)
         }
@@ -162,15 +178,22 @@ class SearchActivity : AppCompatActivity() {
         binding.btnClearAllRecent.setOnClickListener {
             recentSearches.clear()
             setupRecentSearches()
+            lifecycleScope.launch {
+                EngagementRepository.clearSearchHistory(this@SearchActivity)
+            }
             Toast.makeText(this, "Đã xóa toàn bộ lịch sử tìm kiếm", Toast.LENGTH_SHORT).show()
         }
 
         binding.btnOpenFilter.setOnClickListener {
             val filterBottomSheet = FilterBottomSheetFragment.newInstance()
-            filterBottomSheet.onFilterApplied = { _, _, _, _ ->
+            filterBottomSheet.onFilterApplied = { price, cond, campus, verified ->
                 val query = binding.etSearchQuery.text.toString().trim()
                 val intent = Intent(this, SearchResultsActivity::class.java).apply {
                     putExtra(SearchResultsActivity.EXTRA_QUERY, query)
+                    price?.let { putExtra(SearchResultsActivity.EXTRA_PRICE, it) }
+                    cond?.let { putExtra(SearchResultsActivity.EXTRA_CONDITION, it) }
+                    campus?.let { putExtra(SearchResultsActivity.EXTRA_CAMPUS, it) }
+                    putExtra(SearchResultsActivity.EXTRA_VERIFIED_ONLY, verified)
                 }
                 startActivity(intent)
             }
@@ -179,11 +202,16 @@ class SearchActivity : AppCompatActivity() {
     }
 
     private fun performSearch(query: String) {
-        if (!recentSearches.contains(query)) {
-            recentSearches.add(0, query)
+        val clean = query.trim()
+        if (clean.isNotEmpty()) {
+            recentSearches.removeAll { it.equals(clean, ignoreCase = true) }
+            recentSearches.add(0, clean)
+            lifecycleScope.launch {
+                EngagementRepository.saveSearchQuery(this@SearchActivity, clean)
+            }
         }
         val intent = Intent(this, SearchResultsActivity::class.java).apply {
-            putExtra(SearchResultsActivity.EXTRA_QUERY, query)
+            putExtra(SearchResultsActivity.EXTRA_QUERY, clean)
         }
         startActivity(intent)
     }

@@ -1,9 +1,10 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.ui.notification
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.Paint
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -15,13 +16,20 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.button.MaterialButton
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.NotificationEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository
+import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemNotificationCardBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerifiedSuccessActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.chat.DirectChatActivity
-import vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.ComboDetailActiveActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.DemandDetailActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.listings.EditListingActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.profile.MyReviewsActivity
 
 class NotificationsActivity : AppCompatActivity() {
 
@@ -30,38 +38,17 @@ class NotificationsActivity : AppCompatActivity() {
     private lateinit var btnSettings: ImageView
     private lateinit var btnAvatarCorner: FrameLayout
 
-    // Filter Chips
     private lateinit var chipFilterAll: TextView
     private lateinit var chipFilterTrade: TextView
     private lateinit var chipFilterListings: TextView
     private lateinit var chipFilterSystem: TextView
     private lateinit var chipFilterAlerts: TextView
 
+    private lateinit var tvSectionToday: TextView
     private lateinit var tvTodayCount: TextView
+    private lateinit var containerDynamicNotifications: LinearLayout
 
-    // 8 Thẻ thông báo
-    private lateinit var cardNotify1: LinearLayout
-    private lateinit var dotUnread1: View
-    private lateinit var btnConfirmAppointment: MaterialButton
-    private lateinit var btnViewAppointmentDetail: MaterialButton
-
-    private lateinit var cardNotify2: LinearLayout
-    private lateinit var dotUnread2: View
-
-    private lateinit var cardNotify3: LinearLayout
-
-    private lateinit var cardNotify4: LinearLayout
-    private lateinit var btnFixListingNow: TextView
-
-    private lateinit var cardNotify5: LinearLayout
-
-    private lateinit var cardNotify6: LinearLayout
-    private lateinit var tvOldPrice6: TextView
-
-    private lateinit var cardNotify7: LinearLayout
-    private lateinit var btnViewCampusRules: TextView
-
-    private lateinit var cardNotify8: LinearLayout
+    private var currentCategoryFilter = "ALL"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,7 +63,14 @@ class NotificationsActivity : AppCompatActivity() {
         }
 
         initViews()
+        hideLegacyStaticCards()
         setupListeners()
+        loadNotificationsFromDb()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadNotificationsFromDb()
     }
 
     private fun initViews() {
@@ -91,255 +85,236 @@ class NotificationsActivity : AppCompatActivity() {
         chipFilterSystem = findViewById(R.id.chipFilterSystem)
         chipFilterAlerts = findViewById(R.id.chipFilterAlerts)
 
+        tvSectionToday = findViewById(R.id.tvSectionToday)
         tvTodayCount = findViewById(R.id.tvTodayCount)
+        containerDynamicNotifications = findViewById(R.id.containerDynamicNotifications)
+    }
 
-        cardNotify1 = findViewById(R.id.cardNotify1)
-        dotUnread1 = findViewById(R.id.dotUnread1)
-        btnConfirmAppointment = findViewById(R.id.btnConfirmAppointment)
-        btnViewAppointmentDetail = findViewById(R.id.btnViewAppointmentDetail)
+    private fun hideLegacyStaticCards() {
+        val parent = containerDynamicNotifications.parent as? LinearLayout ?: return
+        val startIdx = parent.indexOfChild(containerDynamicNotifications) + 1
+        val safeTipView = findViewById<View>(R.id.layoutSafeTradeTip)
+        val endIdx = if (safeTipView != null) parent.indexOfChild(safeTipView) else parent.childCount
+        for (i in startIdx until endIdx) {
+            parent.getChildAt(i)?.visibility = View.GONE
+        }
+    }
 
-        cardNotify2 = findViewById(R.id.cardNotify2)
-        dotUnread2 = findViewById(R.id.dotUnread2)
+    private fun loadNotificationsFromDb() {
+        lifecycleScope.launch {
+            val allList = EngagementRepository.getNotifications(this@NotificationsActivity, "ALL")
+            val displayed = EngagementRepository.getNotifications(this@NotificationsActivity, currentCategoryFilter)
 
-        cardNotify3 = findViewById(R.id.cardNotify3)
+            chipFilterAll.text = "Tất cả (${allList.size})"
+            chipFilterTrade.text = "Giao dịch (${allList.count { it.category == "TRADE" }})"
+            chipFilterListings.text = "Tin đăng (${allList.count { it.category == "LISTING" }})"
+            chipFilterSystem.text = "Hệ thống (${allList.count { it.category == "SYSTEM" }})"
+            chipFilterAlerts.text = "Cảnh báo (${allList.count { it.category == "ALERT" || it.type == "MATCH_ALERT" || it.type == "MODERATION_REVISION" }})"
 
-        cardNotify4 = findViewById(R.id.cardNotify4)
-        btnFixListingNow = findViewById(R.id.btnFixListingNow)
+            val unreadCount = allList.count { !it.isRead }
+            tvTodayCount.text = "$unreadCount tin mới"
+            tvSectionToday.text = "● TẤT CẢ THÔNG BÁO (${displayed.size})"
 
-        cardNotify5 = findViewById(R.id.cardNotify5)
+            renderNotifications(displayed)
+        }
+    }
 
-        cardNotify6 = findViewById(R.id.cardNotify6)
-        tvOldPrice6 = findViewById(R.id.tvOldPrice6)
-        tvOldPrice6.paintFlags = tvOldPrice6.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+    private fun renderNotifications(items: List<NotificationEntity>) {
+        containerDynamicNotifications.removeAllViews()
+        if (items.isEmpty()) {
+            val emptyTv = TextView(this).apply {
+                text = "Chưa có thông báo nào trong mục này."
+                setTextColor(Color.parseColor("#64748B"))
+                textSize = 14f
+                setPadding(24, 60, 24, 60)
+                gravity = android.view.Gravity.CENTER
+            }
+            containerDynamicNotifications.addView(emptyTv)
+            return
+        }
 
-        cardNotify7 = findViewById(R.id.cardNotify7)
-        btnViewCampusRules = findViewById(R.id.btnViewCampusRules)
+        val inflater = LayoutInflater.from(this)
+        for (n in items) {
+            val card = ItemNotificationCardBinding.inflate(inflater, containerDynamicNotifications, false)
+            card.tvNotifTag.text = n.tagLabel
+            card.tvNotifTime.text = "${n.timeBucket} · ${n.timeLabel}"
+            card.tvNotifTitle.text = n.title
+            card.tvNotifBody.text = n.body
+            card.viewNotifUnreadDot.visibility = if (n.isRead) View.GONE else View.VISIBLE
 
-        cardNotify8 = findViewById(R.id.cardNotify8)
+            val (cardBg, iconBg, tagBg) = when (n.type) {
+                "APPOINTMENT" -> Triple("#ECFDF5", "#00B16A", "#006C4A")
+                "CHAT" -> Triple("#EFF6FF", "#2563EB", "#1D4ED8")
+                "MODERATION_REVISION" -> Triple("#FEF2F2", "#DC2626", "#991B1B")
+                "PRICE_DROP" -> Triple("#FFFBEB", "#D97706", "#B45309")
+                "VERIFICATION" -> Triple("#ECFDF5", "#059669", "#047857")
+                else -> Triple(if (n.isRead) "#FFFFFF" else "#F8FAFC", "#0D9488", "#0F766E")
+            }
+            card.cardNotifRoot.backgroundTintList = ColorStateList.valueOf(
+                Color.parseColor(if (n.isRead && n.type != "MODERATION_REVISION") "#FFFFFF" else cardBg)
+            )
+            card.notifIconBox.backgroundTintList = ColorStateList.valueOf(Color.parseColor(iconBg))
+            card.tvNotifTag.backgroundTintList = ColorStateList.valueOf(Color.parseColor(tagBg))
+
+            val iconRes = when (n.type) {
+                "APPOINTMENT" -> R.drawable.ic_calendar
+                "CHAT" -> R.drawable.ic_chat
+                "MODERATION_REVISION" -> R.drawable.ic_warning_amber
+                "VERIFICATION" -> R.drawable.ic_verified
+                else -> R.drawable.ic_bell_filled_green
+            }
+            card.ivNotifIcon.setImageResource(iconRes)
+
+            if (n.extraMeta.isNotBlank()) {
+                card.layoutNotifExtraBox.visibility = View.VISIBLE
+                card.tvNotifExtraTitle.text = n.extraMeta
+                card.tvNotifExtraSub.text = n.refType
+                if (n.extraMeta2.isNotBlank() && n.extraMeta2.startsWith("img_")) {
+                    card.ivNotifExtraThumb.setImageResource(DrawableResolver.resolveDrawableId(this, n.extraMeta2))
+                } else {
+                    card.ivNotifExtraThumb.setImageResource(R.drawable.img_product_giai_tich)
+                }
+            } else {
+                card.layoutNotifExtraBox.visibility = View.GONE
+            }
+
+            if (n.actionLabel.isNotBlank() || n.secondaryActionLabel.isNotBlank()) {
+                card.layoutNotifActions.visibility = View.VISIBLE
+                if (n.actionLabel.isNotBlank()) {
+                    card.btnNotifPrimary.visibility = View.VISIBLE
+                    card.btnNotifPrimary.text = n.actionLabel
+                    card.btnNotifPrimary.isEnabled = !n.actionLabel.contains("Đã xác nhận", true)
+                    card.btnNotifPrimary.setOnClickListener { handleNotificationPrimaryAction(n) }
+                } else {
+                    card.btnNotifPrimary.visibility = View.GONE
+                }
+                if (n.secondaryActionLabel.isNotBlank()) {
+                    card.btnNotifSecondary.visibility = View.VISIBLE
+                    card.btnNotifSecondary.text = n.secondaryActionLabel
+                    card.btnNotifSecondary.setOnClickListener { openNotificationTarget(n) }
+                } else {
+                    card.btnNotifSecondary.visibility = View.GONE
+                }
+            } else {
+                card.layoutNotifActions.visibility = View.GONE
+            }
+
+            card.root.setOnClickListener { openNotificationTarget(n) }
+            containerDynamicNotifications.addView(card.root)
+        }
+    }
+
+    private fun handleNotificationPrimaryAction(n: NotificationEntity) {
+        lifecycleScope.launch {
+            EngagementRepository.markNotificationRead(this@NotificationsActivity, n.id)
+            if (n.type == "APPOINTMENT" && n.refId.isNotBlank()) {
+                EngagementRepository.respondAppointment(this@NotificationsActivity, n.refId, "CONFIRMED")
+                Toast.makeText(this@NotificationsActivity, "✓ Đã xác nhận cuộc hẹn!", Toast.LENGTH_SHORT).show()
+                loadNotificationsFromDb()
+            } else {
+                openNotificationTarget(n)
+            }
+        }
+    }
+
+    private fun openNotificationTarget(n: NotificationEntity) {
+        lifecycleScope.launch {
+            EngagementRepository.markNotificationRead(this@NotificationsActivity, n.id)
+            when (n.refType) {
+                "THREAD", "APPOINTMENT" -> {
+                    val threadId = if (n.refType == "THREAD") n.refId else n.extraMeta2
+                    val intent = Intent(this@NotificationsActivity, DirectChatActivity::class.java).apply {
+                        if (threadId.isNotBlank()) putExtra(DirectChatActivity.EXTRA_THREAD_ID, threadId)
+                        putExtra(DirectChatActivity.EXTRA_PRODUCT_TITLE, n.extraMeta.ifBlank { n.title })
+                    }
+                    startActivity(intent)
+                }
+                "LISTING" -> {
+                    if (n.type == "MODERATION_REVISION") {
+                        startActivity(Intent(this@NotificationsActivity, EditListingActivity::class.java).apply {
+                            putExtra("EXTRA_LISTING_ID", n.refId)
+                            putExtra("EXTRA_REVISION_NOTE", n.body)
+                        })
+                    } else {
+                        startActivity(Intent(this@NotificationsActivity, ProductDetailActivity::class.java).apply {
+                            putExtra(ProductDetailActivity.EXTRA_ID, n.refId)
+                            putExtra(ProductDetailActivity.EXTRA_TITLE, n.extraMeta.ifBlank { n.title })
+                        })
+                    }
+                }
+                "DEMAND" -> {
+                    startActivity(Intent(this@NotificationsActivity, DemandDetailActivity::class.java).apply {
+                        putExtra(DemandDetailActivity.EXTRA_DEMAND_ID, n.refId)
+                    })
+                }
+                "VERIFICATION" -> {
+                    startActivity(Intent(this@NotificationsActivity, StudentVerifiedSuccessActivity::class.java))
+                }
+                "REVIEW" -> {
+                    startActivity(Intent(this@NotificationsActivity, MyReviewsActivity::class.java))
+                }
+                else -> {
+                    AlertDialog.Builder(this@NotificationsActivity)
+                        .setTitle(n.title)
+                        .setMessage(n.body)
+                        .setPositiveButton("Đã hiểu") { _, _ -> loadNotificationsFromDb() }
+                        .show()
+                }
+            }
+        }
     }
 
     private fun setupListeners() {
-        btnBackNotify.setOnClickListener {
-            finish()
-        }
+        btnBackNotify.setOnClickListener { finish() }
 
         btnAvatarCorner.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle("Hồ sơ tài khoản")
-                .setMessage("Lê Minh Anh - Đại học Bách khoa ĐN\nBạn hiện có 8 thông báo trong hệ thống.")
-                .setPositiveButton("Đóng", null)
-                .show()
+            lifecycleScope.launch {
+                val user = AuthRepository.getCurrentUser(this@NotificationsActivity)
+                val all = EngagementRepository.getNotifications(this@NotificationsActivity, "ALL")
+                AlertDialog.Builder(this@NotificationsActivity)
+                    .setTitle("Hồ sơ tài khoản")
+                    .setMessage("${user?.fullName ?: "Lê Minh Anh"} - ${user?.university ?: "ĐH Bách Khoa"}\nBạn hiện có ${all.size} thông báo trong hệ thống.")
+                    .setPositiveButton("Đóng", null)
+                    .show()
+            }
         }
 
-        // Đánh dấu đã đọc tất cả
         btnMarkAllRead.setOnClickListener {
-            dotUnread1.visibility = View.GONE
-            dotUnread2.visibility = View.GONE
-            tvTodayCount.text = "0 tin mới"
-            Toast.makeText(this, "Đã đánh dấu tất cả thông báo là đã đọc ✔", Toast.LENGTH_SHORT).show()
+            lifecycleScope.launch {
+                EngagementRepository.markAllNotificationsRead(this@NotificationsActivity)
+                loadNotificationsFromDb()
+                Toast.makeText(this@NotificationsActivity, "Đã đánh dấu tất cả thông báo là đã đọc ✔", Toast.LENGTH_SHORT).show()
+            }
         }
 
-        // Cài đặt thông báo & cảnh báo
         btnSettings.setOnClickListener {
-            showNotificationSettingsBottomSheet()
+            NotificationSettingsBottomSheetFragment.newInstance()
+                .show(supportFragmentManager, NotificationSettingsBottomSheetFragment.TAG)
         }
 
-        // Lọc thông báo
-        setupFilterChips()
-
-        // Thẻ 1: Lịch hẹn giao dịch
-        btnConfirmAppointment.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle("Xác nhận lịch hẹn giao dịch 📅")
-                .setMessage("Bạn đồng ý hẹn gặp Trần Hoàng Nam lúc 16:00 hôm nay tại Sảnh KTX Khu A để trao đổi Giáo trình Giải tích 1 & 2?")
-                .setPositiveButton("Đồng ý hẹn") { _, _ ->
-                    btnConfirmAppointment.isEnabled = false
-                    btnConfirmAppointment.text = "Đã xác nhận hẹn ✔"
-                    btnConfirmAppointment.setBackgroundColor(Color.parseColor("#047857"))
-                    Toast.makeText(this, "Đã xác nhận cuộc hẹn lúc 16:00 thành công!", Toast.LENGTH_SHORT).show()
-                }
-                .setNegativeButton("Hẹn giờ khác", null)
-                .show()
-        }
-
-        btnViewAppointmentDetail.setOnClickListener {
-            val intent = Intent(this, ProductDetailActivity::class.java).apply {
-                putExtra("PRODUCT_TITLE", "Giáo trình Giải tích 1 & 2 (Bách Khoa)")
-                putExtra("PRODUCT_PRICE", "45.000 đ")
-            }
-            startActivity(intent)
-        }
-
-        // Thẻ 2: Tin nhắn mới -> Mở chat với Trần Hoàng Nam
-        cardNotify2.setOnClickListener {
-            dotUnread2.visibility = View.GONE
-            val intent = Intent(this, DirectChatActivity::class.java).apply {
-                putExtra(DirectChatActivity.EXTRA_SELLER_NAME, "Trần Hoàng Nam")
-                putExtra(DirectChatActivity.EXTRA_SELLER_AVATAR, R.drawable.img_detail_seller_avatar)
-                putExtra(DirectChatActivity.EXTRA_PRODUCT_TITLE, "Giáo trình Giải tích 1 & 2 (Bách Khoa)")
-                putExtra("EXTRA_LATEST_MESSAGE", "Ok bạn nhé, mình đang soạn sách mang xuống đây.")
-                putExtra("EXTRA_LOCATION", "Sảnh KTX Khu A, ĐH Bách Khoa")
-            }
-            startActivity(intent)
-        }
-
-        // Thẻ 3: Tin đăng đã lên sàn Campus
-        cardNotify3.setOnClickListener {
-            val intent = Intent(this, ProductDetailActivity::class.java).apply {
-                putExtra("PRODUCT_TITLE", "Giáo trình Giải tích 1 & 2")
-                putExtra("PRODUCT_PRICE", "100.000 đ")
-            }
-            startActivity(intent)
-        }
-
-        // Thẻ 4: Yêu cầu sửa tin đăng -> Mở màn hình Sửa tin đăng
-        val openFixListing = {
-            val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.listings.EditListingActivity::class.java)
-            startActivity(intent)
-        }
-        cardNotify4.setOnClickListener { openFixListing() }
-        btnFixListingNow.setOnClickListener { openFixListing() }
-
-        // Thẻ 5: Xác minh sinh viên thành công -> Mở màn hình Thẻ sinh viên đã xác minh
-        cardNotify5.setOnClickListener {
-            val intent = Intent(this, StudentVerifiedSuccessActivity::class.java)
-            startActivity(intent)
-        }
-        cardNotify5.setOnLongClickListener {
-            val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerificationRejectedActivity::class.java)
-            startActivity(intent)
-            true
-        }
-
-        // Thẻ 6: Sản phẩm yêu thích giảm giá -> Xem Casio fx-580
-        cardNotify6.setOnClickListener {
-            val intent = Intent(this, ProductDetailActivity::class.java).apply {
-                putExtra("PRODUCT_TITLE", "Máy tính Casio fx-580VN X")
-                putExtra("PRODUCT_PRICE", "380.000 đ")
-            }
-            startActivity(intent)
-        }
-
-        // Thẻ 7: Cảnh báo vi phạm quy chế KTX
-        val openRules = {
-            AlertDialog.Builder(this)
-                .setTitle("Quy chế kiểm duyệt Campus & KTX")
-                .setMessage("Nội quy cộng đồng UniTrade:\n\n1. Nghiêm cấm mua bán đề thi, tài liệu mật hoặc tài liệu vi phạm bản quyền.\n2. Cấm giao dịch vật sắc nhọn, thiết bị điện quá công suất quy định KTX.\n3. Các tài khoản vi phạm lần đầu sẽ bị nhắc nhở, tái phạm sẽ tạm khóa 7 ngày.")
-                .setPositiveButton("Đã hiểu và cam kết tuân thủ", null)
-                .show()
-        }
-        cardNotify7.setOnClickListener { openRules() }
-        btnViewCampusRules.setOnClickListener { openRules() }
-
-        // Thẻ 8: Đánh giá 5 sao từ bạn học
-        cardNotify8.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle("Đánh giá uy tín từ bạn học ⭐")
-                .setMessage("Người đánh giá: Lê Minh Thảo (K66 - ĐH Bách khoa)\nNội dung: 'Giao dịch nhanh, sách Giải tích và Đại số còn rất mới, bạn rất nhiệt tình! 5 sao.'\n\nĐiểm uy tín Campus của bạn: 98/100 (+10 điểm).")
-                .setPositiveButton("Đóng", null)
-                .show()
-        }
-    }
-
-    private fun setupFilterChips() {
         val chips = listOf(chipFilterAll, chipFilterTrade, chipFilterListings, chipFilterSystem, chipFilterAlerts)
-
-        fun selectChip(selected: TextView) {
+        fun selectChip(selected: TextView, categoryKey: String) {
+            currentCategoryFilter = categoryKey
             for (chip in chips) {
                 if (chip == selected) {
                     chip.setBackgroundResource(R.drawable.bg_badge_gift_pill)
-                    chip.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#00B16A"))
+                    chip.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#00B16A"))
                     chip.setTextColor(Color.WHITE)
                     chip.setTypeface(null, android.graphics.Typeface.BOLD)
                 } else {
                     chip.setBackgroundResource(R.drawable.bg_badge_gift_pill)
-                    chip.backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#EFF6FF"))
+                    chip.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#EFF6FF"))
                     chip.setTextColor(Color.parseColor("#334155"))
                     chip.setTypeface(null, android.graphics.Typeface.NORMAL)
                 }
             }
+            loadNotificationsFromDb()
         }
 
-        chipFilterAll.setOnClickListener {
-            selectChip(chipFilterAll)
-            showAllCards(true)
-        }
-
-        chipFilterTrade.setOnClickListener {
-            selectChip(chipFilterTrade)
-            cardNotify1.visibility = View.VISIBLE
-            cardNotify2.visibility = View.VISIBLE
-            cardNotify3.visibility = View.GONE
-            cardNotify4.visibility = View.GONE
-            cardNotify5.visibility = View.GONE
-            cardNotify6.visibility = View.GONE
-            cardNotify7.visibility = View.GONE
-            cardNotify8.visibility = View.GONE
-        }
-
-        chipFilterListings.setOnClickListener {
-            selectChip(chipFilterListings)
-            cardNotify1.visibility = View.GONE
-            cardNotify2.visibility = View.GONE
-            cardNotify3.visibility = View.VISIBLE
-            cardNotify4.visibility = View.VISIBLE
-            cardNotify5.visibility = View.GONE
-            cardNotify6.visibility = View.GONE
-            cardNotify7.visibility = View.GONE
-            cardNotify8.visibility = View.GONE
-        }
-
-        chipFilterSystem.setOnClickListener {
-            selectChip(chipFilterSystem)
-            cardNotify1.visibility = View.GONE
-            cardNotify2.visibility = View.GONE
-            cardNotify3.visibility = View.GONE
-            cardNotify4.visibility = View.GONE
-            cardNotify5.visibility = View.VISIBLE
-            cardNotify6.visibility = View.GONE
-            cardNotify7.visibility = View.GONE
-            cardNotify8.visibility = View.VISIBLE
-        }
-
-        chipFilterAlerts.setOnClickListener {
-            selectChip(chipFilterAlerts)
-            cardNotify1.visibility = View.GONE
-            cardNotify2.visibility = View.GONE
-            cardNotify3.visibility = View.GONE
-            cardNotify4.visibility = View.VISIBLE
-            cardNotify5.visibility = View.GONE
-            cardNotify6.visibility = View.GONE
-            cardNotify7.visibility = View.VISIBLE
-            cardNotify8.visibility = View.GONE
-        }
-    }
-
-    private fun showAllCards(visible: Boolean) {
-        val vis = if (visible) View.VISIBLE else View.GONE
-        cardNotify1.visibility = vis
-        cardNotify2.visibility = vis
-        cardNotify3.visibility = vis
-        cardNotify4.visibility = vis
-        cardNotify5.visibility = vis
-        cardNotify6.visibility = vis
-        cardNotify7.visibility = vis
-        cardNotify8.visibility = vis
-    }
-
-    private fun showNotificationSettingsBottomSheet() {
-        val bottomSheet = layoutInflater.inflate(R.layout.bottom_sheet_notification_settings, null)
-        val dialog = BottomSheetDialog(this, R.style.CustomBottomSheetDialogTheme)
-        dialog.setContentView(bottomSheet)
-
-        bottomSheet.findViewById<ImageView>(R.id.btnCloseSettings)?.setOnClickListener {
-            dialog.dismiss()
-        }
-
-        bottomSheet.findViewById<MaterialButton>(R.id.btnSaveConfig)?.setOnClickListener {
-            Toast.makeText(this, "Đã lưu cài đặt thông báo & cảnh báo KTX thành công!", Toast.LENGTH_SHORT).show()
-            dialog.dismiss()
-        }
-
-        dialog.show()
+        chipFilterAll.setOnClickListener { selectChip(chipFilterAll, "ALL") }
+        chipFilterTrade.setOnClickListener { selectChip(chipFilterTrade, "TRADE") }
+        chipFilterListings.setOnClickListener { selectChip(chipFilterListings, "LISTING") }
+        chipFilterSystem.setOnClickListener { selectChip(chipFilterSystem, "SYSTEM") }
+        chipFilterAlerts.setOnClickListener { selectChip(chipFilterAlerts, "ALERT") }
     }
 }

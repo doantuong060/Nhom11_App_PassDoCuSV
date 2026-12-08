@@ -9,8 +9,11 @@ import android.text.TextWatcher
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityTransactionReviewBinding
 
 class TransactionReviewActivity : AppCompatActivity() {
@@ -186,19 +189,54 @@ class TransactionReviewActivity : AppCompatActivity() {
 
     private fun setupSubmitButton() {
         binding.btnSubmitReview.setOnClickListener {
-            Toast.makeText(this, "✓ Cảm ơn bạn! Đã gửi đánh giá giao dịch thành công.", Toast.LENGTH_SHORT).show()
-
-            // Quay về giao diện Trang chủ (MainActivity) theo đúng yêu cầu user
-            val intent = Intent(this, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                putExtra("EXTRA_TARGET_TAB", R.id.nav_home)
+            val chips = listOf(
+                binding.chipImpression1,
+                binding.chipImpression2,
+                binding.chipImpression3,
+                binding.chipImpression4,
+                binding.chipImpression5
+            )
+            val tags = selectedImpressions.sorted().mapNotNull { idx ->
+                chips.getOrNull(idx)?.text?.toString()
             }
-            startActivity(intent)
-            finish()
+            val comment = binding.etReviewComment.text.toString().trim()
+            val txId = intent.getStringExtra(EXTRA_TRANSACTION_ID)
+            val listingId = intent.getStringExtra(EXTRA_LISTING_ID)
+            val partnerId = intent.getStringExtra(EXTRA_PARTNER_ID)
+            val title = binding.tvReviewProductTitle.text.toString()
+            val priceText = binding.tvReviewProductPrice.text.toString()
+            val partnerName = binding.tvReviewPartnerName.text.toString()
+
+            binding.btnSubmitReview.isEnabled = false
+            lifecycleScope.launch {
+                EngagementRepository.submitTransactionReview(
+                    context = this@TransactionReviewActivity,
+                    transactionId = txId,
+                    listingId = listingId,
+                    listingTitle = title,
+                    listingPriceText = priceText,
+                    partnerId = partnerId,
+                    partnerName = partnerName,
+                    rating = currentRating,
+                    tags = tags,
+                    comment = comment
+                )
+                Toast.makeText(this@TransactionReviewActivity, "✓ Cảm ơn bạn! Đã lưu đánh giá giao dịch thành công.", Toast.LENGTH_SHORT).show()
+
+                val intent = Intent(this@TransactionReviewActivity, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    putExtra("EXTRA_TARGET_TAB", R.id.nav_home)
+                }
+                startActivity(intent)
+                finish()
+            }
         }
     }
 
     companion object {
+        const val EXTRA_TRANSACTION_ID = "extra_transaction_id"
+        const val EXTRA_LISTING_ID = "extra_listing_id"
+        const val EXTRA_PARTNER_ID = "extra_partner_id"
         const val EXTRA_PRODUCT_TITLE = "extra_product_title"
         const val EXTRA_PRODUCT_PRICE = "extra_product_price"
         const val EXTRA_PARTNER_NAME = "extra_partner_name"

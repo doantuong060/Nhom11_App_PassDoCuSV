@@ -14,7 +14,11 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityHelpGuidelinesBinding
 
 class HelpAndCommunityGuidelinesActivity : AppCompatActivity() {
@@ -61,6 +65,24 @@ class HelpAndCommunityGuidelinesActivity : AppCompatActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val query = s?.toString()?.trim() ?: ""
                 binding.btnClearSearch.visibility = if (query.isNotEmpty()) View.VISIBLE else View.GONE
+                val normQ = SecurityUtils.normalizeText(query)
+                val pairs = listOf(
+                    binding.cardRuleProhibited to "cam giao dich thiet bi dien sac nhon",
+                    binding.cardRuleCopyright to "ban quyen de thi giao trinh tai lieu",
+                    binding.cardRuleFakeGoods to "hang gia nhai kem chat luong",
+                    binding.cardRuleSpamPrice to "spam gia ao dang nhieu lan",
+                    binding.cardFaqVerified to "xac minh the sinh vien email truong",
+                    binding.cardFaqBomOrder to "bom hen khong den giao dich ktx",
+                    binding.cardFaqScam to "lua dao dat coc chuyen khoan truoc",
+                    binding.cardFaqChangeLocation to "doi dia diem hen thu vien can tin"
+                )
+                for ((card, keywords) in pairs) {
+                    card.visibility = if (normQ.isEmpty() || keywords.contains(normQ) || normQ.split(" ").any { keywords.contains(it) }) {
+                        View.VISIBLE
+                    } else {
+                        View.GONE
+                    }
+                }
             }
 
             override fun afterTextChanged(s: Editable?) {}
@@ -197,7 +219,14 @@ class HelpAndCommunityGuidelinesActivity : AppCompatActivity() {
                 .setPositiveButton("Gửi phản hồi") { _, _ ->
                     val text = input.text.toString().trim()
                     if (text.isNotEmpty()) {
-                        Toast.makeText(this, "Cảm ơn bạn! Báo cáo lỗi đã được gửi đến đội ngũ phát triển.", Toast.LENGTH_LONG).show()
+                        lifecycleScope.launch {
+                            EngagementRepository.submitBugReport(this@HelpAndCommunityGuidelinesActivity, text)
+                            Toast.makeText(
+                                this@HelpAndCommunityGuidelinesActivity,
+                                "Cảm ơn bạn! Phản hồi đã được lưu vào hệ thống hỗ trợ.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
                     } else {
                         Toast.makeText(this, "Vui lòng nhập nội dung góp ý", Toast.LENGTH_SHORT).show()
                     }

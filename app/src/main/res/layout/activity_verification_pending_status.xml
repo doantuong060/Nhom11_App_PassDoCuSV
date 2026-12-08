@@ -435,6 +435,7 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tvPendingRequestCode"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
@@ -451,6 +452,7 @@
                     android:layout_marginTop="12dp">
 
                     <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/ivPendingStudentCard"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:scaleType="centerCrop"
@@ -503,6 +505,7 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tvPendingFullName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
@@ -546,6 +549,7 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tvPendingStudentId"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
@@ -590,6 +594,7 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tvPendingUniversity"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
@@ -634,6 +639,7 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tvPendingEmail"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"

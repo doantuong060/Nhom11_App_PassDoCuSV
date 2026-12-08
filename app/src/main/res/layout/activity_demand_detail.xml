@@ -416,6 +416,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvDemandMatchesBadge"
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:layout_marginStart="6dp"
@@ -440,6 +441,12 @@
                     android:textColor="#64748B"
                     android:textSize="11sp" />
             </RelativeLayout>
+
+            <LinearLayout
+                android:id="@+id/containerDynamicSuggestions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
 
             <!-- THẺ GỢI Ý 1: Giáo trình Giải tích 1 (Tập 1 & 2) -->
             <LinearLayout
@@ -1022,6 +1029,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvSellerChatsCountBadge"
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:layout_marginStart="6dp"
@@ -1046,6 +1054,7 @@
 
             <!-- CARD HỘP TIN NHẮN TỪ NGƯỜI BÁN -->
             <LinearLayout
+                android:id="@+id/containerDemandSellerChats"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"

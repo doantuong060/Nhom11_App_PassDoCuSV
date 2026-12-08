@@ -17,10 +17,14 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository
 import java.text.DecimalFormat
 
 class PostBuyDemandActivity : AppCompatActivity() {
@@ -216,7 +220,7 @@ class PostBuyDemandActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        // Đăng nhu cầu -> Chuyển sang màn hình Đã đăng nhu cầu thành công
+        // Đăng nhu cầu -> Lưu vào Room DB và chuyển sang màn hình Thành công
         btnSubmitDemand.setOnClickListener {
             val itemName = etItemName.text.toString().trim()
             if (itemName.isEmpty()) {
@@ -225,21 +229,51 @@ class PostBuyDemandActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val intent = Intent(this, DemandSubmittedSuccessActivity::class.java).apply {
-                putExtra(DemandSubmittedSuccessActivity.EXTRA_ITEM_NAME, itemName)
-                putExtra(DemandSubmittedSuccessActivity.EXTRA_MAX_PRICE, tvMaxPrice.text.toString())
-                putExtra(DemandSubmittedSuccessActivity.EXTRA_CATEGORY, tvSelectedCategory.text.toString())
-                putExtra(DemandSubmittedSuccessActivity.EXTRA_CONDITION, when (selectedCondition) {
-                    0 -> "Như mới"
-                    1 -> "Tốt trở lên"
-                    2 -> "Khá trở lên"
-                    else -> "Cũ chấp nhận được"
-                })
-                putExtra(DemandSubmittedSuccessActivity.EXTRA_SCOPE_DURATION, "Tất cả các trường tại Đà Nẵng · $selectedDuration ngày")
-                putExtra(DemandSubmittedSuccessActivity.EXTRA_VISIBILITY, if (isPublicVisibility) "Công khai (nhận tin nhắn trực tiếp)" else "Riêng tư (chỉ nhận thông báo)")
+            val conditionText = when (selectedCondition) {
+                0 -> "Như mới"
+                1 -> "Tốt trở lên"
+                2 -> "Khá trở lên"
+                else -> "Cũ chấp nhận được"
             }
-            startActivity(intent)
-            finish()
+            val selectedSchools = (0 until chipGroupSchools.childCount)
+                .mapNotNull { chipGroupSchools.getChildAt(it) as? Chip }
+                .filter { it.isChecked }
+                .joinToString(", ") { it.text.toString().trim() }
+                .ifBlank { "Tất cả các trường tại Đà Nẵng" }
+            val maxPriceVal = SecurityUtils.parseVnd(tvMaxPrice.text.toString()).coerceAtLeast(20000L)
+            val categoryText = tvSelectedCategory.text.toString()
+            val visibilityVal = if (isPublicVisibility) "PUBLIC" else "PRIVATE"
+            val notesText = etNotes.text.toString().trim()
+
+            btnSubmitDemand.isEnabled = false
+            lifecycleScope.launch {
+                val created = EngagementRepository.createBuyDemand(
+                    context = this@PostBuyDemandActivity,
+                    itemName = itemName,
+                    categoryName = categoryText,
+                    minCondition = conditionText,
+                    maxPrice = maxPriceVal,
+                    acceptCombo = switchAcceptCombo.isChecked,
+                    schoolsCsv = selectedSchools,
+                    durationDays = selectedDuration,
+                    visibility = visibilityVal,
+                    notes = notesText
+                )
+                val intent = Intent(this@PostBuyDemandActivity, DemandSubmittedSuccessActivity::class.java).apply {
+                    putExtra(DemandSubmittedSuccessActivity.EXTRA_DEMAND_ID, created.id)
+                    putExtra(DemandSubmittedSuccessActivity.EXTRA_ITEM_NAME, created.itemName)
+                    putExtra(DemandSubmittedSuccessActivity.EXTRA_MAX_PRICE, SecurityUtils.formatVnd(created.maxPrice))
+                    putExtra(DemandSubmittedSuccessActivity.EXTRA_CATEGORY, created.categoryName)
+                    putExtra(DemandSubmittedSuccessActivity.EXTRA_CONDITION, created.minCondition)
+                    putExtra(DemandSubmittedSuccessActivity.EXTRA_SCOPE_DURATION, "${created.schoolsCsv} · ${created.durationDays} ngày")
+                    putExtra(
+                        DemandSubmittedSuccessActivity.EXTRA_VISIBILITY,
+                        if (created.visibility == "PUBLIC") "Công khai (nhận tin nhắn trực tiếp)" else "Riêng tư (chỉ nhận thông báo)"
+                    )
+                }
+                startActivity(intent)
+                finish()
+            }
         }
     }
 

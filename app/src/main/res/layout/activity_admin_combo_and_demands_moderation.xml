@@ -330,6 +330,13 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
+            <!-- Dynamic Combos Container -->
+            <LinearLayout
+                android:id="@+id/containerDynamicAdminCombos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
             <!-- ================= CARD KIỂM DUYỆT 1: Trần Quốc Huy (Dao gọt hoa quả) ================= -->
             <LinearLayout
                 android:id="@+id/cardComboReview1"
@@ -339,7 +346,8 @@
                 android:layout_marginTop="10dp"
                 android:background="@drawable/bg_notify_card"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="16dp"
+                android:visibility="gone">
 
                 <!-- Header Sinh viên -->
                 <RelativeLayout
@@ -913,6 +921,7 @@
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="14dp"
                 android:background="@drawable/bg_notify_card"
+                android:visibility="gone"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -1211,6 +1220,7 @@
 
             <!-- ================= SECTION NHU CẦU CẦN XỬ LÝ ================= -->
             <RelativeLayout
+                android:id="@+id/sectionDemandModerationHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
@@ -1227,17 +1237,19 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvAdminDemandAiCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:includeFontPadding="false"
-                    android:text="AI gắn cờ 1"
+                    android:text="AI gắn cờ 0"
                     android:textColor="#0D9488"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </RelativeLayout>
 
             <TextView
+                android:id="@+id/tvAdminDemandSubNote"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
@@ -1246,6 +1258,13 @@
                 android:text="Nhu cầu công khai bị báo cáo hoặc AI gắn cờ (Nhu cầu riêng tư không cần duyệt)."
                 android:textColor="#64748B"
                 android:textSize="12sp" />
+
+            <!-- Dynamic Demands Container -->
+            <LinearLayout
+                android:id="@+id/containerDynamicAdminDemands"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
 
             <!-- CARD NHU CẦU VI PHẠM (Phạm Hoàng Đạt) -->
             <LinearLayout
@@ -1256,7 +1275,8 @@
                 android:layout_marginTop="10dp"
                 android:background="@drawable/bg_notify_card"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="16dp"
+                android:visibility="gone">
 
                 <RelativeLayout
                     android:layout_width="match_parent"
@@ -1435,6 +1455,7 @@
 
             <!-- ================= EMPTY STATE BOX ================= -->
             <LinearLayout
+                android:id="@+id/layoutAdminEmptyState"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
@@ -1443,7 +1464,8 @@
                 android:gravity="center"
                 android:orientation="vertical"
                 android:paddingVertical="24dp"
-                android:paddingHorizontal="16dp">
+                android:paddingHorizontal="16dp"
+                android:visibility="gone">
 
                 <FrameLayout
                     android:layout_width="52dp"

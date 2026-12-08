@@ -1,6 +1,7 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.ui.product
 
 import android.graphics.Color
+import android.graphics.Paint
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,9 +13,12 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.widget.SwitchCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
 import java.text.DecimalFormat
 
 class TrackItemBottomSheetFragment : BottomSheetDialogFragment() {
@@ -48,8 +52,18 @@ class TrackItemBottomSheetFragment : BottomSheetDialogFragment() {
     private lateinit var btnTrackDays30: TextView
 
     private lateinit var pbTrackQuota: ProgressBar
+    private lateinit var tvTrackQuotaText: TextView
+    private lateinit var tvTrackRemainingText: TextView
 
+    private var listingId: String = "p1"
+    private var productTitle: String = "Giáo trình Giải tích 1 & 2"
     private var currentPrice = 350000L
+    private var originalPrice = 0L
+    private var productCondition = "Tốt"
+    private var productCategorySchool = "Đồ dùng sinh viên"
+    private var imageResId = R.drawable.img_detail_rel_2
+
+    private var priceTiers = listOf(320000L, 300000L, 280000L)
     private var selectedTargetPrice = 300000L
     private var selectedDuration = 14
 
@@ -67,7 +81,69 @@ class TrackItemBottomSheetFragment : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         initViews(view)
+        bindInitialData()
         setupListeners()
+        loadTrackingFromDb()
+    }
+
+    private fun bindInitialData() {
+        arguments?.let { args ->
+            listingId = args.getString(ARG_LISTING_ID).orEmpty().ifBlank { "p1" }
+            productTitle = args.getString(ARG_TITLE).orEmpty().ifBlank { "Sản phẩm UniTrade" }
+            currentPrice = args.getLong(ARG_PRICE, 350000L)
+            originalPrice = args.getLong(ARG_ORIGINAL_PRICE, 0L)
+            productCondition = args.getString(ARG_CONDITION).orEmpty().ifBlank { "Tốt" }
+            productCategorySchool = args.getString(ARG_CATEGORY_SCHOOL).orEmpty().ifBlank { "Đồ dùng sinh viên" }
+            imageResId = args.getInt(ARG_IMAGE_RES, R.drawable.img_detail_rel_2)
+        }
+
+        val df = DecimalFormat("#,###")
+        ivProductThumbnail.setImageResource(imageResId)
+        tvProductConditionBadge.text = productCondition
+        tvProductCategorySchool.text = productCategorySchool
+        tvProductTitle.text = productTitle
+        tvProductCurrentPrice.text = if (currentPrice == 0L) "0 đ" else "${df.format(currentPrice)} đ"
+        if (originalPrice > currentPrice) {
+            tvProductOriginalPrice.visibility = View.VISIBLE
+            tvProductOriginalPrice.text = "${df.format(originalPrice)} đ"
+            tvProductOriginalPrice.paintFlags = tvProductOriginalPrice.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+        } else {
+            tvProductOriginalPrice.visibility = View.GONE
+        }
+
+        val tier1 = (((currentPrice * 0.90) / 5000.0).toLong() * 5000L).coerceAtLeast(10000L)
+        val tier2 = (((currentPrice * 0.85) / 5000.0).toLong() * 5000L).coerceAtLeast(5000L)
+        val tier3 = (((currentPrice * 0.75) / 5000.0).toLong() * 5000L).coerceAtLeast(5000L)
+        priceTiers = if (currentPrice <= 10000L) listOf(10000L, 5000L, 0L) else listOf(tier1, tier2, tier3)
+
+        chipPrice320.text = "${df.format(priceTiers[0])} đ"
+        chipPrice300.text = "${df.format(priceTiers[1])} đ"
+        chipPrice280.text = "${df.format(priceTiers[2])} đ"
+        updatePriceSelection(priceTiers[1], chipPrice300)
+    }
+
+    private fun loadTrackingFromDb() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val ctx = context ?: return@launch
+            val count = ProductRepository.getActiveTrackingCount(ctx)
+            val existing = ProductRepository.getActiveTrackingForListing(ctx, listingId)
+            pbTrackQuota.progress = count.coerceIn(0, 10)
+            tvTrackQuotaText.text = "📌 Bạn đang theo dõi $count/10 món"
+            tvTrackRemainingText.text = "Còn ${(10 - count).coerceAtLeast(0)} lượt"
+
+            if (existing != null) {
+                switchPriceDrop.isChecked = existing.notifyPriceDrop
+                switchPriceThreshold.isChecked = existing.notifyBelowPrice
+                switchCheaperSimilar.isChecked = existing.notifyCheaperSimilar
+                updateDurationSelection(existing.durationDays)
+                val matchedIdx = priceTiers.indexOfFirst { it == existing.targetPrice }
+                val chips = listOf(chipPrice320, chipPrice300, chipPrice280)
+                if (matchedIdx in chips.indices) {
+                    updatePriceSelection(existing.targetPrice, chips[matchedIdx])
+                }
+                btnStartTracking.text = "  Cập nhật theo dõi"
+            }
+        }
     }
 
     private fun initViews(v: View) {
@@ -100,6 +176,8 @@ class TrackItemBottomSheetFragment : BottomSheetDialogFragment() {
         btnTrackDays30 = v.findViewById(R.id.btnTrackDays30)
 
         pbTrackQuota = v.findViewById(R.id.pbTrackQuota)
+        tvTrackQuotaText = v.findViewById(R.id.tvTrackQuotaText)
+        tvTrackRemainingText = v.findViewById(R.id.tvTrackRemainingText)
     }
 
     private fun setupListeners() {
@@ -114,9 +192,9 @@ class TrackItemBottomSheetFragment : BottomSheetDialogFragment() {
         }
 
         // Chọn các mức giá gợi ý
-        chipPrice320.setOnClickListener { updatePriceSelection(320000L, chipPrice320) }
-        chipPrice300.setOnClickListener { updatePriceSelection(300000L, chipPrice300) }
-        chipPrice280.setOnClickListener { updatePriceSelection(280000L, chipPrice280) }
+        chipPrice320.setOnClickListener { updatePriceSelection(priceTiers[0], chipPrice320) }
+        chipPrice300.setOnClickListener { updatePriceSelection(priceTiers[1], chipPrice300) }
+        chipPrice280.setOnClickListener { updatePriceSelection(priceTiers[2], chipPrice280) }
 
         // Chọn số ngày
         btnTrackDays7.setOnClickListener { updateDurationSelection(7) }
@@ -125,13 +203,26 @@ class TrackItemBottomSheetFragment : BottomSheetDialogFragment() {
 
         // Bắt đầu theo dõi
         btnStartTracking.setOnClickListener {
-            dismiss()
-            Toast.makeText(
-                requireContext(),
-                "🔔 Đã bật theo dõi ${tvProductTitle.text}! UniTrade sẽ báo ngay khi có giảm giá hoặc món tương tự rẻ hơn.",
-                Toast.LENGTH_LONG
-            ).show()
-            onTrackingStarted?.invoke()
+            btnStartTracking.isEnabled = false
+            viewLifecycleOwner.lifecycleScope.launch {
+                val ctx = context ?: return@launch
+                val totalTracked = ProductRepository.startPriceTracking(
+                    context = ctx,
+                    listingId = listingId,
+                    notifyPriceDrop = switchPriceDrop.isChecked,
+                    notifyBelowPrice = switchPriceThreshold.isChecked,
+                    targetPrice = selectedTargetPrice,
+                    notifyCheaperSimilar = switchCheaperSimilar.isChecked,
+                    durationDays = selectedDuration
+                )
+                Toast.makeText(
+                    ctx,
+                    "🔔 Đã bật theo dõi ${tvProductTitle.text} ($totalTracked/10 món) trong $selectedDuration ngày!",
+                    Toast.LENGTH_LONG
+                ).show()
+                onTrackingStarted?.invoke()
+                dismiss()
+            }
         }
     }
 
@@ -183,9 +274,35 @@ class TrackItemBottomSheetFragment : BottomSheetDialogFragment() {
 
     companion object {
         const val TAG = "TrackItemBottomSheetFragment"
+        private const val ARG_LISTING_ID = "arg_listing_id"
+        private const val ARG_TITLE = "arg_title"
+        private const val ARG_PRICE = "arg_price"
+        private const val ARG_ORIGINAL_PRICE = "arg_original_price"
+        private const val ARG_CONDITION = "arg_condition"
+        private const val ARG_CATEGORY_SCHOOL = "arg_category_school"
+        private const val ARG_IMAGE_RES = "arg_image_res"
 
-        fun newInstance(): TrackItemBottomSheetFragment {
-            return TrackItemBottomSheetFragment()
+        fun newInstance(
+            listingId: String = "p1",
+            title: String = "Sản phẩm UniTrade",
+            price: Long = 350000L,
+            originalPrice: Long = 0L,
+            condition: String = "Tốt",
+            location: String = "Campus",
+            imageResId: Int = R.drawable.img_detail_rel_2,
+            categorySchool: String = location
+        ): TrackItemBottomSheetFragment {
+            return TrackItemBottomSheetFragment().apply {
+                arguments = Bundle().apply {
+                    putString(ARG_LISTING_ID, listingId)
+                    putString(ARG_TITLE, title)
+                    putLong(ARG_PRICE, price)
+                    putLong(ARG_ORIGINAL_PRICE, originalPrice)
+                    putString(ARG_CONDITION, condition)
+                    putString(ARG_CATEGORY_SCHOOL, categorySchool)
+                    putInt(ARG_IMAGE_RES, imageResId)
+                }
+            }
         }
     }
 }

@@ -10,7 +10,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityCreateComboStep2Binding
 import java.text.DecimalFormat
 
@@ -31,6 +36,8 @@ class CreateComboStep2Activity : AppCompatActivity() {
 
     private lateinit var binding: ActivityCreateComboStep2Binding
 
+    private val selectedMeetupSpots = mutableListOf("Căng tin KTX", "Thư viện trung tâm")
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         instance = this
@@ -45,11 +52,45 @@ class CreateComboStep2Activity : AppCompatActivity() {
             insets
         }
 
+        bindDraftSummary()
         setupToolbar()
         setupPriceCalculation()
         setupDescriptionCounter()
         setupMeetupChips()
         setupNavigationButtons()
+    }
+
+    private fun bindDraftSummary() {
+        val draft = ProductRepository.currentComboDraft
+        val count = draft.items.size.coerceAtLeast(2)
+        binding.tvComboStep2Count.text = "Combo $count món"
+        if (draft.items.isNotEmpty()) {
+            binding.tvComboStep2Items.text = draft.items.joinToString(" + ") { it.itemTitle }
+            val coverId = DrawableResolver.resolveDrawableId(this, draft.items.first().imageResName)
+            binding.ivCoverSummary.setImageResource(coverId)
+        }
+        if (draft.comboPrice > 0) {
+            binding.etComboPrice.setText(draft.comboPrice.toString())
+        }
+        if (draft.estimatedRetailPrice > 0) {
+            binding.etRetailPrice.setText(draft.estimatedRetailPrice.toString())
+        }
+        if (draft.description.isNotBlank()) {
+            binding.etComboDescription.setText(draft.description)
+            binding.tvDescCharCounter.text = "${draft.description.length}/500 ký tự"
+        }
+        calculateSavings()
+    }
+
+    private fun syncDraftStep2() {
+        val comboPrice = SecurityUtils.parseVnd(binding.etComboPrice.text.toString())
+        val retailPrice = SecurityUtils.parseVnd(binding.etRetailPrice.text.toString())
+        val desc = binding.etComboDescription.text.toString().trim()
+        ProductRepository.currentComboDraft.comboPrice = comboPrice
+        ProductRepository.currentComboDraft.estimatedRetailPrice = retailPrice
+        ProductRepository.currentComboDraft.description = desc
+        ProductRepository.currentComboDraft.meetingSpots = selectedMeetupSpots.toList()
+            .ifEmpty { listOf("Căng tin KTX", "Thư viện trung tâm") }
     }
 
     private fun setupToolbar() {
@@ -58,7 +99,16 @@ class CreateComboStep2Activity : AppCompatActivity() {
         }
 
         binding.btnSaveDraft.setOnClickListener {
-            Toast.makeText(this, "💾 Đã lưu nháp Combo thành công!", Toast.LENGTH_SHORT).show()
+            syncDraftStep2()
+            lifecycleScope.launch {
+                val saved = ProductRepository.submitComboDraft(
+                    this@CreateComboStep2Activity,
+                    ProductRepository.currentComboDraft,
+                    asDraft = true
+                )
+                ProductRepository.currentComboDraft = ProductRepository.currentComboDraft.copy(id = saved.id)
+                Toast.makeText(this@CreateComboStep2Activity, "💾 Đã lưu nháp Combo thành công!", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -128,10 +178,12 @@ class CreateComboStep2Activity : AppCompatActivity() {
                     chipView.text = "✓ $label"
                     chipView.setBackgroundResource(R.drawable.bg_chip_safe_selected)
                     chipView.setTextColor(Color.WHITE)
+                    if (!selectedMeetupSpots.contains(label)) selectedMeetupSpots.add(label)
                 } else {
                     chipView.text = "+ $label"
                     chipView.setBackgroundResource(R.drawable.bg_chip_safe_unselected)
                     chipView.setTextColor(Color.parseColor("#334155"))
+                    selectedMeetupSpots.remove(label)
                 }
             }
         }
@@ -156,6 +208,7 @@ class CreateComboStep2Activity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            syncDraftStep2()
             val intent = android.content.Intent(this, CreateComboStep3Activity::class.java)
             startActivity(intent)
         }

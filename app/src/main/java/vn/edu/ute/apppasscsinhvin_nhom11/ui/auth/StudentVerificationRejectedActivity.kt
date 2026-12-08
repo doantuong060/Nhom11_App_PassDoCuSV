@@ -11,9 +11,14 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.imageview.ShapeableImageView
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
 
 class StudentVerificationRejectedActivity : AppCompatActivity() {
 
@@ -22,6 +27,14 @@ class StudentVerificationRejectedActivity : AppCompatActivity() {
     private lateinit var btnResubmitVerification: MaterialButton
     private lateinit var btnContactSupportRejected: MaterialButton
     private lateinit var btnBackHomeRejected: TextView
+
+    private lateinit var tvStatusRejectedDesc: TextView
+    private lateinit var tvRejectReasonPrimary: TextView
+    private lateinit var tvRejectedRequestCode: TextView
+    private lateinit var ivRejectedCardPreview: ShapeableImageView
+    private lateinit var tvRejectedName: TextView
+    private lateinit var tvRejectedMssv: TextView
+    private lateinit var tvRejectedUniversity: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +49,7 @@ class StudentVerificationRejectedActivity : AppCompatActivity() {
         }
 
         initViews()
+        bindRejectedData()
         setupListeners()
     }
 
@@ -45,45 +59,83 @@ class StudentVerificationRejectedActivity : AppCompatActivity() {
         btnResubmitVerification = findViewById(R.id.btnResubmitVerification)
         btnContactSupportRejected = findViewById(R.id.btnContactSupportRejected)
         btnBackHomeRejected = findViewById(R.id.btnBackHomeRejected)
+
+        tvStatusRejectedDesc = findViewById(R.id.tvStatusRejectedDesc)
+        tvRejectReasonPrimary = findViewById(R.id.tvRejectReasonPrimary)
+        tvRejectedRequestCode = findViewById(R.id.tvRejectedRequestCode)
+        ivRejectedCardPreview = findViewById(R.id.ivRejectedCardPreview)
+        tvRejectedName = findViewById(R.id.tvRejectedName)
+        tvRejectedMssv = findViewById(R.id.tvRejectedMssv)
+        tvRejectedUniversity = findViewById(R.id.tvRejectedUniversity)
+    }
+
+    private fun bindRejectedData() {
+        lifecycleScope.launch {
+            val req = AuthRepository.getLatestVerification(this@StudentVerificationRejectedActivity)
+            val user = AuthRepository.getCurrentUser(this@StudentVerificationRejectedActivity)
+            if (req != null) {
+                tvRejectedRequestCode.text = "Mã đơn: ${req.id}"
+                tvRejectedName.text = req.submittedName
+                tvRejectedMssv.text = req.submittedStudentId
+                tvRejectedUniversity.text = req.university
+                DrawableResolver.bindImage(ivRejectedCardPreview, req.cardImageResName, req.cardImageUri, R.drawable.img_student_card_submitted)
+                if (!req.rejectReason.isNullOrBlank()) {
+                    tvRejectReasonPrimary.text = req.rejectReason
+                }
+            } else if (user != null) {
+                tvRejectedName.text = user.fullName
+                tvRejectedMssv.text = user.studentId
+                tvRejectedUniversity.text = user.university
+            }
+        }
     }
 
     private fun setupListeners() {
-        btnBackRejected.setOnClickListener {
-            finish()
-        }
+        btnBackRejected.setOnClickListener { finish() }
 
         btnHelpRejected.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Tiêu chuẩn duyệt thẻ sinh viên")
-                .setMessage("Để hồ sơ được duyệt thành công 100%:\n\n" +
+                .setMessage(
+                    "Để hồ sơ được duyệt thành công 100%:\n\n" +
                         "1. Thẻ sinh viên phải còn hạn sử dụng.\n" +
-                        "2. Ảnh chụp rõ nét 4 góc, không lóa đèn flash, thấy rõ họ tên, mã số sinh viên và hình ảnh thẻ.\n" +
-                        "3. Thông tin khai báo phải trùng khớp với trường Đại học bạn đang theo học.\n\n" +
-                        "Mọi thắc mắc vui lòng gửi tin nhắn đến BQT UniTrade để được hỗ trợ kiểm tra thủ công.")
+                        "2. Ảnh chụp rõ nét 4 góc, không lóa đèn flash, thấy rõ họ tên và MSSV.\n" +
+                        "3. Thông tin khai báo trùng khớp với trường đang theo học."
+                )
                 .setPositiveButton("Đã hiểu", null)
                 .show()
         }
 
-        // Chụp lại và gửi lại hồ sơ -> Mở màn hình xác minh để tải lại ảnh mới
         btnResubmitVerification.setOnClickListener {
-            val intent = Intent(this, StudentVerificationActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, StudentVerificationActivity::class.java))
             finish()
         }
 
-        // Liên hệ hỗ trợ sinh viên
         btnContactSupportRejected.setOnClickListener {
+            val input = android.widget.EditText(this).apply {
+                hint = "Nhập lý do khiếu nại để BQT kiểm tra lại..."
+                setPadding(40, 28, 40, 28)
+            }
             AlertDialog.Builder(this)
-                .setTitle("Hỗ trợ sinh viên UniTrade")
-                .setMessage("Bạn có thể liên hệ trực tiếp với Ban Quản Trị qua kênh hỗ trợ trực tuyến hoặc gửi email đến hotro@unitrade.edu.vn.")
+                .setTitle("Gửi khiếu nại xác minh")
+                .setMessage("Mô tả chi tiết thông tin thẻ sinh viên của bạn:")
+                .setView(input)
                 .setPositiveButton("Gửi yêu cầu kiểm tra lại") { _, _ ->
-                    Toast.makeText(this, "Yêu cầu khiếu nại đã được gửi đến BQT UniTrade!", Toast.LENGTH_SHORT).show()
+                    val note = input.text.toString().trim().ifBlank { "Yêu cầu kiểm tra thủ công thẻ sinh viên." }
+                    lifecycleScope.launch {
+                        AuthRepository.submitVerificationAppeal(this@StudentVerificationRejectedActivity, note)
+                        Toast.makeText(
+                            this@StudentVerificationRejectedActivity,
+                            "✓ Đã gửi khiếu nại xác minh đến BQT UniTrade!",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        finish()
+                    }
                 }
                 .setNegativeButton("Đóng", null)
                 .show()
         }
 
-        // Quay về trang chủ
         btnBackHomeRejected.setOnClickListener {
             val intent = Intent(this, MainActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP

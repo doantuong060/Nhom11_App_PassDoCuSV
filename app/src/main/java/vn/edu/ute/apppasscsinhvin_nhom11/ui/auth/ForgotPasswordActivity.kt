@@ -1,5 +1,6 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.ui.auth
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
@@ -12,8 +13,11 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
 
 class ForgotPasswordActivity : AppCompatActivity() {
 
@@ -50,7 +54,6 @@ class ForgotPasswordActivity : AppCompatActivity() {
         btnSendOtp = findViewById(R.id.btnSendOtp)
         btnBackToLogin = findViewById(R.id.btnBackToLogin)
 
-        // Nhận email từ LoginActivity truyền sang nếu có
         val passedEmail = intent.getStringExtra("EXTRA_EMAIL")
         if (!passedEmail.isNullOrBlank()) {
             edtForgotEmail.setText(passedEmail)
@@ -59,13 +62,8 @@ class ForgotPasswordActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        btnBackForgot.setOnClickListener {
-            finish()
-        }
-
-        btnBackToLogin.setOnClickListener {
-            finish()
-        }
+        btnBackForgot.setOnClickListener { finish() }
+        btnBackToLogin.setOnClickListener { finish() }
 
         btnClearEmail.setOnClickListener {
             edtForgotEmail.setText("")
@@ -87,61 +85,31 @@ class ForgotPasswordActivity : AppCompatActivity() {
                 edtForgotEmail.requestFocus()
                 return@setOnClickListener
             }
-
             if (!email.contains("@")) {
                 Toast.makeText(this, "Địa chỉ email không đúng định dạng", Toast.LENGTH_SHORT).show()
                 edtForgotEmail.requestFocus()
                 return@setOnClickListener
             }
 
-            Toast.makeText(this, "Đã gửi mã xác thực 6 số đến $email", Toast.LENGTH_SHORT).show()
-            val intent = android.content.Intent(this, VerifyOtpForgotPasswordActivity::class.java).apply {
-                putExtra("EXTRA_EMAIL", email)
-            }
-            startActivity(intent)
-        }
-    }
-
-    private fun showOtpInputDialog(email: String) {
-        val input = EditText(this).apply {
-            hint = "Nhập mã 6 chữ số (VD: 852963)"
-            setText("852963")
-            setSelection(6)
-            setPadding(40, 30, 40, 30)
-        }
-
-        AlertDialog.Builder(this)
-            .setTitle("Xác thực OTP khôi phục mật khẩu")
-            .setMessage("Nhập mã OTP đã gửi đến $email:")
-            .setView(input)
-            .setPositiveButton("Xác nhận") { _, _ ->
-                val code = input.text.toString().trim()
-                if (code.length >= 6) {
-                    showResetPasswordDialog()
-                } else {
-                    Toast.makeText(this, "Mã OTP phải gồm 6 chữ số", Toast.LENGTH_SHORT).show()
+            btnSendOtp.isEnabled = false
+            lifecycleScope.launch {
+                val res = AuthRepository.requestOtp(this@ForgotPasswordActivity, email, "RESET_PASSWORD")
+                btnSendOtp.isEnabled = true
+                res.onSuccess { otpCode ->
+                    Toast.makeText(
+                        this@ForgotPasswordActivity,
+                        "Đã gửi mã OTP đến $email (Mã kiểm thử: $otpCode)",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    val intent = Intent(this@ForgotPasswordActivity, VerifyOtpForgotPasswordActivity::class.java).apply {
+                        putExtra("EXTRA_EMAIL", email)
+                        putExtra("EXTRA_OTP_HINT", otpCode)
+                    }
+                    startActivity(intent)
+                }.onFailure { err ->
+                    Toast.makeText(this@ForgotPasswordActivity, err.message ?: "Không tìm thấy tài khoản", Toast.LENGTH_LONG).show()
                 }
             }
-            .setNegativeButton("Hủy", null)
-            .show()
-    }
-
-    private fun showResetPasswordDialog() {
-        val newPassInput = EditText(this).apply {
-            hint = "Nhập mật khẩu mới"
-            transformationMethod = android.text.method.PasswordTransformationMethod.getInstance()
-            setPadding(40, 30, 40, 30)
         }
-
-        AlertDialog.Builder(this)
-            .setTitle("Đặt mật khẩu mới")
-            .setMessage("Thiết lập mật khẩu mới cho tài khoản UniTrade của bạn:")
-            .setView(newPassInput)
-            .setPositiveButton("Cập nhật mật khẩu") { _, _ ->
-                Toast.makeText(this, "Đã đổi mật khẩu thành công! Vui lòng đăng nhập lại.", Toast.LENGTH_LONG).show()
-                finish()
-            }
-            .setNegativeButton("Hủy", null)
-            .show()
     }
 }

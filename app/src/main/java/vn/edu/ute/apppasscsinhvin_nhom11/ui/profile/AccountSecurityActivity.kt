@@ -16,40 +16,46 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.ForgotPasswordActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.LoginActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.ResetPasswordSuccessActivity
 
 class AccountSecurityActivity : AppCompatActivity() {
 
     private lateinit var btnBackSecurity: ImageView
-
-    // Form Đổi mật khẩu
     private lateinit var btnForgotPasswordLink: TextView
     private lateinit var edtCurrentPassword: EditText
     private lateinit var btnToggleCurrentPass: ImageView
-
     private lateinit var edtNewPass: EditText
     private lateinit var btnToggleNewPassSec: ImageView
-
     private lateinit var edtConfirmPass: EditText
     private lateinit var btnUpdatePassword: MaterialButton
 
-    // Bảo mật nâng cao
     private lateinit var switch2FA: SwitchCompat
     private lateinit var tv2FAStatus: TextView
 
-    // Thiết bị
+    private lateinit var tvDeviceCountSubtitle: TextView
+    private lateinit var tvCurrentDeviceName: TextView
+    private lateinit var tvCurrentDeviceLocation: TextView
+    private lateinit var layoutChromeSession: LinearLayout
     private lateinit var btnLogoutChrome: TextView
     private lateinit var btnLogoutAllOtherDevices: LinearLayout
 
-    // Google & Xóa tài khoản
+    private lateinit var tvGoogleLinkedBadge: TextView
+    private lateinit var tvGoogleLinkedEmail: TextView
     private lateinit var btnUnlinkGoogle: TextView
     private lateinit var btnDeleteAccount: MaterialButton
 
     private var isCurrentPassVisible = false
     private var isNewPassVisible = false
+    private var currentEmail: String = "minhanh@truong.udn.vn"
+    private var chromeSessionId: String? = null
+    private var suppress2faListener = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,45 +70,92 @@ class AccountSecurityActivity : AppCompatActivity() {
         }
 
         initViews()
+        loadSecurityState()
         setupListeners()
     }
 
     private fun initViews() {
         btnBackSecurity = findViewById(R.id.btnBackSecurity)
-
         btnForgotPasswordLink = findViewById(R.id.btnForgotPasswordLink)
         edtCurrentPassword = findViewById(R.id.edtCurrentPassword)
         btnToggleCurrentPass = findViewById(R.id.btnToggleCurrentPass)
-
         edtNewPass = findViewById(R.id.edtNewPass)
         btnToggleNewPassSec = findViewById(R.id.btnToggleNewPassSec)
-
         edtConfirmPass = findViewById(R.id.edtConfirmPass)
         btnUpdatePassword = findViewById(R.id.btnUpdatePassword)
 
         switch2FA = findViewById(R.id.switch2FA)
         tv2FAStatus = findViewById(R.id.tv2FAStatus)
 
+        tvDeviceCountSubtitle = findViewById(R.id.tvDeviceCountSubtitle)
+        tvCurrentDeviceName = findViewById(R.id.tvCurrentDeviceName)
+        tvCurrentDeviceLocation = findViewById(R.id.tvCurrentDeviceLocation)
+        layoutChromeSession = findViewById(R.id.layoutChromeSession)
         btnLogoutChrome = findViewById(R.id.btnLogoutChrome)
         btnLogoutAllOtherDevices = findViewById(R.id.btnLogoutAllOtherDevices)
 
+        tvGoogleLinkedBadge = findViewById(R.id.tvGoogleLinkedBadge)
+        tvGoogleLinkedEmail = findViewById(R.id.tvGoogleLinkedEmail)
         btnUnlinkGoogle = findViewById(R.id.btnUnlinkGoogle)
         btnDeleteAccount = findViewById(R.id.btnDeleteAccount)
     }
 
-    private fun setupListeners() {
-        btnBackSecurity.setOnClickListener {
-            finish()
+    private fun loadSecurityState() {
+        lifecycleScope.launch {
+            val user = AuthRepository.getCurrentUser(this@AccountSecurityActivity) ?: return@launch
+            currentEmail = user.email
+            suppress2faListener = true
+            switch2FA.isChecked = user.isTwoFactorEnabled
+            update2faUi(user.isTwoFactorEnabled)
+            suppress2faListener = false
+
+            if (user.googleLinkedEmail.isNullOrBlank()) {
+                tvGoogleLinkedBadge.text = "Chưa liên kết"
+                tvGoogleLinkedEmail.text = "Chưa gắn tài khoản Google"
+                btnUnlinkGoogle.visibility = View.GONE
+            } else {
+                tvGoogleLinkedBadge.text = "Đã liên kết"
+                tvGoogleLinkedEmail.text = user.googleLinkedEmail
+                btnUnlinkGoogle.visibility = View.VISIBLE
+            }
+
+            val sessions = AuthRepository.getActiveSessions(this@AccountSecurityActivity)
+            tvDeviceCountSubtitle.text = "${sessions.size} thiết bị có quyền truy cập phiên này"
+            val currentSess = sessions.firstOrNull { it.isCurrentDevice } ?: sessions.firstOrNull()
+            if (currentSess != null) {
+                tvCurrentDeviceName.text = currentSess.deviceName
+                tvCurrentDeviceLocation.text = "● ${currentSess.locationHint}"
+            }
+            val otherSess = sessions.firstOrNull { !it.isCurrentDevice }
+            if (otherSess == null) {
+                layoutChromeSession.visibility = View.GONE
+                chromeSessionId = null
+            } else {
+                layoutChromeSession.visibility = View.VISIBLE
+                chromeSessionId = otherSess.id
+            }
         }
+    }
+
+    private fun update2faUi(enabled: Boolean) {
+        if (enabled) {
+            tv2FAStatus.text = "Đã kích hoạt bảo vệ 2 lớp ✔"
+            tv2FAStatus.setTextColor(0xFF00B16A.toInt())
+        } else {
+            tv2FAStatus.text = "Hiện đang tắt"
+            tv2FAStatus.setTextColor(0xFF64748B.toInt())
+        }
+    }
+
+    private fun setupListeners() {
+        btnBackSecurity.setOnClickListener { finish() }
 
         btnForgotPasswordLink.setOnClickListener {
-            val intent = Intent(this, ForgotPasswordActivity::class.java).apply {
-                putExtra("EXTRA_EMAIL", "minhanh@truong.udn.vn")
-            }
-            startActivity(intent)
+            startActivity(Intent(this, ForgotPasswordActivity::class.java).apply {
+                putExtra("EXTRA_EMAIL", currentEmail)
+            })
         }
 
-        // Toggle ẩn/hiện mật khẩu hiện tại
         btnToggleCurrentPass.setOnClickListener {
             isCurrentPassVisible = !isCurrentPassVisible
             if (isCurrentPassVisible) {
@@ -115,7 +168,6 @@ class AccountSecurityActivity : AppCompatActivity() {
             edtCurrentPassword.setSelection(edtCurrentPassword.text.length)
         }
 
-        // Toggle ẩn/hiện mật khẩu mới
         btnToggleNewPassSec.setOnClickListener {
             isNewPassVisible = !isNewPassVisible
             if (isNewPassVisible) {
@@ -128,7 +180,6 @@ class AccountSecurityActivity : AppCompatActivity() {
             edtNewPass.setSelection(edtNewPass.text.length)
         }
 
-        // NÚT CẬP NHẬT MẬT KHẨU -> MỞ GIAO DIỆN ĐỔI MK THÀNH CÔNG NHƯ ẢNH 3
         btnUpdatePassword.setOnClickListener {
             val current = edtCurrentPassword.text.toString().trim()
             val newPass = edtNewPass.text.toString().trim()
@@ -138,77 +189,90 @@ class AccountSecurityActivity : AppCompatActivity() {
                 Toast.makeText(this, "Vui lòng nhập mật khẩu hiện tại", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-
-            if (newPass.length < 8) {
-                Toast.makeText(this, "Mật khẩu mới phải có ít nhất 8 ký tự", Toast.LENGTH_SHORT).show()
+            if (newPass.length < 6) {
+                Toast.makeText(this, "Mật khẩu mới phải có ít nhất 6 ký tự", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-
             if (newPass != confirm) {
                 Toast.makeText(this, "Xác nhận mật khẩu mới không khớp", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            Toast.makeText(this, "Đã cập nhật mật khẩu thành công! 🎉", Toast.LENGTH_SHORT).show()
-            val intent = Intent(this, ResetPasswordSuccessActivity::class.java)
-            startActivity(intent)
-            finish()
-        }
-
-        // Switch 2FA
-        switch2FA.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                tv2FAStatus.text = "Đã kích hoạt bảo vệ 2 lớp ✔"
-                tv2FAStatus.setTextColor(0xFF00B16A.toInt())
-                Toast.makeText(this, "Đã kích hoạt xác thực 2 lớp qua email sinh viên!", Toast.LENGTH_SHORT).show()
-            } else {
-                tv2FAStatus.text = "Hiện đang tắt"
-                tv2FAStatus.setTextColor(0xFF64748B.toInt())
-                Toast.makeText(this, "Đã tắt xác thực 2 lớp", Toast.LENGTH_SHORT).show()
+            btnUpdatePassword.isEnabled = false
+            lifecycleScope.launch {
+                val res = AuthRepository.changePassword(this@AccountSecurityActivity, current, newPass)
+                btnUpdatePassword.isEnabled = true
+                res.onSuccess {
+                    Toast.makeText(this@AccountSecurityActivity, "✓ Đã cập nhật mật khẩu vào CSDL!", Toast.LENGTH_SHORT).show()
+                    startActivity(Intent(this@AccountSecurityActivity, ResetPasswordSuccessActivity::class.java).apply {
+                        putExtra("EXTRA_EMAIL", currentEmail)
+                    })
+                    finish()
+                }.onFailure { err ->
+                    Toast.makeText(this@AccountSecurityActivity, err.message ?: "Mật khẩu hiện tại không đúng", Toast.LENGTH_LONG).show()
+                }
             }
         }
 
-        // Đăng xuất Chrome Laptop
+        switch2FA.setOnCheckedChangeListener { _, isChecked ->
+            if (suppress2faListener) return@setOnCheckedChangeListener
+            update2faUi(isChecked)
+            lifecycleScope.launch {
+                AuthRepository.setTwoFactorEnabled(this@AccountSecurityActivity, isChecked)
+                Toast.makeText(
+                    this@AccountSecurityActivity,
+                    if (isChecked) "Đã bật xác thực 2 lớp!" else "Đã tắt xác thực 2 lớp",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
         btnLogoutChrome.setOnClickListener {
+            val targetId = chromeSessionId ?: return@setOnClickListener
             AlertDialog.Builder(this)
                 .setTitle("Đăng xuất thiết bị")
-                .setMessage("Bạn có chắc chắn muốn đăng xuất khỏi Chrome trên Windows (KTX Khu A)?")
+                .setMessage("Bạn có chắc muốn thu hồi phiên đăng nhập của thiết bị này?")
                 .setPositiveButton("Đăng xuất") { _, _ ->
-                    btnLogoutChrome.isEnabled = false
-                    btnLogoutChrome.text = "Đã đăng xuất"
-                    btnLogoutChrome.setBackgroundColor(0xFFE2E8F0.toInt())
-                    btnLogoutChrome.setTextColor(0xFF64748B.toInt())
-                    Toast.makeText(this, "Đã đăng xuất phiên Chrome thành công!", Toast.LENGTH_SHORT).show()
+                    lifecycleScope.launch {
+                        AuthRepository.revokeSession(this@AccountSecurityActivity, targetId)
+                        Toast.makeText(this@AccountSecurityActivity, "✓ Đã đăng xuất thiết bị thành công!", Toast.LENGTH_SHORT).show()
+                        loadSecurityState()
+                    }
                 }
                 .setNegativeButton("Hủy", null)
                 .show()
         }
 
-        // Đăng xuất tất cả thiết bị khác
         btnLogoutAllOtherDevices.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Đăng xuất tất cả thiết bị khác")
-                .setMessage("Hệ thống sẽ đăng xuất toàn bộ các phiên đăng nhập khác, chỉ giữ lại phiên trên Xiaomi Redmi Note 12 hiện tại.")
+                .setMessage("Hệ thống sẽ thu hồi toàn bộ các phiên đăng nhập khác, chỉ giữ lại thiết bị hiện tại.")
                 .setPositiveButton("Xác nhận đăng xuất") { _, _ ->
-                    Toast.makeText(this, "Đã đăng xuất tất cả các thiết bị khác thành công!", Toast.LENGTH_SHORT).show()
+                    lifecycleScope.launch {
+                        AuthRepository.revokeOtherSessions(this@AccountSecurityActivity)
+                        Toast.makeText(this@AccountSecurityActivity, "✓ Đã đăng xuất tất cả thiết bị khác!", Toast.LENGTH_SHORT).show()
+                        loadSecurityState()
+                    }
                 }
                 .setNegativeButton("Hủy", null)
                 .show()
         }
 
-        // Hủy liên kết Google
         btnUnlinkGoogle.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Hủy liên kết tài khoản Google")
-                .setMessage("Bạn có chắc muốn hủy liên kết với email minhanh.le@gmail.com? Bạn vẫn có thể đăng nhập bằng email trường và mật khẩu.")
+                .setMessage("Bạn có chắc muốn hủy liên kết với ${tvGoogleLinkedEmail.text}?")
                 .setPositiveButton("Hủy liên kết") { _, _ ->
-                    Toast.makeText(this, "Đã hủy liên kết Google thành công", Toast.LENGTH_SHORT).show()
+                    lifecycleScope.launch {
+                        AuthRepository.unlinkGoogleAccount(this@AccountSecurityActivity)
+                        Toast.makeText(this@AccountSecurityActivity, "✓ Đã hủy liên kết Google thành công", Toast.LENGTH_SHORT).show()
+                        loadSecurityState()
+                    }
                 }
                 .setNegativeButton("Không", null)
                 .show()
         }
 
-        // Xóa tài khoản
         btnDeleteAccount.setOnClickListener {
             val passInput = EditText(this).apply {
                 hint = "Nhập mật khẩu hiện tại để xác nhận"
@@ -217,10 +281,21 @@ class AccountSecurityActivity : AppCompatActivity() {
             }
             AlertDialog.Builder(this)
                 .setTitle("⚠️ Xác nhận xóa tài khoản UniTrade")
-                .setMessage("Hành động này sẽ xóa vĩnh viễn dữ liệu bài đăng, tin nhắn và huy hiệu sinh viên của bạn. Vui lòng nhập mật khẩu để tiếp tục:")
+                .setMessage("Hành động này sẽ xóa vĩnh viễn tài khoản và toàn bộ bài đăng của bạn khỏi CSDL. Nhập mật khẩu để xác nhận:")
                 .setView(passInput)
                 .setPositiveButton("Xóa vĩnh viễn") { _, _ ->
-                    Toast.makeText(this, "Yêu cầu xóa tài khoản đã được ghi nhận và đưa vào hàng đợi bảo lưu 30 ngày.", Toast.LENGTH_LONG).show()
+                    val pwd = passInput.text.toString().trim()
+                    lifecycleScope.launch {
+                        val res = AuthRepository.deleteAccount(this@AccountSecurityActivity, pwd)
+                        res.onSuccess {
+                            Toast.makeText(this@AccountSecurityActivity, "Đã xóa tài khoản khỏi hệ thống.", Toast.LENGTH_LONG).show()
+                            val intent = Intent(this@AccountSecurityActivity, LoginActivity::class.java)
+                            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            startActivity(intent)
+                        }.onFailure { err ->
+                            Toast.makeText(this@AccountSecurityActivity, err.message ?: "Mật khẩu không đúng", Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 }
                 .setNegativeButton("Hủy", null)
                 .show()

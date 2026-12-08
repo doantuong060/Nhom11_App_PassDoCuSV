@@ -209,6 +209,7 @@
                             </LinearLayout>
 
                             <TextView
+                                android:id="@+id/tvWeeklyViewsCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
@@ -276,6 +277,7 @@
                             </LinearLayout>
 
                             <TextView
+                                android:id="@+id/tvActiveListingsStatCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
@@ -333,6 +335,7 @@
                             </LinearLayout>
 
                             <TextView
+                                android:id="@+id/tvSoldListingsStatCount"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="6dp"
@@ -428,6 +431,7 @@
                                 android:textSize="12sp" />
 
                             <TextView
+                                android:id="@+id/tvTabPendingBadge"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="6dp"
@@ -463,6 +467,7 @@
                                 android:textSize="12sp" />
 
                             <TextView
+                                android:id="@+id/tvTabRevisionBadge"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="6dp"
@@ -498,6 +503,7 @@
                                 android:textSize="12sp" />
 
                             <TextView
+                                android:id="@+id/tvTabSoldBadge"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="6dp"
@@ -533,6 +539,7 @@
                                 android:textSize="12sp" />
 
                             <TextView
+                                android:id="@+id/tvTabRemovedBadge"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="6dp"
@@ -568,6 +575,7 @@
                                 android:textSize="12sp" />
 
                             <TextView
+                                android:id="@+id/tvTabDraftBadge"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="6dp"

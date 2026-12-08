@@ -1,83 +1,72 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.data
 
+import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DatabaseSeeder
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SessionManager
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.UniTradeDatabase
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.FavoriteEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.ListingEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.model.Product
+import vn.edu.ute.apppasscsinhvin_nhom11.model.toProduct
+import java.util.concurrent.ConcurrentHashMap
 
 object FavoriteManager {
-    // Lưu các Product yêu thích trong LinkedHashMap để giữ thứ tự và tránh trùng lặp
-    private val favoriteMap = LinkedHashMap<String, Product>()
 
-    init {
-        // Dữ liệu mẫu ban đầu trong tab Yêu thích
-        val initialFavorites = listOf(
-            Product(
-                id = "fav1",
-                title = "Giáo trình Giải tích 1 & 2 – NXB ĐHQG",
-                price = 45000,
-                originalPrice = 120000,
-                discountPercent = 62,
-                condition = "Mới 95%",
-                isVerifiedSeller = true,
-                isFavorite = true,
-                location = "Sảnh Thư viện",
-                timeAgo = "15p trước",
-                imageResId = R.drawable.img_product_giai_tich
-            ),
-            Product(
-                id = "fav2",
-                title = "Máy tính Casio fx-580VN X",
-                price = 320000,
-                originalPrice = 650000,
-                discountPercent = 51,
-                condition = "Tốt",
-                isVerifiedSeller = true,
-                isFavorite = true,
-                location = "Giảng đường B",
-                timeAgo = "1 giờ trước",
-                imageResId = R.drawable.img_search_res_2
-            ),
-            Product(
-                id = "fav3",
-                title = "Nồi cơm điện mini 1L Lock&Lock",
-                price = 180000,
-                originalPrice = 350000,
-                discountPercent = 48,
-                condition = "Tốt",
-                isVerifiedSeller = true,
-                isFavorite = true,
-                location = "Ký túc xá",
-                timeAgo = "Hôm qua",
-                imageResId = R.drawable.img_product_noi_com_dien
-            ),
-            Product(
-                id = "fav4",
-                title = "Bàn học gấp gọn sinh viên",
-                price = 220000,
-                condition = "Như mới",
-                isVerifiedSeller = true,
-                isFavorite = true,
-                location = "Sảnh A1",
-                timeAgo = "Hôm nay",
-                imageResId = R.drawable.img_product_ban_hoc_gap
-            )
-        )
-        for (item in initialFavorites) {
-            favoriteMap[item.id] = item
-            favoriteMap[item.title] = item
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    @Volatile
+    private var appContext: Context? = null
+
+    private val favoriteMap = ConcurrentHashMap<String, Product>()
+    private val titleToIdMap = ConcurrentHashMap<String, String>()
+
+    fun init(context: Context) {
+        appContext = context.applicationContext
+    }
+
+    suspend fun refreshFromDb(context: Context): List<Product> = withContext(Dispatchers.IO) {
+        init(context)
+        val db = UniTradeDatabase.getInstance(context)
+        DatabaseSeeder.ensureSeeded(context, db)
+        val userId = SessionManager.getCurrentUserId(context)
+        val entities = db.catalogDao().getFavoriteListings(userId)
+
+        val refreshed = LinkedHashMap<String, Product>()
+        val titleMap = HashMap<String, String>()
+        for (entity in entities) {
+            val seller = db.userDao().getUserById(entity.sellerId)
+            val isVerified = seller?.verificationStatus == "VERIFIED"
+            val p = entity.toProduct(context, isVerifiedSeller = isVerified, isFavorite = true)
+            refreshed[entity.id] = p
+            titleMap[entity.title] = entity.id
         }
+
+        favoriteMap.clear()
+        favoriteMap.putAll(refreshed)
+        titleToIdMap.clear()
+        titleToIdMap.putAll(titleMap)
+
+        refreshed.values.toList()
     }
 
     fun isFavorite(product: Product): Boolean {
-        return favoriteMap.containsKey(product.id) || favoriteMap.containsKey(product.title)
+        return favoriteMap.containsKey(product.id) || titleToIdMap.containsKey(product.title)
     }
 
     fun isFavorite(id: String, title: String): Boolean {
         return (id.isNotEmpty() && favoriteMap.containsKey(id)) ||
-                (title.isNotEmpty() && favoriteMap.containsKey(title))
+            (title.isNotEmpty() && titleToIdMap.containsKey(title))
     }
 
     fun isFavorite(key: String): Boolean {
-        return favoriteMap.containsKey(key)
+        return favoriteMap.containsKey(key) || titleToIdMap.containsKey(key)
     }
 
     fun setFavorite(product: Product, isFav: Boolean) {
@@ -85,46 +74,42 @@ object FavoriteManager {
         if (isFav) {
             val copy = product.copy(isFavorite = true)
             favoriteMap[product.id] = copy
-            favoriteMap[product.title] = copy
+            titleToIdMap[product.title] = product.id
         } else {
             favoriteMap.remove(product.id)
-            favoriteMap.remove(product.title)
+            titleToIdMap.remove(product.title)
         }
+        persistFavoriteChangeAsync(product.id, product, isFav)
     }
 
     fun setFavorite(id: String, title: String, isFav: Boolean) {
+        val resolvedId = when {
+            id.isNotEmpty() -> id
+            titleToIdMap.containsKey(title) -> titleToIdMap[title] ?: "fav_${title.hashCode()}"
+            else -> "fav_${title.hashCode()}"
+        }
         if (!isFav) {
-            if (id.isNotEmpty()) favoriteMap.remove(id)
-            if (title.isNotEmpty()) favoriteMap.remove(title)
+            favoriteMap.remove(resolvedId)
+            if (title.isNotEmpty()) titleToIdMap.remove(title)
+            persistFavoriteChangeAsync(resolvedId, null, false)
         } else {
-            if (!isFavorite(id, title)) {
-                val imgRes = when {
-                    title.contains("casio", true) || title.contains("máy tính", true) -> R.drawable.img_search_res_2
-                    title.contains("đại số", true) -> R.drawable.img_detail_rel_1
-                    title.contains("giải tích", true) -> R.drawable.img_product_giai_tich
-                    title.contains("vật lý", true) || title.contains("vở", true) -> R.drawable.img_detail_rel_3
-                    title.contains("combo", true) || title.contains("đề thi", true) -> R.drawable.img_detail_rel_4
-                    title.contains("bình", true) || title.contains("lock", true) -> R.drawable.img_product_binh_giu_nhiet
-                    title.contains("nồi cơm", true) -> R.drawable.img_product_noi_com_dien
-                    title.contains("bàn", true) -> R.drawable.img_product_ban_hoc_gap
-                    title.contains("tai nghe", true) -> R.drawable.img_product_tai_nghe
-                    title.contains("triết", true) -> R.drawable.img_product_tai_lieu_triet
-                    title.contains("dụng cụ", true) || title.contains("vẽ", true) -> R.drawable.img_product_dung_cu_ve
-                    title.contains("cấu trúc", true) -> R.drawable.img_search_res_4
-                    else -> R.drawable.img_product_giai_tich
-                }
+            if (!isFavorite(resolvedId, title)) {
+                val resName = DrawableResolver.inferDrawableNameFromTitle(title)
+                val resId = appContext?.let { DrawableResolver.resolveDrawableId(it, resName) }
+                    ?: R.drawable.img_product_giai_tich
                 val dummy = Product(
-                    id = if (id.isNotEmpty()) id else "fav_${System.currentTimeMillis()}",
+                    id = resolvedId,
                     title = title,
                     price = 100000L,
                     condition = "Tốt",
                     isFavorite = true,
                     location = "Ký túc xá",
                     timeAgo = "Vừa xong",
-                    imageResId = imgRes
+                    imageResId = resId
                 )
                 favoriteMap[dummy.id] = dummy
-                favoriteMap[dummy.title] = dummy
+                titleToIdMap[dummy.title] = dummy.id
+                persistFavoriteChangeAsync(dummy.id, dummy, true)
             }
         }
     }
@@ -141,17 +126,55 @@ object FavoriteManager {
         return newState
     }
 
-    /**
-     * Trả về danh sách tất cả các Product yêu thích độc nhất để hiển thị trong tab Yêu thích
-     */
     fun getAllFavorites(): List<Product> {
-        return favoriteMap.values.distinctBy { it.title }.toList()
+        return favoriteMap.values.distinctBy { it.id }.toList()
     }
 
-    /**
-     * Trả về tổng số sản phẩm yêu thích hiện tại
-     */
-    fun getFavoriteCount(): Int {
-        return getAllFavorites().size
+    fun getFavoriteCount(): Int = favoriteMap.size
+
+    private fun persistFavoriteChangeAsync(listingId: String, fallbackProduct: Product?, isFav: Boolean) {
+        val ctx = appContext ?: return
+        ioScope.launch {
+            val db = UniTradeDatabase.getInstance(ctx)
+            DatabaseSeeder.ensureSeeded(ctx, db)
+            val userId = SessionManager.getCurrentUserId(ctx)
+            val existingListing = db.catalogDao().getListingById(listingId)
+                ?: fallbackProduct?.let { db.catalogDao().getListingByTitle(it.title) }
+
+            val targetListingId = existingListing?.id ?: run {
+                if (!isFav || fallbackProduct == null) return@launch
+                val resName = fallbackProduct.imageResId?.let { DrawableResolver.resolveResourceName(ctx, it) }
+                    ?: DrawableResolver.inferDrawableNameFromTitle(fallbackProduct.title)
+                val inserted = ListingEntity(
+                    id = listingId,
+                    sellerId = fallbackProduct.sellerId,
+                    categoryId = fallbackProduct.categoryId,
+                    campusId = fallbackProduct.campusId,
+                    hubName = fallbackProduct.location,
+                    listingType = fallbackProduct.listingType,
+                    title = fallbackProduct.title,
+                    normalizedTitle = SecurityUtils.normalizeText(fallbackProduct.title),
+                    description = fallbackProduct.description,
+                    condition = fallbackProduct.condition,
+                    price = fallbackProduct.price,
+                    originalPrice = fallbackProduct.originalPrice,
+                    discountPercent = fallbackProduct.discountPercent,
+                    isFree = fallbackProduct.isFree,
+                    status = "ACTIVE",
+                    primaryImageResName = resName,
+                    timeAgoLabel = fallbackProduct.timeAgo
+                )
+                db.catalogDao().insertListing(inserted)
+                inserted.id
+            }
+
+            if (isFav) {
+                db.catalogDao().insertFavorite(FavoriteEntity(userId, targetListingId))
+                db.catalogDao().adjustSaveCount(targetListingId, 1)
+            } else {
+                db.catalogDao().deleteFavorite(userId, targetListingId)
+                db.catalogDao().adjustSaveCount(targetListingId, -1)
+            }
+        }
     }
 }

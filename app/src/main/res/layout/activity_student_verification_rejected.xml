@@ -202,6 +202,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvRejectReasonPrimary"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
@@ -308,6 +309,7 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tvRejectedRequestCode"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
@@ -324,6 +326,7 @@
                     android:layout_marginTop="12dp">
 
                     <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/ivRejectedCardPreview"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:alpha="0.85"
@@ -367,6 +370,7 @@
                         android:textSize="13sp" />
 
                     <TextView
+                        android:id="@+id/tvRejectedName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
@@ -396,6 +400,7 @@
                         android:textSize="13sp" />
 
                     <TextView
+                        android:id="@+id/tvRejectedMssv"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
@@ -426,6 +431,7 @@
                         android:textSize="13sp" />
 
                     <TextView
+                        android:id="@+id/tvRejectedUniversity"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"

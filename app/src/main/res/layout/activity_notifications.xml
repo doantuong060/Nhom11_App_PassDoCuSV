@@ -233,6 +233,12 @@
                     android:textSize="11.5sp" />
             </RelativeLayout>
 
+            <LinearLayout
+                android:id="@+id/containerDynamicNotifications"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
             <!-- THẺ 1: LỊCH HẸN GIAO DỊCH MỚI -->
             <LinearLayout
                 android:id="@+id/cardNotify1"
@@ -1242,6 +1248,7 @@
 
             <!-- BANNER GIAO LƯU ĐỒ DÙNG SINH VIÊN AN TOÀN -->
             <LinearLayout
+                android:id="@+id/layoutSafeTradeTip"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"

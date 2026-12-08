@@ -7,8 +7,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.BottomSheetChoosePostTypeBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.admin.AdminStudentApprovalActivity
 
@@ -52,6 +55,15 @@ class ChoosePostTypeBottomSheetFragment : BottomSheetDialogFragment() {
 
         renderVerificationState(isVerified)
 
+        viewLifecycleOwner.lifecycleScope.launch {
+            val user = AuthRepository.getCurrentUser(requireContext())
+            val dbVerified = user?.verificationStatus == "VERIFIED"
+            isVerified = dbVerified
+            if (_binding != null) {
+                renderVerificationState(dbVerified)
+            }
+        }
+
         // Nút Đóng 'X'
         binding.btnClose.setOnClickListener {
             dismiss()
@@ -78,12 +90,24 @@ class ChoosePostTypeBottomSheetFragment : BottomSheetDialogFragment() {
 
         // 1. Tùy chọn: Đăng một món
         binding.cardPostSingle.setOnClickListener {
+            if (!isVerified) {
+                Toast.makeText(requireContext(), "Vui lòng xác minh thẻ sinh viên để đăng bán món đồ!", Toast.LENGTH_SHORT).show()
+                dismiss()
+                startActivity(Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerificationActivity::class.java))
+                return@setOnClickListener
+            }
             dismiss()
             onPostSingleSelected?.invoke()
         }
 
         // 2. Tùy chọn: Tạo combo (Mở trực tiếp màn hình Tạo Combo Bước 1)
         binding.cardPostCombo.setOnClickListener {
+            if (!isVerified) {
+                Toast.makeText(requireContext(), "Vui lòng xác minh thẻ sinh viên để tạo combo thanh lý!", Toast.LENGTH_SHORT).show()
+                dismiss()
+                startActivity(Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerificationActivity::class.java))
+                return@setOnClickListener
+            }
             dismiss()
             if (onPostComboSelected != null) {
                 onPostComboSelected?.invoke()

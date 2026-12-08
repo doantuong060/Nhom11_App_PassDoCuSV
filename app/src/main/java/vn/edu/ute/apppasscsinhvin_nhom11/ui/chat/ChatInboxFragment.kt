@@ -122,6 +122,140 @@ class ChatInboxFragment : Fragment() {
         }
     }
 
+    private var currentInboxFilter = "ALL"
+    private var chatSearchQuery = ""
+    private var inboxListenersBound = false
+
+    override fun onResume() {
+        super.onResume()
+        bindDbInboxListeners()
+        loadInboxThreadsFromDb()
+    }
+
+    private fun bindDbInboxListeners() {
+        if (inboxListenersBound || _binding == null) return
+        inboxListenersBound = true
+
+        binding.chipChatAll.setOnClickListener {
+            currentInboxFilter = "ALL"
+            loadInboxThreadsFromDb()
+        }
+        binding.chipChatBuying.setOnClickListener {
+            currentInboxFilter = "BUYING"
+            loadInboxThreadsFromDb()
+        }
+        binding.chipChatSelling.setOnClickListener {
+            currentInboxFilter = "SELLING"
+            loadInboxThreadsFromDb()
+        }
+        binding.chipChatAppointments.setOnClickListener {
+            currentInboxFilter = "APPOINTMENTS"
+            loadInboxThreadsFromDb()
+        }
+        binding.btnTabNotificationsNav.setOnClickListener {
+            startActivity(Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.notification.NotificationsActivity::class.java))
+        }
+        binding.etSearchChat.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                chatSearchQuery = s?.toString()?.trim().orEmpty()
+                loadInboxThreadsFromDb()
+            }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+    }
+
+    private fun loadInboxThreadsFromDb() {
+        vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchWithView(this) {
+            val ctx = context ?: return@launchWithView
+            val allThreads = vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository.getInboxThreads(ctx, "ALL")
+            val filteredByTab = vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository.getInboxThreads(ctx, currentInboxFilter)
+            val unreadNotifs = vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository.getNotifications(ctx, "ALL").count { !it.isRead }
+
+            if (_binding == null) return@launchWithView
+
+            val unreadChatCount = allThreads.sumOf { it.thread.unreadCount }.coerceAtLeast(allThreads.count { it.thread.unreadCount > 0 })
+            binding.tvChatUnreadBadge.text = unreadChatCount.toString()
+            binding.tvChatUnreadBadge.visibility = if (unreadChatCount > 0) View.VISIBLE else View.GONE
+            binding.tvNotifyUnreadBadge.text = unreadNotifs.toString()
+            binding.tvNotifyUnreadBadge.visibility = if (unreadNotifs > 0) View.VISIBLE else View.GONE
+
+            binding.chipChatAll.text = "Tất cả (${allThreads.size})"
+            binding.chipChatBuying.text = "Đang mua (${allThreads.count { it.isBuyingByCurrentUser }})"
+            binding.chipChatSelling.text = "Đang bán (${allThreads.count { !it.isBuyingByCurrentUser }})"
+            binding.chipChatAppointments.text = "📅 Lịch hẹn (${allThreads.count { it.activeAppointment != null }})"
+
+            val normSearch = vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils.normalizeText(chatSearchQuery)
+            val displayed = if (normSearch.isEmpty()) {
+                filteredByTab
+            } else {
+                filteredByTab.filter { item ->
+                    val nameNorm = vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils.normalizeText(item.partner?.fullName.orEmpty())
+                    val itemNorm = vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils.normalizeText(item.thread.listingTitle)
+                    nameNorm.contains(normSearch) || itemNorm.contains(normSearch)
+                }
+            }
+
+            binding.containerChatThreads.removeAllViews()
+            if (displayed.isEmpty()) {
+                val tv = android.widget.TextView(ctx).apply {
+                    text = "Chưa có cuộc trò chuyện nào phù hợp."
+                    setTextColor(android.graphics.Color.parseColor("#64748B"))
+                    textSize = 14f
+                    setPadding(32, 64, 32, 64)
+                    gravity = android.view.Gravity.CENTER
+                }
+                binding.containerChatThreads.addView(tv)
+                return@launchWithView
+            }
+
+            val inflater = LayoutInflater.from(ctx)
+            for (item in displayed) {
+                val row = vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemChatThreadBinding.inflate(
+                    inflater,
+                    binding.containerChatThreads,
+                    false
+                )
+                val partnerName = item.partner?.fullName ?: "Sinh viên UniTrade"
+                row.tvSenderName.text = if (item.thread.isPinned) "📌 $partnerName" else partnerName
+                row.tvChatTimestamp.text = item.thread.lastTimeLabel
+                row.tvProductContextTag.text = item.thread.listingTitle
+                row.tvLastMessage.text = item.thread.lastMessage
+                row.viewUnreadIndicator.visibility = if (item.thread.unreadCount > 0) View.VISIBLE else View.GONE
+                row.ivVerifiedBadgeMini.visibility =
+                    if (item.partner?.verificationStatus == "VERIFIED") View.VISIBLE else View.GONE
+
+                if (item.activeAppointment != null) {
+                    row.tvAppointmentTag.visibility = View.VISIBLE
+                    row.tvAppointmentTag.text = "📅 Hẹn ${item.activeAppointment.scheduledTimeText}"
+                } else {
+                    row.tvAppointmentTag.visibility = View.GONE
+                }
+
+                vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver.bindImage(
+                    ctx,
+                    row.ivSenderAvatar,
+                    item.partner?.avatarResName,
+                    item.partner?.avatarUri,
+                    R.drawable.img_detail_seller_avatar
+                )
+
+                row.root.setOnClickListener {
+                    val intent = Intent(ctx, DirectChatActivity::class.java).apply {
+                        putExtra(DirectChatActivity.EXTRA_THREAD_ID, item.thread.id)
+                        putExtra(DirectChatActivity.EXTRA_SELLER_ID, item.partner?.id ?: "")
+                        putExtra(DirectChatActivity.EXTRA_SELLER_NAME, partnerName)
+                        putExtra(DirectChatActivity.EXTRA_LISTING_ID, item.thread.listingId ?: "")
+                        putExtra(DirectChatActivity.EXTRA_PRODUCT_TITLE, item.thread.listingTitle)
+                    }
+                    startActivity(intent)
+                }
+
+                binding.containerChatThreads.addView(row.root)
+            }
+        }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null

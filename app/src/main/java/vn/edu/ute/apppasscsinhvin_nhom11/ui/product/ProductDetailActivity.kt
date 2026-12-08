@@ -367,6 +367,174 @@ class ProductDetailActivity : AppCompatActivity() {
         setupRelatedProducts(title)
     }
 
+    private fun renderRelatedFromDb(items: List<vn.edu.ute.apppasscsinhvin_nhom11.model.Product>) {
+        val selected = items.take(4)
+        val df = DecimalFormat("#,###")
+
+        val cards = listOf(binding.cardRel1, binding.cardRel2, binding.cardRel3, binding.cardRel4)
+        val images = listOf(binding.ivRelImage1, binding.ivRelImage2, binding.ivRelImage3, binding.ivRelImage4)
+        val locs = listOf(binding.tvRelLocation1, binding.tvRelLocation2, binding.tvRelLocation3, binding.tvRelLocation4)
+        val titles = listOf(binding.tvRelTitle1, binding.tvRelTitle2, binding.tvRelTitle3, binding.tvRelTitle4)
+        val prices = listOf(binding.tvRelPrice1, binding.tvRelPrice2, binding.tvRelPrice3, binding.tvRelPrice4)
+
+        for (i in cards.indices) {
+            if (i < selected.size) {
+                val p = selected[i]
+                cards[i].visibility = View.VISIBLE
+                images[i].setImageResource(p.imageResId ?: R.drawable.img_product_giai_tich)
+                locs[i].text = p.location.substringBefore("–").trim().take(18)
+                titles[i].text = p.title
+                prices[i].text = if (p.isFree || p.price == 0L) "Miễn phí" else "${df.format(p.price)}đ"
+                val listener = View.OnClickListener {
+                    openProductDetailFromDb(p)
+                }
+                cards[i].setOnClickListener(listener)
+                images[i].setOnClickListener(listener)
+                titles[i].setOnClickListener(listener)
+            } else {
+                cards[i].visibility = View.GONE
+            }
+        }
+    }
+
+    private fun openProductDetailFromDb(p: vn.edu.ute.apppasscsinhvin_nhom11.model.Product) {
+        Toast.makeText(this, "Xem: ${p.title}", Toast.LENGTH_SHORT).show()
+        val intent = Intent(this, ProductDetailActivity::class.java).apply {
+            putExtra(EXTRA_ID, p.id)
+            putExtra(EXTRA_TITLE, p.title)
+            putExtra(EXTRA_PRICE, p.price)
+            p.originalPrice?.let { putExtra(EXTRA_ORIGINAL_PRICE, it) }
+            p.discountPercent?.let { putExtra(EXTRA_DISCOUNT, it) }
+            putExtra(EXTRA_CONDITION, p.condition)
+            putExtra(EXTRA_LOCATION, p.location)
+            putExtra(EXTRA_IMAGE_RES, p.imageResId ?: R.drawable.img_product_giai_tich)
+            putExtra(EXTRA_IS_FAVORITE, vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.isFavorite(p))
+        }
+        startActivity(intent)
+    }
+
+    private fun loadListingDetailFromDatabase() {
+        vn.edu.ute.apppasscsinhvin_nhom11.data.local.launchInActivity(this) {
+            val bundle = vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository.getListingDetail(
+                context = this@ProductDetailActivity,
+                listingId = productId.takeIf { it.isNotBlank() },
+                titleFallback = productTitle.takeIf { it.isNotBlank() }
+            ) ?: return@launchInActivity
+
+            val listing = bundle.listing
+            val seller = bundle.seller
+
+            productId = listing.id
+            productTitle = listing.title
+            loadedPrice = listing.price
+            loadedOriginalPrice = listing.originalPrice ?: 0L
+            loadedDiscountPercent = listing.discountPercent ?: 0
+            loadedCondition = listing.condition
+            loadedLocation = listing.hubName
+            loadedCategoryId = listing.categoryId
+            loadedPrimaryImageRes = vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver.resolveDrawableId(
+                this@ProductDetailActivity,
+                listing.primaryImageResName
+            )
+            loadedSellerId = listing.sellerId
+            loadedSellerName = seller?.fullName ?: "Sinh viên UniTrade"
+
+            binding.tvDetailTitle.text = listing.title
+            binding.tvDetailCategory.text = when (listing.categoryId) {
+                "books" -> "Sách & Giáo trình"
+                "electronics" -> "Đồ điện tử & Phụ kiện"
+                "dorm" -> "Đồ dùng KTX & Gia dụng"
+                "tools" -> "Dụng cụ học tập"
+                "fashion" -> "Thời trang & Đồng phục"
+                else -> "Đồ dùng sinh viên"
+            }
+
+            val df = DecimalFormat("#,###")
+            if (listing.isFree || listing.price == 0L) {
+                binding.tvDetailPrice.text = "0đ (MIỄN PHÍ)"
+            } else {
+                binding.tvDetailPrice.text = "${df.format(listing.price)}đ"
+            }
+            if ((listing.originalPrice ?: 0L) > listing.price) {
+                binding.tvDetailOriginalPrice.text = "${df.format(listing.originalPrice)}đ"
+                binding.tvDetailOriginalPrice.paintFlags =
+                    binding.tvDetailOriginalPrice.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+            } else {
+                binding.tvDetailOriginalPrice.text = ""
+            }
+
+            binding.tvDetailDescription.text = listing.description
+            binding.tvLocationCampus.text = listing.hubName
+            binding.tvDetailLocationTime.text = "Đăng ${listing.timeAgoLabel}"
+            binding.tvDetailViewCount.text = "${listing.viewCount} lượt xem"
+
+            // Specs
+            if (listing.specsText.isNotBlank()) {
+                val pairs = listing.specsText.split(";;").mapNotNull { seg ->
+                    val parts = seg.split("|")
+                    if (parts.size >= 2) parts[0] to parts[1] else null
+                }
+                if (pairs.isNotEmpty()) {
+                    binding.tvSpecKey1.text = pairs[0].first
+                    binding.tvSpecVal1.text = pairs[0].second
+                }
+                if (pairs.size >= 2) {
+                    binding.tvSpecKey2.text = pairs[1].first
+                    binding.tvSpecVal2.text = pairs[1].second
+                }
+                if (pairs.size >= 3) {
+                    binding.tvSpecKey3.text = pairs[2].first
+                    binding.tvSpecVal3.text = pairs[2].second
+                }
+                if (pairs.size >= 4) {
+                    binding.tvSpecKey4.text = pairs[3].first
+                    binding.tvSpecVal4.text = pairs[3].second
+                }
+            }
+
+            // Gallery
+            val resNames = listing.galleryImagesCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            if (resNames.isNotEmpty()) {
+                val resolvedIds = resNames.map {
+                    vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver.resolveDrawableId(
+                        this@ProductDetailActivity,
+                        it
+                    )
+                }.distinct()
+                if (resolvedIds.isNotEmpty()) {
+                    galleryImages.clear()
+                    galleryImages.addAll(resolvedIds)
+                    galleryAdapter?.notifyDataSetChanged()
+                    binding.tvImageCounter.text = "1 / ${galleryImages.size}"
+                }
+            }
+
+            // Seller block
+            if (seller != null) {
+                binding.tvSellerName.text = seller.fullName
+                binding.ivSellerVerifiedBadge.visibility =
+                    if (seller.verificationStatus == "VERIFIED") View.VISIBLE else View.GONE
+                binding.tvSellerSchoolFaculty.text =
+                    "${seller.batch.substringBefore(" ")} ${seller.faculty.removePrefix("Khoa ")} · ${seller.university}"
+                binding.tvSellerRating.text = String.format(java.util.Locale.US, "%.1f ★", seller.ratingAvg)
+                binding.tvSellerReviewCount.text = "${seller.reviewCount} đánh giá"
+                binding.tvSellerResponseSpeed.text = seller.responseSpeedText
+                vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver.bindImage(
+                    this@ProductDetailActivity,
+                    binding.ivSellerAvatar,
+                    seller.avatarResName,
+                    seller.avatarUri,
+                    R.drawable.img_detail_seller_avatar
+                )
+            }
+
+            isFavorite = bundle.isFavorite
+            favoriteCount = listing.saveCount
+            updateFavoriteUI(isFavorite)
+            renderRelatedFromDb(bundle.relatedProducts)
+        }
+    }
+
     data class RelatedItem(
         val title: String,
         val price: Long,
@@ -588,7 +756,25 @@ class ProductDetailActivity : AppCompatActivity() {
         binding.tvFavoriteCount.text = (if (isFav) favoriteCount + 1 else favoriteCount).toString()
     }
 
+    private var loadedPrice: Long = 100000L
+    private var loadedOriginalPrice: Long = 0L
+    private var loadedDiscountPercent: Int = 0
+    private var loadedCondition: String = "Tốt"
+    private var loadedLocation: String = "Ký túc xá"
+    private var loadedCategoryId: String = "books"
+    private var loadedPrimaryImageRes: Int = R.drawable.img_product_giai_tich
+    private var loadedSellerId: String = "u_nam"
+    private var loadedSellerName: String = "Trần Hoàng Nam"
+
     private fun setupClickEvents() {
+        loadedPrice = intent.getLongExtra(EXTRA_PRICE, 100000L)
+        loadedOriginalPrice = intent.getLongExtra(EXTRA_ORIGINAL_PRICE, 0L)
+        loadedDiscountPercent = intent.getIntExtra(EXTRA_DISCOUNT, 0)
+        loadedCondition = intent.getStringExtra(EXTRA_CONDITION) ?: "Tốt"
+        loadedLocation = intent.getStringExtra(EXTRA_LOCATION) ?: "Ký túc xá"
+        loadedPrimaryImageRes = intent.getIntExtra(EXTRA_IMAGE_RES, R.drawable.img_product_giai_tich)
+        loadListingDetailFromDatabase()
+
         binding.btnBackDetail.setOnClickListener {
             finish()
         }
@@ -607,14 +793,16 @@ class ProductDetailActivity : AppCompatActivity() {
             val currentProduct = vn.edu.ute.apppasscsinhvin_nhom11.model.Product(
                 id = productId.ifEmpty { "prod_${productTitle.hashCode()}" },
                 title = productTitle,
-                price = intent.getLongExtra(EXTRA_PRICE, 100000L),
-                originalPrice = intent.getLongExtra(EXTRA_ORIGINAL_PRICE, 0L).takeIf { it > 0 },
-                discountPercent = intent.getIntExtra(EXTRA_DISCOUNT, 0).takeIf { it > 0 },
-                condition = intent.getStringExtra(EXTRA_CONDITION) ?: "Tốt",
-                location = intent.getStringExtra(EXTRA_LOCATION) ?: "Ký túc xá",
+                price = loadedPrice,
+                originalPrice = loadedOriginalPrice.takeIf { it > 0 },
+                discountPercent = loadedDiscountPercent.takeIf { it > 0 },
+                condition = loadedCondition,
+                location = loadedLocation,
                 timeAgo = "Vừa xong",
-                imageResId = intent.getIntExtra(EXTRA_IMAGE_RES, R.drawable.img_product_giai_tich),
-                isFavorite = isFavorite
+                imageResId = loadedPrimaryImageRes,
+                isFavorite = isFavorite,
+                sellerId = loadedSellerId,
+                categoryId = loadedCategoryId
             )
             vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.setFavorite(currentProduct, isFavorite)
             updateFavoriteUI(isFavorite)
@@ -639,14 +827,20 @@ class ProductDetailActivity : AppCompatActivity() {
 
         // Seller profile
         binding.btnViewSellerProfile.setOnClickListener {
-            val intent = Intent(this, SellerProfileActivity::class.java)
+            val intent = Intent(this, SellerProfileActivity::class.java).apply {
+                putExtra("extra_seller_id", loadedSellerId)
+                putExtra("EXTRA_SELLER_ID", loadedSellerId)
+                putExtra("extra_seller_name", loadedSellerName)
+            }
             startActivity(intent)
         }
 
         // Contact Seller
         binding.btnContactSeller.setOnClickListener {
             val intent = Intent(this, DirectChatActivity::class.java).apply {
-                putExtra("extra_seller_name", "Trần Hoàng Nam")
+                putExtra("extra_seller_id", loadedSellerId)
+                putExtra("extra_seller_name", loadedSellerName)
+                putExtra("extra_listing_id", productId)
                 putExtra("extra_product_title", binding.tvDetailTitle.text.toString())
             }
             startActivity(intent)
@@ -659,20 +853,24 @@ class ProductDetailActivity : AppCompatActivity() {
         }
 
         binding.btnMoreMenu.setOnClickListener {
-            val trackBottomSheet = TrackItemBottomSheetFragment.newInstance()
+            val trackBottomSheet = TrackItemBottomSheetFragment.newInstance(
+                listingId = productId.ifEmpty { "prod_${productTitle.hashCode()}" },
+                title = binding.tvDetailTitle.text.toString(),
+                price = loadedPrice,
+                originalPrice = loadedOriginalPrice,
+                condition = loadedCondition,
+                location = loadedLocation,
+                imageResId = loadedPrimaryImageRes,
+                categorySchool = "${binding.tvDetailCategory.text} • $loadedLocation"
+            )
             trackBottomSheet.show(supportFragmentManager, TrackItemBottomSheetFragment.TAG)
         }
 
         // Related Items ("Tin tương tự quanh bạn")
         binding.btnViewAllRelated.setOnClickListener {
-            val query = when {
-                productTitle.contains("giáo trình", true) || productTitle.contains("sách", true) || productTitle.contains("đại số", true) || productTitle.contains("giải tích", true) -> "giáo trình"
-                productTitle.contains("casio", true) || productTitle.contains("máy tính", true) || productTitle.contains("tai nghe", true) -> "điện tử"
-                productTitle.contains("bình", true) || productTitle.contains("nồi", true) || productTitle.contains("bàn", true) -> "ký túc xá"
-                else -> "đồ dùng sinh viên"
-            }
             val intent = Intent(this, SearchResultsActivity::class.java).apply {
-                putExtra(SearchResultsActivity.EXTRA_QUERY, query)
+                putExtra(SearchResultsActivity.EXTRA_QUERY, "")
+                putExtra(SearchResultsActivity.EXTRA_CATEGORY_ID, loadedCategoryId)
             }
             startActivity(intent)
         }

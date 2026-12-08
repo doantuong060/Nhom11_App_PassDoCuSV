@@ -1,327 +1,132 @@
 package vn.edu.ute.apppasscsinhvin_nhom11.data
 
+import android.content.Context
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DatabaseSeeder
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SessionManager
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.UniTradeDatabase
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.CampusEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.CampusHubEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.CategoryEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.ComboItemEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.ListingEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.NotificationEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.PriceTrackingEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.SupportTicketEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.TransactionEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.UserEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.model.Product
-import java.text.Normalizer
-import java.util.regex.Pattern
+import vn.edu.ute.apppasscsinhvin_nhom11.model.toProduct
+
+data class ListingDetailBundle(
+    val listing: ListingEntity,
+    val seller: UserEntity?,
+    val comboItems: List<ComboItemEntity>,
+    val relatedProducts: List<Product>,
+    val isFavorite: Boolean,
+    val activeTracking: PriceTrackingEntity?
+)
+
+data class ComboDraftInput(
+    val id: String? = null,
+    var title: String = "",
+    var categoryName: String = "Tài liệu + Đồ dùng",
+    var categoryId: String = "books",
+    var items: MutableList<ComboItemEntity> = mutableListOf(),
+    var comboPrice: Long = 220000L,
+    var estimatedRetailPrice: Long = 350000L,
+    var description: String = "",
+    var meetingSpots: List<String> = listOf("Căng tin KTX", "Thư viện trung tâm")
+)
 
 object ProductRepository {
 
-    fun normalize(s: String): String {
-        val nfd = Normalizer.normalize(s, Normalizer.Form.NFD)
-        return Pattern.compile("\\p{InCombiningDiacriticalMarks}+")
-            .matcher(nfd)
-            .replaceAll("")
-            .replace('đ', 'd')
-            .replace('Đ', 'D')
-            .lowercase()
-            .trim()
+    var currentComboDraft = ComboDraftInput()
+
+    fun normalize(s: String): String = SecurityUtils.normalizeText(s)
+
+    private suspend fun db(context: Context): UniTradeDatabase {
+        val database = UniTradeDatabase.getInstance(context)
+        DatabaseSeeder.ensureSeeded(context, database)
+        return database
     }
 
-    private val masterProducts: List<Product> = listOf(
-        // === NHÓM 1: MÁY TÍNH CASIO FX-580 & MÁY TÍNH BỎ TÚI ===
-        Product(
-            id = "casio1",
-            title = "Máy tính Casio fx-580VN X chính hãng Bitex",
-            price = 380000,
-            originalPrice = 650000,
-            discountPercent = 42,
-            condition = "Tốt",
-            isVerifiedSeller = true,
-            location = "KTX Khu A",
-            timeAgo = "10p trước",
-            imageResId = R.drawable.img_detail_rel_2
-        ),
-        Product(
-            id = "casio2",
-            title = "Máy tính Casio fx-580VN X ClassWiz",
-            price = 350000,
-            originalPrice = 650000,
-            discountPercent = 46,
-            condition = "Tốt",
-            isVerifiedSeller = true,
-            location = "KTX Khu A",
-            timeAgo = "30p trước",
-            imageResId = R.drawable.img_detail_rel_2
-        ),
-        Product(
-            id = "casio3",
-            title = "Máy tính Casio fx-580VN X màu hồng pastel",
-            price = 420000,
-            originalPrice = 680000,
-            discountPercent = 38,
-            condition = "Tốt",
-            isVerifiedSeller = true,
-            location = "Sảnh KTX Khu A",
-            timeAgo = "1h trước",
-            imageResId = R.drawable.img_detail_rel_2
-        ),
-        Product(
-            id = "casio4",
-            title = "Máy tính Casio fx 580 VNX còn bảo hành Bitex",
-            price = 390000,
-            originalPrice = 670000,
-            discountPercent = 41,
-            condition = "Tốt",
-            isVerifiedSeller = true,
-            location = "Giảng đường Khu B",
-            timeAgo = "2h trước",
-            imageResId = R.drawable.img_detail_rel_2
-        ),
-        Product(
-            id = "casio5",
-            title = "Máy tính Casio fx-580VN X tặng kèm bao da",
-            price = 370000,
-            originalPrice = 650000,
-            discountPercent = 43,
-            condition = "Như mới",
-            isVerifiedSeller = true,
-            location = "Thư viện trung tâm",
-            timeAgo = "3h trước",
-            imageResId = R.drawable.img_detail_rel_2
-        ),
-        Product(
-            id = "casio6",
-            title = "Máy tính Casio fx-570VN Plus 2nd Edition",
-            price = 180000,
-            originalPrice = 450000,
-            discountPercent = 60,
-            condition = "Khá",
-            isVerifiedSeller = false,
-            location = "KTX Khu A",
-            timeAgo = "Hôm qua",
-            imageResId = R.drawable.img_detail_rel_2
-        ),
+    suspend fun getCampuses(context: Context): List<CampusEntity> = withContext(Dispatchers.IO) {
+        db(context).catalogDao().getAllCampuses()
+    }
 
-        // === NHÓM 2: GIÁO TRÌNH C++ & LẬP TRÌNH ===
-        Product(
-            id = "cpp1",
-            title = "Giáo trình C++ & Lập trình hướng đối tượng",
-            price = 65000,
-            originalPrice = 120000,
-            discountPercent = 46,
-            condition = "Như mới",
-            isVerifiedSeller = true,
-            location = "KTX Khu A",
-            timeAgo = "15p trước",
-            imageResId = R.drawable.img_search_res_1
-        ),
-        Product(
-            id = "cpp2",
-            title = "Giáo trình C++ nâng cao ĐH Bách Khoa",
-            price = 50000,
-            condition = "Tốt",
-            isVerifiedSeller = true,
-            location = "Sảnh KTX Khu A",
-            timeAgo = "1h trước",
-            imageResId = R.drawable.img_search_res_2
-        ),
-        Product(
-            id = "cpp3",
-            title = "Sách bài tập & giáo trình C++ cơ bản",
-            price = 0,
-            isFree = true,
-            condition = "Tốt",
-            isVerifiedSeller = false,
-            location = "KTX Khu A",
-            timeAgo = "Hôm nay",
-            imageResId = R.drawable.img_search_res_3
-        ),
-        Product(
-            id = "cpp4",
-            title = "Giáo trình C++ thầy Trần Đan Thư",
-            price = 80000,
-            condition = "Tốt",
-            isVerifiedSeller = true,
-            location = "Thư viện KTX",
-            timeAgo = "3h trước",
-            imageResId = R.drawable.img_search_res_4
-        ),
-        Product(
-            id = "cpp5",
-            title = "Combo Đề cương & Giáo trình C++",
-            price = 55000,
-            condition = "Khá",
-            isVerifiedSeller = true,
-            location = "KTX Khu A",
-            timeAgo = "Hôm qua",
-            imageResId = R.drawable.img_search_res_5
-        ),
-        Product(
-            id = "cpp6",
-            title = "Giáo trình C++ Primer Plus (Tiếng Việt)",
-            price = 110000,
-            condition = "Tốt",
-            isVerifiedSeller = true,
-            location = "Sảnh KTX Khu A",
-            timeAgo = "2 ngày trước",
-            imageResId = R.drawable.img_search_res_6
-        ),
+    suspend fun getHubsForCampus(context: Context, campusId: String): List<CampusHubEntity> =
+        withContext(Dispatchers.IO) {
+            val database = db(context)
+            val hubs = if (campusId == "campus_all") {
+                listOf(
+                    CampusHubEntity("hub_all", "campus_all", "Tất cả điểm hẹn", "", 0)
+                ) + database.catalogDao().getAllHubs().filter { it.id != "hub_all" }.take(6)
+            } else {
+                listOf(
+                    CampusHubEntity("hub_all", campusId, "Tất cả điểm hẹn", "", 0)
+                ) + database.catalogDao().getHubsByCampus(campusId)
+            }
+            hubs
+        }
 
-        // === NHÓM 3: SÁCH & GIÁO TRÌNH ĐẠI CƯƠNG KHÁC ===
-        Product(
-            id = "p1",
-            title = "Giáo trình Giải tích 1 & 2 ĐHBK",
-            price = 100000,
-            originalPrice = 180000,
-            discountPercent = 44,
-            condition = "Tốt",
-            isVerifiedSeller = true,
-            location = "Thư viện ĐH Bách khoa",
-            timeAgo = "2h trước",
-            imageResId = R.drawable.img_product_giai_tich
-        ),
-        Product(
-            id = "p3",
-            title = "Bộ tài liệu Ôn thi Triết & Đề cương",
-            price = 0,
-            condition = "Khá",
-            isVerifiedSeller = false,
-            isFree = true,
-            location = "Cổng KTX",
-            timeAgo = "30p trước",
-            imageResId = R.drawable.img_product_tai_lieu_triet
-        ),
-        Product(
-            id = "p8",
-            title = "Giáo trình Cấu trúc dữ liệu & Giải thuật",
-            price = 55000,
-            originalPrice = 110000,
-            discountPercent = 50,
-            condition = "Như mới",
-            isVerifiedSeller = true,
-            location = "Giảng đường Khu B",
-            timeAgo = "4h trước",
-            imageResId = R.drawable.img_search_res_4
-        ),
-        Product(
-            id = "p10",
-            title = "Giáo trình Đại số tuyến tính",
-            price = 45000,
-            originalPrice = 90000,
-            discountPercent = 50,
-            condition = "Tốt",
-            isVerifiedSeller = true,
-            location = "KTX Khu A",
-            timeAgo = "6h trước",
-            imageResId = R.drawable.img_detail_rel_1
-        ),
-        Product(
-            id = "p11",
-            title = "Vở bài tập Vật lý đại cương 1",
-            price = 0,
-            condition = "Khá",
-            isVerifiedSeller = false,
-            isFree = true,
-            location = "Cổng KTX",
-            timeAgo = "7h trước",
-            imageResId = R.drawable.img_detail_rel_3
-        ),
-        Product(
-            id = "p12",
-            title = "Combo Đề thi & Đáp án Giải tích",
-            price = 30000,
-            originalPrice = 60000,
-            discountPercent = 50,
-            condition = "Tốt",
-            isVerifiedSeller = true,
-            location = "KTX Khu A",
-            timeAgo = "8h trước",
-            imageResId = R.drawable.img_detail_rel_4
-        ),
+    suspend fun getCategories(context: Context): List<CategoryEntity> = withContext(Dispatchers.IO) {
+        db(context).catalogDao().getAllCategories()
+    }
 
-        // === NHÓM 4: ĐỒ DÙNG HỌC TẬP & KỸ THUẬT ===
-        Product(
-            id = "p7",
-            title = "Bộ dụng cụ vẽ Kỹ thuật & Thước chữ T",
-            price = 75000,
-            originalPrice = 130000,
-            discountPercent = 42,
-            condition = "Tốt",
-            isVerifiedSeller = true,
-            location = "KTX Khu A",
-            timeAgo = "3h trước",
-            imageResId = R.drawable.img_product_dung_cu_ve
-        ),
-        Product(
-            id = "p5",
-            title = "Bàn học gấp gọn sinh viên",
-            price = 220000,
-            condition = "Như mới",
-            isVerifiedSeller = true,
-            location = "Sảnh KTX Khu A",
-            timeAgo = "Hôm nay",
-            imageResId = R.drawable.img_product_ban_hoc_gap
-        ),
-        Product(
-            id = "p14",
-            title = "Đèn học LED chống cận cắm USB",
-            price = 85000,
-            originalPrice = 160000,
-            discountPercent = 47,
-            condition = "Tốt",
-            isVerifiedSeller = false,
-            location = "KTX Khu A",
-            timeAgo = "Hôm qua",
-            imageResId = R.drawable.img_combo_lamp
-        ),
+    suspend fun getActiveProductsFromDb(context: Context): List<Product> = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val userId = SessionManager.getCurrentUserId(context)
+        val favIds = database.catalogDao().getFavoriteListingIds(userId).toSet()
+        database.catalogDao().getAllActiveListings().map { entity ->
+            val seller = database.userDao().getUserById(entity.sellerId)
+            entity.toProduct(
+                context = context,
+                isVerifiedSeller = seller?.verificationStatus == "VERIFIED",
+                isFavorite = entity.id in favIds
+            )
+        }
+    }
 
-        // === NHÓM 5: GIA DỤNG KTX & THIẾT BỊ ===
-        Product(
-            id = "p2",
-            title = "Bình giữ nhiệt Lock&Lock 500ml Inox",
-            price = 80000,
-            originalPrice = 150000,
-            discountPercent = 47,
-            condition = "Tốt",
-            isVerifiedSeller = true,
-            location = "KTX Khu A",
-            timeAgo = "1h trước",
-            imageResId = R.drawable.img_product_binh_giu_nhiet
-        ),
-        Product(
-            id = "p4",
-            title = "Nồi cơm điện mini 1L Lock&Lock",
-            price = 180000,
-            originalPrice = 350000,
-            discountPercent = 48,
-            condition = "Tốt",
-            isVerifiedSeller = true,
-            location = "KTX Khu A",
-            timeAgo = "Hôm qua",
-            imageResId = R.drawable.img_product_noi_com_dien
-        ),
-        Product(
-            id = "p6",
-            title = "Tai nghe Type-C chống ồn nhẹ",
-            price = 60000,
-            condition = "Tốt",
-            isVerifiedSeller = false,
-            location = "KTX Khu A",
-            timeAgo = "Hôm qua",
-            imageResId = R.drawable.img_product_tai_nghe
-        ),
-        Product(
-            id = "p16",
-            title = "Áo khoác đồng phục trường ĐHBK size L",
-            price = 90000,
-            originalPrice = 180000,
-            discountPercent = 50,
-            condition = "Tốt",
-            isVerifiedSeller = true,
-            location = "Giảng đường Khu B",
-            timeAgo = "2 ngày trước",
-            imageResId = R.drawable.img_search_res_6
-        )
-    )
+    suspend fun getSellerActiveProducts(context: Context, sellerId: String): List<Product> =
+        withContext(Dispatchers.IO) {
+            val database = db(context)
+            val userId = SessionManager.getCurrentUserId(context)
+            val favIds = database.catalogDao().getFavoriteListingIds(userId).toSet()
+            val seller = database.userDao().getUserById(sellerId)
+            val isVerified = seller?.verificationStatus == "VERIFIED"
+            database.catalogDao().getListingsBySellerAndStatus(sellerId, "ACTIVE").map { entity ->
+                entity.toProduct(context, isVerifiedSeller = isVerified, isFavorite = entity.id in favIds)
+            }
+        }
 
-    fun getAllProducts(): List<Product> = masterProducts
-
-    fun searchProducts(
-        query: String?,
+    suspend fun searchProductsFromDb(
+        context: Context,
+        query: String? = null,
         priceRange: String? = null,
         condition: String? = null,
         campus: String? = null,
+        categoryId: String? = null,
+        hubName: String? = null,
+        verifiedOnly: Boolean = false,
+        sortOption: String = "Phù hợp nhất"
+    ): List<Product> = withContext(Dispatchers.IO) {
+        val all = getActiveProductsFromDb(context)
+        filterProductList(all, query, priceRange, condition, campus, categoryId, hubName, verifiedOnly, sortOption)
+    }
+
+    fun filterProductList(
+        source: List<Product>,
+        query: String? = null,
+        priceRange: String? = null,
+        condition: String? = null,
+        campus: String? = null,
+        categoryId: String? = null,
+        hubName: String? = null,
         verifiedOnly: Boolean = false,
         sortOption: String = "Phù hợp nhất"
     ): List<Product> {
@@ -332,21 +137,24 @@ object ProductRepository {
             emptyList()
         }
 
-        val filtered = masterProducts.filter { product ->
+        val filtered = source.filter { product ->
             val normTitle = normalize(product.title)
             val normLoc = normalize(product.location)
 
-            // 1. Text Query Matching
             val matchesQuery = if (queryTokens.isEmpty()) {
                 true
             } else {
-                queryTokens.all { token ->
-                    normTitle.contains(token) || normLoc.contains(token)
-                }
+                queryTokens.all { token -> normTitle.contains(token) || normLoc.contains(token) }
             }
             if (!matchesQuery) return@filter false
 
-            // 2. Price Filter
+            val matchesCategory = categoryId.isNullOrBlank() || categoryId == "all" || product.categoryId == categoryId
+            if (!matchesCategory) return@filter false
+
+            val matchesHub = hubName.isNullOrBlank() || hubName.contains("Tất cả", true) ||
+                normLoc.contains(normalize(hubName))
+            if (!matchesHub) return@filter false
+
             val matchesPrice = when {
                 priceRange == null || priceRange.contains("Mọi", true) || priceRange.contains("Tất cả", true) -> true
                 priceRange.contains("0đ", true) || priceRange.contains("Tặng", true) -> product.isFree || product.price == 0L
@@ -358,35 +166,33 @@ object ProductRepository {
             }
             if (!matchesPrice) return@filter false
 
-            // 3. Condition Filter
             val matchesCondition = when {
                 condition == null || condition.contains("Tất cả", true) -> true
                 condition.contains("Như mới", true) -> product.condition.contains("Như mới", true) || product.condition.contains("mới 9", true)
-                condition.contains("Tốt", true) -> product.condition.contains("Tốt", true) || product.condition.contains("Như mới", true)
-                condition.contains("Khá", true) -> true // Khá or better
+                condition.contains("Tốt", true) -> product.condition.contains("Tốt", true) || product.condition.contains("Như mới", true) || product.condition.contains("mới 9", true)
+                condition.contains("Khá", true) -> true
                 else -> product.condition.contains(condition, true)
             }
             if (!matchesCondition) return@filter false
 
-            // 4. Campus / Location Filter
             val matchesCampus = when {
                 campus == null || campus.contains("Tất cả", true) -> true
+                campus.contains("Bách khoa", true) -> product.campusId == "campus_bk" || normLoc.contains("bach khoa")
                 campus.contains("Khu A", true) -> normLoc.contains("khu a") || (normLoc.contains("ktx") && !normLoc.contains("khu b"))
                 campus.contains("Khu B", true) -> normLoc.contains("khu b") || normLoc.contains("giang duong")
                 campus.contains("Thư viện", true) -> normLoc.contains("thu vien")
-                else -> normLoc.contains(normalize(campus))
+                campus.contains("Sư phạm", true) || campus.contains("UTE", true) -> product.campusId == "campus_ute" || normLoc.contains("ute")
+                campus.contains("VKU", true) -> product.campusId == "campus_vku" || normLoc.contains("vku")
+                campus.contains("Kinh tế", true) || campus.contains("DUE", true) -> product.campusId == "campus_due" || normLoc.contains("due")
+                else -> product.campusId == campus || normLoc.contains(normalize(campus))
             }
             if (!matchesCampus) return@filter false
 
-            // 5. Verified Seller Filter
-            if (verifiedOnly && !product.isVerifiedSeller) {
-                return@filter false
-            }
+            if (verifiedOnly && !product.isVerifiedSeller) return@filter false
 
             true
         }
 
-        // 6. Sorting
         return when {
             sortOption.contains("thấp đến cao", true) -> filtered.sortedBy { it.price }
             sortOption.contains("cao đến thấp", true) -> filtered.sortedByDescending { it.price }
@@ -394,4 +200,368 @@ object ProductRepository {
             else -> filtered
         }
     }
+
+    suspend fun getListingById(context: Context, listingId: String): ListingEntity? =
+        withContext(Dispatchers.IO) {
+            db(context).catalogDao().getListingById(listingId)
+        }
+
+    suspend fun getListingDetail(
+        context: Context,
+        listingId: String?,
+        titleFallback: String?
+    ): ListingDetailBundle? = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val userId = SessionManager.getCurrentUserId(context)
+
+        val listing = when {
+            !listingId.isNullOrBlank() -> database.catalogDao().getListingById(listingId)
+            else -> null
+        } ?: titleFallback?.takeIf { it.isNotBlank() }?.let {
+            database.catalogDao().getListingByTitle(it)
+                ?: database.catalogDao().getAllActiveListings().firstOrNull { l ->
+                    l.title.contains(it, ignoreCase = true) || it.contains(l.title, ignoreCase = true)
+                }
+        } ?: database.catalogDao().getAllActiveListings().firstOrNull()
+            ?: return@withContext null
+
+        database.catalogDao().incrementViewCount(listing.id)
+        val seller = database.userDao().getUserById(listing.sellerId)
+        val comboItems = if (listing.listingType == "COMBO") {
+            database.catalogDao().getComboItems(listing.id)
+        } else {
+            emptyList()
+        }
+        val favIds = database.catalogDao().getFavoriteListingIds(userId).toSet()
+        val related = database.catalogDao().getAllActiveListings()
+            .filter { it.id != listing.id }
+            .sortedByDescending { it.categoryId == listing.categoryId }
+            .take(8)
+            .map {
+                val relSeller = database.userDao().getUserById(it.sellerId)
+                it.toProduct(context, relSeller?.verificationStatus == "VERIFIED", it.id in favIds)
+            }
+        val tracking = database.catalogDao().getActiveTracking(userId, listing.id)
+
+        ListingDetailBundle(
+            listing = listing.copy(viewCount = listing.viewCount + 1),
+            seller = seller,
+            comboItems = comboItems,
+            relatedProducts = related,
+            isFavorite = listing.id in favIds,
+            activeTracking = tracking
+        )
+    }
+
+    suspend fun createSingleListing(
+        context: Context,
+        title: String,
+        categoryId: String,
+        condition: String,
+        price: Long,
+        isFree: Boolean,
+        hubName: String,
+        description: String,
+        imageResId: Int,
+        imageUri: String? = null
+    ): ListingEntity = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val user = database.userDao().getUserById(SessionManager.getCurrentUserId(context))
+        val sellerId = user?.id ?: DatabaseSeeder.DEFAULT_USER_ID
+        val isVerified = user?.verificationStatus == "VERIFIED"
+        val now = System.currentTimeMillis()
+        val id = "post_${now}"
+        val resName = DrawableResolver.resolveResourceName(context, imageResId)
+        val status = if (isVerified) "ACTIVE" else "PENDING"
+        val campusId = when {
+            hubName.contains("KTX", true) -> "campus_ktx"
+            hubName.contains("UTE", true) -> "campus_ute"
+            hubName.contains("VKU", true) -> "campus_vku"
+            hubName.contains("DUE", true) -> "campus_due"
+            else -> user?.campusId ?: "campus_bk"
+        }
+
+        val entity = ListingEntity(
+            id = id,
+            sellerId = sellerId,
+            categoryId = categoryId,
+            campusId = campusId,
+            hubName = hubName,
+            listingType = "SINGLE",
+            title = title.trim(),
+            normalizedTitle = normalize(title),
+            description = description.trim().ifBlank { "$title tình trạng $condition, giao dịch tại $hubName." },
+            condition = condition,
+            price = if (isFree) 0L else price,
+            originalPrice = if (!isFree && price > 0) (price * 1.6).toLong() else null,
+            discountPercent = if (!isFree && price > 0) 38 else null,
+            isFree = isFree || price == 0L,
+            status = status,
+            primaryImageResName = resName,
+            primaryImageUri = imageUri,
+            galleryImagesCsv = resName,
+            createdAt = now,
+            timeAgoLabel = "Vừa đăng"
+        )
+        database.catalogDao().insertListing(entity)
+
+        database.engagementDao().insertNotification(
+            NotificationEntity(
+                id = "noti_post_${now}",
+                userId = sellerId,
+                category = "LISTING",
+                type = if (status == "ACTIVE") "MODERATION_APPROVED" else "MODERATION_REVISION",
+                tagLabel = if (status == "ACTIVE") "Đã lên sàn" else "Đang kiểm duyệt",
+                title = if (status == "ACTIVE") "Tin đăng đã lên sàn Campus" else "Tin đăng đang chờ duyệt",
+                body = "Tin \"${entity.title}\" của bạn đã được ghi nhận vào hệ thống UniTrade.",
+                refType = "LISTING",
+                refId = entity.id,
+                extraMeta = if (status == "ACTIVE") "Đang mở bán" else "Chờ duyệt",
+                isRead = false,
+                timeBucket = "HÔM NAY",
+                timeLabel = "Vừa xong"
+            )
+        )
+        entity
+    }
+
+    suspend fun getMyListings(context: Context, statusTab: String? = null, searchQuery: String = ""): List<ListingEntity> =
+        withContext(Dispatchers.IO) {
+            val database = db(context)
+            val userId = SessionManager.getCurrentUserId(context)
+            val all = database.catalogDao().getListingsBySeller(userId)
+            val normQ = normalize(searchQuery)
+            all.filter { item ->
+                val matchesStatus = statusTab.isNullOrBlank() || statusTab == "ALL" || item.status == statusTab
+                val matchesQuery = normQ.isEmpty() || item.normalizedTitle.contains(normQ)
+                matchesStatus && matchesQuery
+            }
+        }
+
+    suspend fun updateListing(
+        context: Context,
+        listingId: String,
+        title: String,
+        categoryId: String,
+        condition: String,
+        price: Long,
+        description: String,
+        meetingSpotsCsv: String,
+        availableTimesCsv: String,
+        asDraft: Boolean
+    ): ListingEntity? = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val existing = database.catalogDao().getListingById(listingId) ?: return@withContext null
+        val updated = existing.copy(
+            title = title.trim(),
+            normalizedTitle = normalize(title),
+            categoryId = categoryId,
+            condition = condition,
+            price = price,
+            isFree = price == 0L,
+            description = description.trim(),
+            meetingSpotsCsv = meetingSpotsCsv,
+            availableTimesCsv = availableTimesCsv,
+            status = if (asDraft) "DRAFT" else "ACTIVE",
+            revisionNote = if (asDraft) existing.revisionNote else null,
+            timeAgoLabel = "Vừa cập nhật"
+        )
+        database.catalogDao().updateListing(updated)
+        updated
+    }
+
+    suspend fun markListingCompleted(
+        context: Context,
+        listingId: String,
+        partnerId: String?,
+        partnerName: String,
+        soldOutsideApp: Boolean,
+        isGiveAway: Boolean = false
+    ): TransactionEntity? = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val listing = database.catalogDao().getListingById(listingId) ?: return@withContext null
+        val newStatus = if (isGiveAway || listing.isFree) "GIVEN" else "SOLD"
+        database.catalogDao().updateListingStatus(listingId, newStatus, null)
+        val tx = TransactionEntity(
+            id = "tx_${System.currentTimeMillis()}",
+            listingId = listingId,
+            listingTitle = listing.title,
+            priceText = if (listing.isFree || listing.price == 0L) "Miễn phí 0đ" else SecurityUtils.formatVndCompact(listing.price),
+            priceAmount = listing.price,
+            sellerId = listing.sellerId,
+            buyerId = if (soldOutsideApp) null else partnerId,
+            partnerName = partnerName,
+            location = listing.hubName,
+            soldOutsideApp = soldOutsideApp,
+            completedAt = System.currentTimeMillis()
+        )
+        database.engagementDao().insertTransaction(tx)
+        database.userDao().incrementTradedStats(listing.sellerId, 1.8)
+        tx
+    }
+
+    suspend fun repostListing(context: Context, listingId: String) = withContext(Dispatchers.IO) {
+        val database = db(context)
+        database.catalogDao().updateListingStatus(listingId, "ACTIVE", null)
+    }
+
+    suspend fun deleteListing(context: Context, listingId: String) = withContext(Dispatchers.IO) {
+        db(context).catalogDao().deleteListing(listingId)
+    }
+
+    suspend fun submitListingAppeal(context: Context, listingId: String, appealReason: String) =
+        withContext(Dispatchers.IO) {
+            val database = db(context)
+            database.engagementDao().insertSupportTicket(
+                SupportTicketEntity(
+                    id = "appeal_${System.currentTimeMillis()}",
+                    userId = SessionManager.getCurrentUserId(context),
+                    type = "LISTING_APPEAL",
+                    refId = listingId,
+                    message = appealReason.trim()
+                )
+            )
+            database.catalogDao().updateListingStatus(listingId, "PENDING", "Đang xem xét khiếu nại: $appealReason")
+        }
+
+    // ==================== COMBOS ====================
+
+    suspend fun submitComboDraft(context: Context, draft: ComboDraftInput, asDraft: Boolean = false): ListingEntity =
+        withContext(Dispatchers.IO) {
+            val database = db(context)
+            val user = database.userDao().getUserById(SessionManager.getCurrentUserId(context))
+            val sellerId = user?.id ?: DatabaseSeeder.DEFAULT_USER_ID
+            val now = System.currentTimeMillis()
+            val id = draft.id ?: "combo_${now}"
+            val retail = if (draft.estimatedRetailPrice > draft.comboPrice) draft.estimatedRetailPrice else (draft.comboPrice * 1.4).toLong()
+            val discount = if (retail > 0) (((retail - draft.comboPrice) * 100) / retail).toInt().coerceIn(5, 90) else 30
+            val firstImage = draft.items.firstOrNull()?.imageResName ?: "img_combo_preview_hero"
+            val status = if (asDraft) "DRAFT" else "PENDING"
+
+            val entity = ListingEntity(
+                id = id,
+                sellerId = sellerId,
+                categoryId = draft.categoryId,
+                campusId = user?.campusId ?: "campus_ktx",
+                hubName = draft.meetingSpots.firstOrNull() ?: "Sảnh KTX Khu A",
+                listingType = "COMBO",
+                title = draft.title.trim().ifBlank { "Combo ${draft.items.size} món sinh viên" },
+                normalizedTitle = normalize(draft.title.ifBlank { "Combo sinh viên" }),
+                description = draft.description.trim().ifBlank { "Trọn bộ ${draft.items.size} món tiết kiệm cho sinh viên." },
+                condition = "Tốt",
+                price = draft.comboPrice,
+                originalPrice = retail,
+                discountPercent = discount,
+                isFree = false,
+                status = status,
+                meetingSpotsCsv = draft.meetingSpots.joinToString(","),
+                primaryImageResName = firstImage,
+                galleryImagesCsv = draft.items.joinToString(",") { it.imageResName },
+                createdAt = now,
+                timeAgoLabel = "Vừa tạo"
+            )
+            database.catalogDao().insertListing(entity)
+            database.catalogDao().deleteComboItems(id)
+            val boundItems = draft.items.mapIndexed { idx, item ->
+                item.copy(id = 0, comboListingId = id, sortOrder = idx)
+            }
+            database.catalogDao().insertComboItems(boundItems)
+
+            if (!asDraft) {
+                database.engagementDao().insertNotification(
+                    NotificationEntity(
+                        id = "noti_combo_${now}",
+                        userId = sellerId,
+                        category = "LISTING",
+                        type = "MODERATION_REVISION",
+                        tagLabel = "Combo chờ duyệt",
+                        title = "Đã gửi combo \"${entity.title}\"",
+                        body = "Combo gồm ${boundItems.size} món đang chờ BQT kiểm duyệt trước khi hiển thị.",
+                        refType = "LISTING",
+                        refId = id,
+                        isRead = false,
+                        timeBucket = "HÔM NAY",
+                        timeLabel = "Vừa xong"
+                    )
+                )
+            }
+            entity
+        }
+
+    suspend fun getMyCombos(context: Context): List<Pair<ListingEntity, List<ComboItemEntity>>> =
+        withContext(Dispatchers.IO) {
+            val database = db(context)
+            val userId = SessionManager.getCurrentUserId(context)
+            val combos = database.catalogDao().getListingsBySellerAndType(userId, "COMBO")
+            combos.map { it to database.catalogDao().getComboItems(it.id) }
+        }
+
+    suspend fun getComboItems(context: Context, comboId: String): List<ComboItemEntity> =
+        withContext(Dispatchers.IO) {
+            db(context).catalogDao().getComboItems(comboId)
+        }
+
+    suspend fun relistCombo(context: Context, originalComboId: String): ListingEntity? =
+        withContext(Dispatchers.IO) {
+            val database = db(context)
+            val orig = database.catalogDao().getListingById(originalComboId) ?: return@withContext null
+            val items = database.catalogDao().getComboItems(originalComboId)
+            val now = System.currentTimeMillis()
+            val copy = orig.copy(
+                id = "combo_re_${now}",
+                status = "ACTIVE",
+                viewCount = 0,
+                saveCount = 0,
+                revisionNote = null,
+                createdAt = now,
+                timeAgoLabel = "Vừa đăng lại"
+            )
+            database.catalogDao().insertListing(copy)
+            database.catalogDao().insertComboItems(items.mapIndexed { i, it ->
+                it.copy(id = 0, comboListingId = copy.id, sortOrder = i)
+            })
+            copy
+        }
+
+    // ==================== PRICE TRACKING ====================
+
+    suspend fun startPriceTracking(
+        context: Context,
+        listingId: String,
+        notifyPriceDrop: Boolean,
+        notifyBelowPrice: Boolean,
+        targetPrice: Long,
+        notifyCheaperSimilar: Boolean,
+        durationDays: Int
+    ): Int = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val userId = SessionManager.getCurrentUserId(context)
+        val now = System.currentTimeMillis()
+        database.catalogDao().cancelPriceTracking(userId, listingId)
+        database.catalogDao().upsertPriceTracking(
+            PriceTrackingEntity(
+                id = "trk_${now}",
+                userId = userId,
+                listingId = listingId,
+                notifyPriceDrop = notifyPriceDrop,
+                notifyBelowPrice = notifyBelowPrice,
+                targetPrice = targetPrice,
+                notifyCheaperSimilar = notifyCheaperSimilar,
+                durationDays = durationDays,
+                status = "ACTIVE",
+                createdAt = now,
+                expiresAt = now + durationDays.toLong() * 86_400_000L
+            )
+        )
+        database.catalogDao().countActiveTrackings(userId)
+    }
+
+    suspend fun getActiveTrackingCount(context: Context): Int = withContext(Dispatchers.IO) {
+        db(context).catalogDao().countActiveTrackings(SessionManager.getCurrentUserId(context))
+    }
+
+    suspend fun getActiveTrackingForListing(context: Context, listingId: String): PriceTrackingEntity? =
+        withContext(Dispatchers.IO) {
+            db(context).catalogDao().getActiveTracking(SessionManager.getCurrentUserId(context), listingId)
+        }
 }

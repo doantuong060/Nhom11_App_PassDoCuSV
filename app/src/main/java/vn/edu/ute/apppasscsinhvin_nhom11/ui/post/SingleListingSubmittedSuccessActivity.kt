@@ -13,10 +13,15 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.R
-import vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.ComboAndDemandsActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
+import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.listings.MyListingsActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity
 
@@ -26,12 +31,18 @@ class SingleListingSubmittedSuccessActivity : AppCompatActivity() {
     private lateinit var btnAvatarCorner: FrameLayout
 
     private lateinit var cardPreviewListing: LinearLayout
+    private lateinit var ivProductThumb: ImageView
     private lateinit var tvProductTitle: TextView
     private lateinit var tvProductPrice: TextView
     private lateinit var tvProductLocation: TextView
 
     private lateinit var btnViewMyListings: MaterialButton
     private lateinit var btnPostAnotherListing: MaterialButton
+
+    private var productId: String = ""
+    private var numericPrice: Long = 0L
+    private var sellerDisplayName: String = "Lê Minh Anh"
+    private var sellerUniversity: String = "Đại học Bách khoa – ĐH Đà Nẵng"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,6 +65,7 @@ class SingleListingSubmittedSuccessActivity : AppCompatActivity() {
         btnAvatarCorner = findViewById(R.id.btnAvatarCorner)
 
         cardPreviewListing = findViewById(R.id.cardPreviewListing)
+        ivProductThumb = findViewById(R.id.ivProductThumb)
         tvProductTitle = findViewById(R.id.tvProductTitle)
         tvProductPrice = findViewById(R.id.tvProductPrice)
         tvProductLocation = findViewById(R.id.tvProductLocation)
@@ -61,14 +73,48 @@ class SingleListingSubmittedSuccessActivity : AppCompatActivity() {
         btnViewMyListings = findViewById(R.id.btnViewMyListings)
         btnPostAnotherListing = findViewById(R.id.btnPostAnotherListing)
 
-        // Nhận dữ liệu truyền từ PostProductFragment nếu có
-        val title = intent.getStringExtra("EXTRA_PRODUCT_TITLE")
-        val price = intent.getStringExtra("EXTRA_PRODUCT_PRICE")
+        productId = intent.getStringExtra("EXTRA_PRODUCT_ID").orEmpty()
+        val title = intent.getStringExtra("EXTRA_PRODUCT_TITLE") ?: intent.getStringExtra("PRODUCT_TITLE")
+        val price = intent.getStringExtra("EXTRA_PRODUCT_PRICE") ?: intent.getStringExtra("PRODUCT_PRICE")
+        val location = intent.getStringExtra("EXTRA_PRODUCT_LOCATION") ?: intent.getStringExtra("PRODUCT_LOCATION")
+
         if (!title.isNullOrBlank()) {
             tvProductTitle.text = title
         }
         if (!price.isNullOrBlank()) {
-            tvProductPrice.text = if (price == "0") "Tặng miễn phí 0đ" else "$price đ"
+            numericPrice = SecurityUtils.parseVnd(price)
+            tvProductPrice.text = if (numericPrice == 0L) "Tặng miễn phí 0đ" else SecurityUtils.formatVnd(numericPrice)
+        }
+        if (!location.isNullOrBlank()) {
+            tvProductLocation.text = location
+        }
+
+        lifecycleScope.launch {
+            val user = AuthRepository.getCurrentUser(this@SingleListingSubmittedSuccessActivity)
+            if (user != null) {
+                sellerDisplayName = user.fullName
+                sellerUniversity = user.university
+            }
+            if (productId.isNotBlank()) {
+                val listing = ProductRepository.getListingById(this@SingleListingSubmittedSuccessActivity, productId)
+                if (listing != null) {
+                    tvProductTitle.text = listing.title
+                    numericPrice = listing.price
+                    tvProductPrice.text = if (listing.isFree || listing.price == 0L) {
+                        "Tặng miễn phí 0đ"
+                    } else {
+                        SecurityUtils.formatVnd(listing.price)
+                    }
+                    tvProductLocation.text = listing.hubName
+                    DrawableResolver.bindImage(
+                        this@SingleListingSubmittedSuccessActivity,
+                        ivProductThumb,
+                        listing.primaryImageResName,
+                        listing.primaryImageUri,
+                        R.drawable.img_product_giai_tich
+                    )
+                }
+            }
         }
     }
 
@@ -80,7 +126,7 @@ class SingleListingSubmittedSuccessActivity : AppCompatActivity() {
         btnAvatarCorner.setOnClickListener {
             AlertDialog.Builder(this)
                 .setTitle("Hồ sơ người bán")
-                .setMessage("Tài khoản: Lê Minh Anh\nĐại học Bách khoa – ĐH Đà Nẵng\nTrạng thái tin đăng: Đang trong hàng đợi kiểm duyệt AI (Ước tính 10 phút).")
+                .setMessage("Tài khoản: $sellerDisplayName\n$sellerUniversity\nTrạng thái tin đăng: Đã ghi nhận vào hệ thống UniTrade.")
                 .setPositiveButton("Đã hiểu", null)
                 .show()
         }
@@ -89,9 +135,12 @@ class SingleListingSubmittedSuccessActivity : AppCompatActivity() {
         cardPreviewListing.setOnClickListener {
             Toast.makeText(this, "Mở trang xem trước chi tiết bài đăng...", Toast.LENGTH_SHORT).show()
             val intent = Intent(this, ProductDetailActivity::class.java).apply {
-                putExtra("PRODUCT_ID", 1)
-                putExtra("PRODUCT_TITLE", tvProductTitle.text.toString())
-                putExtra("PRODUCT_PRICE", tvProductPrice.text.toString())
+                if (productId.isNotBlank()) {
+                    putExtra(ProductDetailActivity.EXTRA_ID, productId)
+                }
+                putExtra(ProductDetailActivity.EXTRA_TITLE, tvProductTitle.text.toString())
+                putExtra(ProductDetailActivity.EXTRA_PRICE, numericPrice)
+                putExtra(ProductDetailActivity.EXTRA_LOCATION, tvProductLocation.text.toString())
             }
             startActivity(intent)
         }
