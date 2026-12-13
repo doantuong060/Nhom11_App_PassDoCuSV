@@ -120,15 +120,17 @@ function autoFrame(name, opts = {}) {
     f.resize(Math.max(f.width, 40), opts.h);
   }
   if (opts.shadow) {
-    f.effects = [{
-      type: 'DROP_SHADOW',
-      color: { r: 0.08, g: 0.12, b: 0.1, opacity: 0.06 },
-      offset: { x: 0, y: 2 },
-      radius: 8,
-      spread: 0,
-      visible: true,
-      blendMode: 'NORMAL',
-    }];
+    try {
+      f.effects = [{
+        type: 'DROP_SHADOW',
+        color: { r: 0.08, g: 0.12, b: 0.1, a: 0.06 },
+        offset: { x: 0, y: 2 },
+        radius: 8,
+        spread: 0,
+        visible: true,
+        blendMode: 'NORMAL',
+      }];
+    } catch (_) {}
   }
   return f;
 }
