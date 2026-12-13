@@ -84,14 +84,14 @@
                     android:layout_width="14dp"
                     android:layout_height="14dp"
                     android:layout_marginEnd="5dp"
-                    android:src="@drawable/ic_person"
+                    android:src="@drawable/ic_logout"
                     app:tint="@color/white" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
-                    android:text="Về Sinh viên"
+                    android:text="Đăng xuất"
                     android:textColor="@color/white"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -196,10 +196,11 @@
                             android:layout_marginTop="14dp"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
-                            android:text="Chuyển về tài khoản Sinh viên"
+                            android:text="Đăng xuất tài khoản Admin"
                             android:textAllCaps="false"
                             android:textColor="@color/white"
                             android:textSize="13sp"
+                            android:visibility="gone"
                             app:backgroundTint="@color/primary"
                             app:cornerRadius="10dp" />
                     </LinearLayout>

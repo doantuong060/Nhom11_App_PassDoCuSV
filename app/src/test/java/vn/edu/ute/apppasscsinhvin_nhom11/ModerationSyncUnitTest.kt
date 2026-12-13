@@ -86,7 +86,13 @@ class ModerationSyncUnitTest {
     @Test
     fun adminConstants_matchSeededAccount() {
         assertEquals("u_admin", DatabaseSeeder.ADMIN_USER_ID)
+        assertEquals("admin", DatabaseSeeder.ADMIN_USERNAME)
         assertEquals("admin@ute.udn.vn", DatabaseSeeder.ADMIN_EMAIL)
+        assertEquals("Admin@123", DatabaseSeeder.ADMIN_DEFAULT_PASSWORD)
+        assertEquals(
+            "e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7",
+            SecurityUtils.hashPassword(DatabaseSeeder.ADMIN_DEFAULT_PASSWORD)
+        )
     }
 
     @Test

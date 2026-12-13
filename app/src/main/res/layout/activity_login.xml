@@ -74,7 +74,7 @@
                 android:layout_marginTop="6dp"
                 android:includeFontPadding="false"
                 android:lineSpacingExtra="3dp"
-                android:text="Đăng nhập bằng email sinh viên để tiếp tục mua bán &amp; trao đổi trong campus"
+                android:text="Đăng nhập bằng tài khoản sinh viên hoặc quản trị viên để tiếp tục sử dụng UniTrade"
                 android:textColor="#475569"
                 android:textSize="13sp" />
 
@@ -156,12 +156,12 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <!-- EMAIL FIELD -->
+                <!-- EMAIL / TÊN ĐĂNG NHẬP FIELD -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
-                    android:text="Email"
+                    android:text="Email hoặc Tên đăng nhập"
                     android:textColor="#334155"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -187,8 +187,8 @@
                         android:layout_height="match_parent"
                         android:layout_marginStart="10dp"
                         android:background="@null"
-                        android:hint="minhanh@truong.udn.vn"
-                        android:inputType="textEmailAddress"
+                        android:hint="minhanh@truong.udn.vn hoặc admin"
+                        android:inputType="textNoSuggestions|textEmailAddress"
                         android:text="minhanh@truong.udn.vn"
                         android:textColor="#0F172A"
                         android:textColorHint="#94A3B8"
@@ -200,7 +200,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:includeFontPadding="false"
-                    android:text="ⓘ Dùng email do trường cấp để được xác minh ngay"
+                    android:text="ⓘ Sinh viên dùng email trường; Quản trị viên dùng tên đăng nhập Admin"
                     android:textColor="#64748B"
                     android:textSize="11sp" />
 
@@ -256,9 +256,11 @@
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:background="@null"
+                        android:hint="Nhập mật khẩu"
                         android:inputType="textPassword"
                         android:text="MatKhauBaoMat"
                         android:textColor="#0F172A"
+                        android:textColorHint="#94A3B8"
                         android:textSize="14sp" />
 
                     <ImageView

@@ -1,4 +1,4 @@
-﻿-- ============================================================================
+-- ============================================================================
 -- CƠ SỞ DỮ LIỆU SQL SERVER: dbPassDoCuSinhVien
 -- Dự án: Ứng dụng Trao đổi & Pass Đồ Cũ Sinh Viên (Nhóm 11)
 -- Máy chủ: .\MSSQLSERVER02 (APPLE-MEWMEW\MSSQLSERVER02)
@@ -612,6 +612,7 @@ GO
 -- ============================================================================
 DECLARE @hienTai DATETIME2 = GETDATE();
 DECLARE @matKhauMaHoa NVARCHAR(128) = N'1e7a5accdf668c8813bb210b1d64e82338a8f91a47f88b333143fa065dc2a92b';
+DECLARE @matKhauAdminMaHoa NVARCHAR(128) = N'e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7'; -- SHA-256 của Admin@123 (tài khoản đăng nhập: admin / admin@ute.udn.vn)
 
 INSERT INTO dbo.CoSoDaoTao (MaCoSo, TenCoSo, TenVietTat, DiaChi, ThuTuSapXep) VALUES
 (N'coso_tatca', N'Tất cả cơ sở (Đà Nẵng)',          N'Tất cả',         N'TP. Đà Nẵng',                        0),
@@ -660,7 +661,7 @@ INSERT INTO dbo.NguoiDung (MaNguoiDung, Email, MatKhauMaHoa, HoTen, BietDanh, Ma
 (N'nd_quoc_huy',   N'quochuy@dut.udn.vn',            @matKhauMaHoa, N'Trần Quốc Huy',     N'Quốc Huy',    N'2111223',       N'Đại học Bách khoa – ĐH Đà Nẵng',    N'coso_bk',   N'Khoa Kỹ thuật Phần mềm',   N'K66 (2022 - 2026)', N'Pass lại sách kỹ thuật và đồ KTX trước khi tốt nghiệp.',                                                N'Sảnh KTX Khu A',     N'0902777888', N'anh_dai_dien_quoc_huy',   N'Chờ duyệt',   0, 1, NULL,                    4.7, 6,  97, N'~5 phút',  12.0, 5,  N'10/2025', DATEADD(DAY, -100, @hienTai)),
 (N'nd_hoang_dat',  N'hoangdat@dut.udn.vn',           @matKhauMaHoa, N'Phạm Hoàng Đạt',    N'Hoàng Đạt',   N'2312089',       N'Đại học Bách khoa – ĐH Đà Nẵng',    N'coso_bk',   N'Khoa Điện - Điện tử',      N'K68 (2024 - 2028)', N'Sinh viên K68 năng động tại ĐH Bách Khoa.',                                                             N'Cổng chính',         N'0988999000', N'anh_dai_dien_hoang_dat',  N'Đã xác minh', 0, 1, NULL,                    4.4, 2,  92, N'~15 phút', 3.0,  1,  N'04/2026', DATEADD(DAY, -40, @hienTai)),
 (N'nd_lan_anh',    N'lananh.nguyen@hcmussh.edu.vn',  @matKhauMaHoa, N'Nguyễn Thị Lan Anh',N'Lan Anh',     N'2056789123',    N'Trường ĐH KHXH&NV (ĐHQG-HCM)',      N'coso_ktx',  N'Khoa Công nghệ Thông tin', N'K66 (2022 - 2026)', N'Sinh viên chuẩn bị xác minh tài khoản.',                                                               N'KTX Khu A',          N'0909112233', N'anh_dai_dien_lan_anh',    N'Chờ duyệt',   0, 1, NULL,                    5.0, 0,  100,N'~5 phút',  0.0,  0,  N'11/2026', DATEADD(DAY, -1, @hienTai)),
-(N'nd_quan_tri',   N'admin@ute.udn.vn',              @matKhauMaHoa, N'Lê Văn Hải',        N'Quản trị Hải',N'2415053122316', N'ĐH Sư phạm Kỹ thuật (UTE)',         N'coso_spkt', N'Công nghệ Thông tin',      N'Ban Quản Trị',      N'Quản trị viên hệ thống kiểm duyệt & xác minh thẻ sinh viên Nhóm 11.',                                   N'Văn phòng Ban Quản trị', N'0905312231', N'anh_dai_dien_quan_tri', N'Đã xác minh', 1, 1, N'levanhai@ute.udn.vn', 5.0, 10, 100,N'~2 phút',  45.0, 20, N'09/2025', DATEADD(DAY, -300, @hienTai));
+(N'nd_quan_tri',   N'admin@ute.udn.vn',              @matKhauAdminMaHoa, N'Lê Văn Hải',        N'Quản trị Hải',N'2415053122316', N'ĐH Sư phạm Kỹ thuật (UTE)',         N'coso_spkt', N'Công nghệ Thông tin',      N'Ban Quản Trị',      N'Quản trị viên hệ thống kiểm duyệt & xác minh thẻ sinh viên Nhóm 11.',                                   N'Văn phòng Ban Quản trị', N'0905312231', N'anh_dai_dien_quan_tri', N'Đã xác minh', 1, 1, N'levanhai@ute.udn.vn', 5.0, 10, 100,N'~2 phút',  45.0, 20, N'09/2025', DATEADD(DAY, -300, @hienTai));
 
 INSERT INTO dbo.PhienDangNhap (MaPhien, MaNguoiDung, TenThietBi, LoaiThietBi, ViTriTruyCap, LaThietBiHienTai, DangHoatDong, HoatDongLanCuoi) VALUES
 (N'phien_1', N'nd_minh_anh', N'Điện thoại Pixel 9 (Thiết bị này)',     N'Điện thoại',       N'Đà Nẵng • Đang hoạt động',       1, 1, @hienTai),

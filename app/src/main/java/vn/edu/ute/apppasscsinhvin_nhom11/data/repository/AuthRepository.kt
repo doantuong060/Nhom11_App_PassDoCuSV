@@ -49,10 +49,10 @@ object AuthRepository {
 
     private fun normalizeDemoEmail(email: String): String {
         val clean = email.trim()
-        return if (clean.equals("minhanh.le@dut.udn.vn", ignoreCase = true)) {
-            "minhanh@truong.udn.vn"
-        } else {
-            clean
+        return when {
+            clean.equals(DatabaseSeeder.ADMIN_USERNAME, ignoreCase = true) -> DatabaseSeeder.ADMIN_EMAIL
+            clean.equals("minhanh.le@dut.udn.vn", ignoreCase = true) -> "minhanh@truong.udn.vn"
+            else -> clean
         }
     }
 
@@ -63,9 +63,9 @@ object AuthRepository {
         rememberDevice: Boolean
     ): AuthResult = withContext(Dispatchers.IO) {
         val database = db(context)
-        val cleanEmail = normalizeDemoEmail(email)
-        val user = database.userDao().getUserByEmail(cleanEmail)
-            ?: return@withContext AuthResult.Error("Email chưa được đăng ký trên hệ thống.")
+        val cleanIdentifier = normalizeDemoEmail(email)
+        val user = database.userDao().getUserByEmailOrStudentId(cleanIdentifier)
+            ?: return@withContext AuthResult.Error("Tài khoản hoặc email chưa được đăng ký trên hệ thống.")
 
         val hashed = SecurityUtils.hashPassword(password)
         if (user.passwordHash != hashed) {

@@ -44,6 +44,10 @@ class LoginActivity : AppCompatActivity() {
 
     private var isPasswordVisible: Boolean = false
 
+    companion object {
+        const val EXTRA_AFTER_LOGOUT = "extra_after_logout"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -63,6 +67,12 @@ class LoginActivity : AppCompatActivity() {
 
     private fun checkRememberedSession() {
         cbRememberDevice.isChecked = SessionManager.isRememberDevice(this)
+        if (intent.getBooleanExtra(EXTRA_AFTER_LOGOUT, false)) {
+            edtEmail.setText("")
+            edtPassword.setText("")
+            edtEmail.requestFocus()
+            return
+        }
         lifecycleScope.launch {
             if (SessionManager.isLoggedIn(this@LoginActivity) && SessionManager.isRememberDevice(this@LoginActivity)) {
                 val user = AuthRepository.getCurrentUser(this@LoginActivity)
@@ -136,7 +146,7 @@ class LoginActivity : AppCompatActivity() {
             val password = edtPassword.text.toString().trim()
 
             if (email.isEmpty()) {
-                edtEmail.error = "Vui lòng nhập email sinh viên"
+                edtEmail.error = "Vui lòng nhập email hoặc tên đăng nhập"
                 return@setOnClickListener
             }
             if (password.isEmpty()) {
@@ -160,9 +170,14 @@ class LoginActivity : AppCompatActivity() {
                             user.bio,
                             user.preferredAddress
                         )
+                        val welcomeText = if (user.isAdmin) {
+                            "✓ Đăng nhập Quản trị viên thành công! Chào mừng ${user.fullName}."
+                        } else {
+                            "✓ Đăng nhập thành công! Chào mừng ${user.fullName} trở lại UniTrade."
+                        }
                         Toast.makeText(
                             this@LoginActivity,
-                            "✓ Đăng nhập thành công! Chào mừng ${user.fullName} trở lại UniTrade.",
+                            welcomeText,
                             Toast.LENGTH_SHORT
                         ).show()
                         val targetActivity = if (user.isAdmin) {
@@ -170,7 +185,9 @@ class LoginActivity : AppCompatActivity() {
                         } else {
                             MainActivity::class.java
                         }
-                        startActivity(Intent(this@LoginActivity, targetActivity))
+                        startActivity(Intent(this@LoginActivity, targetActivity).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        })
                         finish()
                     }
                     is AuthResult.Error -> {

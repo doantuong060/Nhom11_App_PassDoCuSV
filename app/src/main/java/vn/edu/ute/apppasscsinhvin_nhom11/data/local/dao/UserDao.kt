@@ -22,6 +22,9 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE LOWER(email) = LOWER(:email) LIMIT 1")
     suspend fun getUserByEmail(email: String): UserEntity?
 
+    @Query("SELECT * FROM users WHERE LOWER(email) = LOWER(:identifier) OR LOWER(studentId) = LOWER(:identifier) LIMIT 1")
+    suspend fun getUserByEmailOrStudentId(identifier: String): UserEntity?
+
     @Query("SELECT * FROM users WHERE LOWER(email) = LOWER(:email) OR studentId = :studentId LIMIT 1")
     suspend fun findByEmailOrStudentId(email: String, studentId: String): UserEntity?
 

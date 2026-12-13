@@ -37,13 +37,15 @@ object DatabaseSeeder {
 
     const val DEFAULT_USER_ID = "u_minhanh"
     const val ADMIN_USER_ID = "u_admin"
+    const val ADMIN_USERNAME = "admin"
     const val ADMIN_EMAIL = "admin@ute.udn.vn"
+    const val ADMIN_DEFAULT_PASSWORD = "Admin@123"
 
     private fun buildAdminUser(now: Long = System.currentTimeMillis()): UserEntity {
         return UserEntity(
             id = ADMIN_USER_ID,
             email = ADMIN_EMAIL,
-            passwordHash = SecurityUtils.hashPassword("MatKhauBaoMat"),
+            passwordHash = SecurityUtils.hashPassword(ADMIN_DEFAULT_PASSWORD),
             fullName = "Ban Quản Trị UniTrade",
             nickname = "Admin Campus",
             studentId = "ADMIN-01",
@@ -76,7 +78,15 @@ object DatabaseSeeder {
         val db = UniTradeDatabase.getInstance(context)
         val userDao = db.userDao()
         val existing = userDao.getUserById(ADMIN_USER_ID) ?: userDao.getAdminUser()
-        if (existing != null) return existing
+        if (existing != null) {
+            val legacyDefaultHash = SecurityUtils.hashPassword("MatKhauBaoMat")
+            val newDefaultHash = SecurityUtils.hashPassword(ADMIN_DEFAULT_PASSWORD)
+            if (existing.passwordHash == legacyDefaultHash) {
+                userDao.updatePassword(existing.id, newDefaultHash)
+                return existing.copy(passwordHash = newDefaultHash)
+            }
+            return existing
+        }
         val admin = buildAdminUser()
         userDao.insertUser(admin)
         return admin
@@ -88,8 +98,11 @@ object DatabaseSeeder {
             if (seededInProcess) return
             val userDao = db.userDao()
             if (userDao.getUserCount() > 0) {
-                if (userDao.getUserById(ADMIN_USER_ID) == null && userDao.getAdminUser() == null) {
+                val existingAdmin = userDao.getUserById(ADMIN_USER_ID) ?: userDao.getAdminUser()
+                if (existingAdmin == null) {
                     userDao.insertUser(buildAdminUser())
+                } else if (existingAdmin.passwordHash == SecurityUtils.hashPassword("MatKhauBaoMat")) {
+                    userDao.updatePassword(existingAdmin.id, SecurityUtils.hashPassword(ADMIN_DEFAULT_PASSWORD))
                 }
                 ensureAdminOpsSeeded(db)
                 seededInProcess = true

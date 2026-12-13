@@ -12,10 +12,8 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.AdminSystemPrefs
-import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityAdminSystemBinding
-import vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.LoginActivity
 
 /**
  * Dedicated Admin System screen managing AI Auto-Moderation policies synced with Student submission
@@ -154,21 +152,7 @@ class AdminSystemActivity : AppCompatActivity() {
         }
 
         binding.btnAdminSystemLogout.setOnClickListener {
-            AlertDialog.Builder(this)
-                .setTitle("Đăng xuất Quản trị viên")
-                .setMessage("Bạn có chắc muốn kết thúc phiên đăng nhập Admin hiện tại?")
-                .setPositiveButton("Đăng xuất") { _, _ ->
-                    lifecycleScope.launch {
-                        AuthRepository.logout(this@AdminSystemActivity)
-                        val intent = Intent(this@AdminSystemActivity, LoginActivity::class.java).apply {
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                        }
-                        startActivity(intent)
-                        finish()
-                    }
-                }
-                .setNegativeButton("Hủy", null)
-                .show()
+            AdminNavHelper.confirmAndSwitchToStudent(this)
         }
     }
 

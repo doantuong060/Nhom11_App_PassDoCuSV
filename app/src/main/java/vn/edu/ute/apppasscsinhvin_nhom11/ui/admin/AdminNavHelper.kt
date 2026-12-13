@@ -14,13 +14,13 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import vn.edu.ute.apppasscsinhvin_nhom11.MainActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.LoginActivity
 
 /**
  * Shared Admin Portal helper providing consistent 5-tab navigation, live DB overview modal,
- * and instant role switching back to the Student interface across all Admin screens.
+ * and clean Admin logout back to LoginActivity.
  */
 object AdminNavHelper {
 
@@ -79,9 +79,9 @@ object AdminNavHelper {
 
     fun confirmAndSwitchToStudent(activity: AppCompatActivity) {
         AlertDialog.Builder(activity)
-            .setTitle("Chuyển về tài khoản Sinh viên")
-            .setMessage("Quay lại giao diện Sinh viên để kiểm tra bài đăng, thông báo và trạng thái xác minh thẻ vừa cập nhật từ CSDL?")
-            .setPositiveButton("Về Sinh viên") { _, _ ->
+            .setTitle("Đăng xuất Quản trị viên")
+            .setMessage("Kết thúc phiên đăng nhập Quản trị viên và quay về màn hình Đăng nhập?")
+            .setPositiveButton("Đăng xuất") { _, _ ->
                 performSwitchBackToStudent(activity)
             }
             .setNegativeButton("Ở lại Admin", null)
@@ -90,15 +90,14 @@ object AdminNavHelper {
 
     fun performSwitchBackToStudent(activity: AppCompatActivity) {
         activity.lifecycleScope.launch {
-            val student = AuthRepository.switchBackToStudentAccount(activity)
-            val name = student?.fullName ?: "Sinh viên"
+            AuthRepository.logout(activity)
             Toast.makeText(
                 activity,
-                "✓ Đã chuyển về tài khoản Sinh viên: $name",
+                "✓ Đã đăng xuất khỏi tài khoản Quản trị viên",
                 Toast.LENGTH_SHORT
             ).show()
-            val intent = Intent(activity, MainActivity::class.java).apply {
-                putExtra("EXTRA_TARGET_TAB", R.id.nav_profile)
+            val intent = Intent(activity, LoginActivity::class.java).apply {
+                putExtra(LoginActivity.EXTRA_AFTER_LOGOUT, true)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             }
             activity.startActivity(intent)

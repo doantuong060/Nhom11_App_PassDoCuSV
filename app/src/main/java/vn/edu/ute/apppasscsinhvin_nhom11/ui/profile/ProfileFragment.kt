@@ -134,40 +134,14 @@ class ProfileFragment : Fragment() {
             startActivity(Intent(requireContext(), AccountSecurityActivity::class.java))
         }
 
-        binding.menuSwitchToAdmin.setOnClickListener {
-            androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                .setTitle("Chuyển sang tài khoản Admin")
-                .setMessage(
-                    "Chuyển phiên hiện tại sang tài khoản Ban Quản trị (admin@ute.udn.vn)?\n\n" +
-                        "• Kiểm duyệt bài đăng, combo, nhu cầu & báo cáo vi phạm\n" +
-                        "• Duyệt thẻ sinh viên & xử lý khiếu nại\n" +
-                        "• Dữ liệu đồng bộ trực tiếp qua CSDL Room"
-                )
-                .setPositiveButton("Chuyển sang Admin") { _, _ ->
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        val adminUser = AuthRepository.switchToAdminAccount(requireContext())
-                        Toast.makeText(
-                            requireContext(),
-                            "✓ Đã chuyển sang tài khoản ${adminUser.fullName}",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        val intent = Intent(
-                            requireContext(),
-                            vn.edu.ute.apppasscsinhvin_nhom11.ui.admin.AdminDashboardActivity::class.java
-                        )
-                        startActivity(intent)
-                    }
-                }
-                .setNegativeButton("Hủy", null)
-                .show()
-        }
-
         binding.menuLogout.setOnClickListener {
             viewLifecycleOwner.lifecycleScope.launch {
                 AuthRepository.logout(requireContext())
                 Toast.makeText(requireContext(), "Đã đăng xuất tài khoản thành công", Toast.LENGTH_SHORT).show()
-                val intent = Intent(requireContext(), LoginActivity::class.java)
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                val intent = Intent(requireContext(), LoginActivity::class.java).apply {
+                    putExtra(LoginActivity.EXTRA_AFTER_LOGOUT, true)
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
                 startActivity(intent)
             }
         }
@@ -233,9 +207,6 @@ class ProfileFragment : Fragment() {
             val myListings = ProductRepository.getMyListings(ctx)
             val myDemands = EngagementRepository.getMyDemands(ctx)
             val myCombos = ProductRepository.getMyCombos(ctx)
-            val adminStats = EngagementRepository.getAdminDashboardStats(ctx)
-            binding.tvSwitchAdminSubtitle.text =
-                "Đang chờ: ${adminStats.pendingSingleListings} tin · ${adminStats.pendingCombos} combo · ${adminStats.pendingVerifications} thẻ SV"
             val reviews = EngagementRepository.getMyReviews(ctx).first
 
             if (_binding == null) return@launch

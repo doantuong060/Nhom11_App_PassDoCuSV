@@ -289,8 +289,10 @@ class AccountSecurityActivity : AppCompatActivity() {
                         val res = AuthRepository.deleteAccount(this@AccountSecurityActivity, pwd)
                         res.onSuccess {
                             Toast.makeText(this@AccountSecurityActivity, "Đã xóa tài khoản khỏi hệ thống.", Toast.LENGTH_LONG).show()
-                            val intent = Intent(this@AccountSecurityActivity, LoginActivity::class.java)
-                            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            val intent = Intent(this@AccountSecurityActivity, LoginActivity::class.java).apply {
+                                putExtra(LoginActivity.EXTRA_AFTER_LOGOUT, true)
+                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            }
                             startActivity(intent)
                         }.onFailure { err ->
                             Toast.makeText(this@AccountSecurityActivity, err.message ?: "Mật khẩu không đúng", Toast.LENGTH_SHORT).show()
