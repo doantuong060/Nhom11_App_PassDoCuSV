@@ -2,7 +2,10 @@ package vn.edu.ute.apppasscsinhvin_nhom11.ui.combo
 
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -29,7 +32,7 @@ import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.ComboItemEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityCreateComboStep1Binding
-import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemComboDetailRowBinding
+import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemCreateComboEditableBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.common.MediaImagePickerHelper
 
 class CreateComboStep1Activity : AppCompatActivity() {
@@ -272,6 +275,7 @@ class CreateComboStep1Activity : AppCompatActivity() {
             } else {
                 binding.cardItem1.visibility = View.GONE
                 visibleStaticFlags[0] = false
+                renderExtraAddedCards()
                 updateItemCounts()
             }
         }
@@ -282,6 +286,7 @@ class CreateComboStep1Activity : AppCompatActivity() {
             } else {
                 binding.cardItem2.visibility = View.GONE
                 visibleStaticFlags[1] = false
+                renderExtraAddedCards()
                 updateItemCounts()
             }
         }
@@ -292,6 +297,7 @@ class CreateComboStep1Activity : AppCompatActivity() {
             } else {
                 binding.cardItem3.visibility = View.GONE
                 visibleStaticFlags[2] = false
+                renderExtraAddedCards()
                 updateItemCounts()
             }
         }
@@ -441,33 +447,86 @@ class CreateComboStep1Activity : AppCompatActivity() {
         toRemove.forEach { parent.removeView(it) }
 
         val insertIdx = parent.indexOfChild(binding.btnAddItem)
+        val staticCount = visibleStaticFlags.count { it }
         extraAddedItems.forEachIndexed { idx, item ->
-            val rowBinding = ItemComboDetailRowBinding.inflate(LayoutInflater.from(this), parent, false)
-            rowBinding.root.tag = "extra_combo_item"
-            rowBinding.tvComboItemTitle.text = item.itemTitle
-            rowBinding.tvComboItemCondition.text = item.itemCondition
-            rowBinding.tvComboItemSub.text = "Món #${4 + idx} · Bấm ảnh để đổi · Giữ để xóa"
+            val cardBinding = ItemCreateComboEditableBinding.inflate(LayoutInflater.from(this), parent, false)
+            cardBinding.root.tag = "extra_combo_item"
+            cardBinding.tvExtraItemBadge.text = "Món ${staticCount + idx + 1}"
+            cardBinding.etExtraItemTitle.setText(item.itemTitle)
+
             DrawableResolver.bindImage(
-                rowBinding.ivComboItemThumb,
+                cardBinding.ivExtraItemThumb,
                 item.imageResName,
                 item.imageUri,
                 R.drawable.img_product_giai_tich
             )
-            rowBinding.ivComboItemThumb.setOnClickListener {
-                imagePicker.showChooserDialog("Đổi ảnh: ${item.itemTitle}") { uri ->
-                    extraAddedItems[idx] = item.copy(imageUri = uri.toString())
-                    renderExtraAddedCards()
+
+            cardBinding.ivExtraItemThumb.setOnClickListener {
+                imagePicker.showChooserDialog("Đổi ảnh Món ${staticCount + idx + 1}") { uri ->
+                    val latest = extraAddedItems.getOrNull(idx) ?: return@showChooserDialog
+                    val updated = latest.copy(imageUri = uri.toString())
+                    extraAddedItems[idx] = updated
+                    DrawableResolver.bindImage(
+                        cardBinding.ivExtraItemThumb,
+                        updated.imageResName,
+                        updated.imageUri,
+                        R.drawable.img_product_giai_tich
+                    )
+                    Toast.makeText(this, "Đã cập nhật ảnh cho Món ${staticCount + idx + 1}", Toast.LENGTH_SHORT).show()
                 }
             }
-            rowBinding.root.setOnLongClickListener {
-                if (totalItemCount() > 2) {
+
+            cardBinding.etExtraItemTitle.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    if (idx in extraAddedItems.indices) {
+                        extraAddedItems[idx] = extraAddedItems[idx].copy(itemTitle = s?.toString().orEmpty())
+                    }
+                }
+                override fun afterTextChanged(s: Editable?) {}
+            })
+
+            val condViews = listOf(
+                cardBinding.tvCondLikeNew,
+                cardBinding.tvCondGood,
+                cardBinding.tvCondFair,
+                cardBinding.tvCondUsed
+            )
+            fun applyExtraConditionUi(selected: String) {
+                condViews.forEach { tv ->
+                    if (tv.text.toString().equals(selected, ignoreCase = true)) {
+                        tv.setBackgroundResource(R.drawable.bg_condition_selected)
+                        tv.setTextColor(Color.WHITE)
+                        tv.setTypeface(null, Typeface.BOLD)
+                    } else {
+                        tv.setBackgroundResource(R.drawable.bg_condition_unselected)
+                        tv.setTextColor(Color.parseColor("#334155"))
+                        tv.setTypeface(null, Typeface.NORMAL)
+                    }
+                }
+            }
+            applyExtraConditionUi(item.itemCondition)
+            condViews.forEach { tv ->
+                tv.setOnClickListener {
+                    val chosen = tv.text.toString()
+                    if (idx in extraAddedItems.indices) {
+                        extraAddedItems[idx] = extraAddedItems[idx].copy(itemCondition = chosen)
+                    }
+                    applyExtraConditionUi(chosen)
+                }
+            }
+
+            cardBinding.btnDeleteExtraItem.setOnClickListener {
+                if (totalItemCount() <= 2) {
+                    Toast.makeText(this, "⚠️ Combo phải có tối thiểu 2 món đồ!", Toast.LENGTH_SHORT).show()
+                } else if (idx in extraAddedItems.indices) {
                     extraAddedItems.removeAt(idx)
                     renderExtraAddedCards()
                     updateItemCounts()
                 }
-                true
             }
-            parent.addView(rowBinding.root, insertIdx + idx)
+
+            parent.addView(cardBinding.root, insertIdx + idx)
         }
     }
 
