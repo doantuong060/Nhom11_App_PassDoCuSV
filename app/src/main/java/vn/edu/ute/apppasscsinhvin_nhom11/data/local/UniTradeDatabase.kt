@@ -7,6 +7,9 @@ import androidx.room.RoomDatabase
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.dao.CatalogDao
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.dao.EngagementDao
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.dao.UserDao
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AdminAuditLogEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AdminModeratorEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AdminReasonTemplateEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AppointmentEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.BuyDemandEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.CampusEntity
@@ -57,9 +60,12 @@ import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.UserSessionEntity
         NotificationSettingEntity::class,
         SearchHistoryEntity::class,
         ReportEntity::class,
-        SupportTicketEntity::class
+        SupportTicketEntity::class,
+        AdminAuditLogEntity::class,
+        AdminReasonTemplateEntity::class,
+        AdminModeratorEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class UniTradeDatabase : RoomDatabase() {

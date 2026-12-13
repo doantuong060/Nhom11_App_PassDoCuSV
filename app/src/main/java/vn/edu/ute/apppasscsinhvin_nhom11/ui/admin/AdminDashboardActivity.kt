@@ -97,9 +97,7 @@ class AdminDashboardActivity : AppCompatActivity() {
         }
 
         binding.cardKpiActiveListings.setOnClickListener {
-            startActivity(Intent(this, AdminListingModerationActivity::class.java).apply {
-                putExtra(AdminNavHelper.EXTRA_INITIAL_TAB, "PENDING")
-            })
+            startActivity(Intent(this, AdminCampusAnalyticsActivity::class.java))
         }
 
         binding.cardKpiPending.setOnClickListener {

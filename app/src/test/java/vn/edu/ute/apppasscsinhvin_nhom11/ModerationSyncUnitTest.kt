@@ -9,6 +9,9 @@ import org.junit.Test
 import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DatabaseSeeder
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AdminAuditLogEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AdminModeratorEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AdminReasonTemplateEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.ListingEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AdminChartPoint
 
@@ -111,5 +114,41 @@ class ModerationSyncUnitTest {
             checkPrice = false
         )
         assertFalse(flaggedWithPriceOff)
+    }
+
+    @Test
+    fun adminExtensionEntities_preserveDefaultsAndPermissions() {
+        val audit = AdminAuditLogEntity(
+            id = "audit_t1",
+            actorName = "Admin",
+            actorRole = "SUPER_ADMIN",
+            actionType = "APPROVE_LISTING",
+            targetType = "LISTING",
+            targetId = "p_1",
+            targetTitle = "Sách",
+            detailNote = "Duyệt"
+        )
+        assertEquals("APPROVE_LISTING", audit.actionType)
+
+        val tpl = AdminReasonTemplateEntity(
+            id = "tpl_t1",
+            category = "LISTING_REVISION",
+            title = "Ảnh mờ",
+            body = "Chụp rõ hơn"
+        )
+        assertEquals("MEDIUM", tpl.severity)
+        assertEquals(0, tpl.usageCount)
+
+        val mod = AdminModeratorEntity(
+            id = "mod_t1",
+            fullName = "CTV Test",
+            email = "ctv@ute.udn.vn",
+            studentId = "241505001",
+            campusName = "ĐH SPKT",
+            roleTitle = "MOD_LISTING"
+        )
+        assertTrue(mod.canApproveListings)
+        assertFalse(mod.canEditPolicy)
+        assertTrue(mod.isActive)
     }
 }

@@ -272,7 +272,8 @@ class AdminModerationDetailActivity : AppCompatActivity() {
             val listing = currentBundle?.listing ?: return@setOnClickListener
             promptReason(
                 title = "Yêu cầu sinh viên chỉnh sửa",
-                presets = arrayOf(
+                templateCategory = "LISTING_REVISION",
+                fallbackPresets = arrayOf(
                     "Ảnh chụp sản phẩm bị mờ hoặc chưa rõ chi tiết.",
                     "Mô tả còn thiếu tình trạng sử dụng & địa điểm giao dịch.",
                     "Giá đăng chưa hợp lý, vui lòng cập nhật lại."
@@ -286,7 +287,8 @@ class AdminModerationDetailActivity : AppCompatActivity() {
             val listing = currentBundle?.listing ?: return@setOnClickListener
             promptReason(
                 title = "Gỡ bài đăng vi phạm",
-                presets = arrayOf(
+                templateCategory = "LISTING_REMOVE",
+                fallbackPresets = arrayOf(
                     "Mặt hàng vi phạm quy định Campus UniTrade.",
                     "Nghi ngờ hàng giả / kém chất lượng.",
                     "Tin spam hoặc mô tả sai sự thật."
@@ -324,26 +326,42 @@ class AdminModerationDetailActivity : AppCompatActivity() {
         }
     }
 
-    private fun promptReason(title: String, presets: Array<String>, onConfirm: (String) -> Unit) {
-        var picked = 0
-        val input = EditText(this).apply {
-            hint = "Nhập lý do chi tiết gửi sinh viên (tùy chọn)..."
-            setPadding(40, 20, 40, 20)
-        }
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(20, 8, 20, 0)
-            addView(input)
-        }
-        AlertDialog.Builder(this)
-            .setTitle(title)
-            .setSingleChoiceItems(presets, 0) { _, which -> picked = which }
-            .setView(box)
-            .setPositiveButton("Xác nhận") { _, _ ->
-                onConfirm(input.text.toString().trim().ifBlank { presets[picked] })
+    private fun promptReason(
+        title: String,
+        templateCategory: String,
+        fallbackPresets: Array<String>,
+        onConfirm: (String) -> Unit
+    ) {
+        lifecycleScope.launch {
+            val dbTemplates = EngagementRepository.getReasonTemplates(
+                this@AdminModerationDetailActivity,
+                templateCategory
+            )
+            val presets = if (dbTemplates.isNotEmpty()) {
+                dbTemplates.map { it.body }.toTypedArray()
+            } else {
+                fallbackPresets
             }
-            .setNegativeButton("Hủy", null)
-            .show()
+            var picked = 0
+            val input = EditText(this@AdminModerationDetailActivity).apply {
+                hint = "Nhập lý do chi tiết gửi sinh viên (tùy chọn)..."
+                setPadding(40, 20, 40, 20)
+            }
+            val box = LinearLayout(this@AdminModerationDetailActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(20, 8, 20, 0)
+                addView(input)
+            }
+            AlertDialog.Builder(this@AdminModerationDetailActivity)
+                .setTitle(title)
+                .setSingleChoiceItems(presets, 0) { _, which -> picked = which }
+                .setView(box)
+                .setPositiveButton("Xác nhận") { _, _ ->
+                    onConfirm(input.text.toString().trim().ifBlank { presets[picked] })
+                }
+                .setNegativeButton("Hủy", null)
+                .show()
+        }
     }
 
     private fun formatCategory(categoryId: String): String = when (categoryId) {

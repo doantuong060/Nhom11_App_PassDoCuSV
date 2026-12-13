@@ -307,3 +307,50 @@ data class SupportTicketEntity(
     val status: String = "OPEN",
     val createdAt: Long = System.currentTimeMillis()
 )
+
+@Entity(
+    tableName = "admin_audit_logs",
+    indices = [Index("actionType"), Index("createdAt")]
+)
+data class AdminAuditLogEntity(
+    @PrimaryKey val id: String,
+    val actorName: String,
+    val actorRole: String,
+    val actionType: String, // APPROVE_LISTING, REVISION_LISTING, REMOVE_LISTING, APPROVE_STUDENT, REJECT_STUDENT, RESOLVE_REPORT, MODERATE_DEMAND, POLICY_CHANGE, ROLE_UPDATE
+    val targetType: String, // LISTING, COMBO, DEMAND, STUDENT, REPORT, TICKET, POLICY, MODERATOR
+    val targetId: String,
+    val targetTitle: String,
+    val detailNote: String,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "admin_reason_templates",
+    indices = [Index("category")]
+)
+data class AdminReasonTemplateEntity(
+    @PrimaryKey val id: String,
+    val category: String, // LISTING_REVISION, LISTING_REMOVE, STUDENT_REJECT
+    val title: String,
+    val body: String,
+    val severity: String = "MEDIUM", // LOW, MEDIUM, HIGH
+    val usageCount: Int = 0
+)
+
+@Entity(
+    tableName = "admin_moderators",
+    indices = [Index("roleTitle")]
+)
+data class AdminModeratorEntity(
+    @PrimaryKey val id: String,
+    val fullName: String,
+    val email: String,
+    val studentId: String,
+    val campusName: String,
+    val roleTitle: String, // SUPER_ADMIN, MOD_LISTING, MOD_STUDENT, MOD_SUPPORT
+    val canApproveListings: Boolean = true,
+    val canVerifyStudents: Boolean = true,
+    val canRemoveReports: Boolean = true,
+    val canEditPolicy: Boolean = false,
+    val isActive: Boolean = true
+)

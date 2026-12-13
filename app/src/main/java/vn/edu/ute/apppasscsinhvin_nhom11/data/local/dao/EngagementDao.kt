@@ -5,6 +5,9 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AdminAuditLogEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AdminModeratorEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AdminReasonTemplateEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AppointmentEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.BuyDemandEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.ChatMessageEntity
@@ -324,4 +327,49 @@ interface EngagementDao {
 
     @Query("SELECT COUNT(*) FROM notifications")
     suspend fun countAllNotifications(): Int
+
+    // Admin Audit Logs
+    @Query("SELECT * FROM admin_audit_logs ORDER BY createdAt DESC")
+    suspend fun getAllAuditLogs(): List<AdminAuditLogEntity>
+
+    @Query("SELECT COUNT(*) FROM admin_audit_logs")
+    suspend fun countAuditLogs(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAuditLog(log: AdminAuditLogEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAuditLogs(logs: List<AdminAuditLogEntity>)
+
+    // Admin Reason Templates
+    @Query("SELECT * FROM admin_reason_templates ORDER BY category ASC, usageCount DESC")
+    suspend fun getAllReasonTemplates(): List<AdminReasonTemplateEntity>
+
+    @Query("SELECT * FROM admin_reason_templates WHERE category = :category ORDER BY usageCount DESC")
+    suspend fun getReasonTemplatesByCategory(category: String): List<AdminReasonTemplateEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertReasonTemplate(template: AdminReasonTemplateEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertReasonTemplates(templates: List<AdminReasonTemplateEntity>)
+
+    @Query("DELETE FROM admin_reason_templates WHERE id = :id")
+    suspend fun deleteReasonTemplate(id: String)
+
+    @Query("UPDATE admin_reason_templates SET usageCount = usageCount + 1 WHERE id = :id")
+    suspend fun incrementReasonUsage(id: String)
+
+    // Admin Moderators & Permissions
+    @Query("SELECT * FROM admin_moderators ORDER BY isActive DESC, roleTitle ASC")
+    suspend fun getAllModerators(): List<AdminModeratorEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertModerator(moderator: AdminModeratorEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertModerators(moderators: List<AdminModeratorEntity>)
+
+    @Query("DELETE FROM admin_moderators WHERE id = :id")
+    suspend fun deleteModerator(id: String)
 }

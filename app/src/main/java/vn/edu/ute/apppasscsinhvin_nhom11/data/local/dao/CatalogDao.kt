@@ -182,4 +182,7 @@ interface CatalogDao {
 
     @Query("UPDATE price_trackings SET status = 'CANCELLED' WHERE userId = :userId AND listingId = :listingId")
     suspend fun cancelPriceTracking(userId: String, listingId: String)
+
+    @Query("SELECT * FROM listings ORDER BY createdAt DESC")
+    suspend fun getAllListingsRaw(): List<ListingEntity>
 }

@@ -115,6 +115,26 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".ui.admin.AdminAuditLogActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.admin.AdminReasonTemplatesActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.admin.AdminRolePermissionsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.admin.AdminCampusAnalyticsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".ui.combo.CreateComboStep1Activity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

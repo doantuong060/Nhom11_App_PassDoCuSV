@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.room.withTransaction
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AdminAuditLogEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AdminModeratorEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AdminReasonTemplateEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AppointmentEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.BuyDemandEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.CampusEntity
@@ -88,6 +91,7 @@ object DatabaseSeeder {
                 if (userDao.getUserById(ADMIN_USER_ID) == null && userDao.getAdminUser() == null) {
                     userDao.insertUser(buildAdminUser())
                 }
+                ensureAdminOpsSeeded(db)
                 seededInProcess = true
                 return
             }
@@ -1698,8 +1702,208 @@ object DatabaseSeeder {
                         )
                     )
                 )
+                ensureAdminOpsSeeded(db)
             }
             seededInProcess = true
+        }
+    }
+
+    private suspend fun ensureAdminOpsSeeded(db: UniTradeDatabase) {
+        val eng = db.engagementDao()
+        val now = System.currentTimeMillis()
+        val min = 60_000L
+        val hr = 3_600_000L
+
+        if (eng.getAllReasonTemplates().isEmpty()) {
+            eng.insertReasonTemplates(
+                listOf(
+                    AdminReasonTemplateEntity(
+                        id = "tpl_rev_1",
+                        category = "LISTING_REVISION",
+                        title = "Ảnh sản phẩm mờ hoặc thiếu góc chụp",
+                        body = "Ảnh đăng tải hiện bị mờ/thiếu góc chụp thực tế. Vui lòng chụp lại rõ nét tối thiểu 2 góc.",
+                        severity = "LOW",
+                        usageCount = 14
+                    ),
+                    AdminReasonTemplateEntity(
+                        id = "tpl_rev_2",
+                        category = "LISTING_REVISION",
+                        title = "Sai danh mục hoặc thiếu mô tả tình trạng",
+                        body = "Bài đăng chưa chọn đúng danh mục hoặc thiếu mô tả chi tiết tình trạng sử dụng (%).",
+                        severity = "LOW",
+                        usageCount = 9
+                    ),
+                    AdminReasonTemplateEntity(
+                        id = "tpl_rev_3",
+                        category = "LISTING_REVISION",
+                        title = "Giá bán chưa rõ ràng / nghi vấn câu tương tác",
+                        body = "Vui lòng cập nhật đúng giá thực tế (hoặc bật chế độ Tặng miễn phí 0đ nếu là đồ cho tặng).",
+                        severity = "MEDIUM",
+                        usageCount = 6
+                    ),
+                    AdminReasonTemplateEntity(
+                        id = "tpl_rm_1",
+                        category = "LISTING_REMOVE",
+                        title = "Tài liệu thi cử / đề thi cấm lưu hành",
+                        body = "Nội dung liên quan đến đề thi, phao thi hoặc tài liệu mật vi phạm quy chế học vụ nhà trường.",
+                        severity = "HIGH",
+                        usageCount = 5
+                    ),
+                    AdminReasonTemplateEntity(
+                        id = "tpl_rm_2",
+                        category = "LISTING_REMOVE",
+                        title = "Hàng cấm KTX / Vape, Pod, đồ uống có cồn",
+                        body = "Mặt hàng thuộc danh mục cấm mua bán trao đổi trong khuôn viên Đại học và Ký túc xá.",
+                        severity = "HIGH",
+                        usageCount = 4
+                    ),
+                    AdminReasonTemplateEntity(
+                        id = "tpl_rm_3",
+                        category = "LISTING_REMOVE",
+                        title = "Hàng giả / Replica 1:1 / Spam dịch vụ",
+                        body = "Sản phẩm bị phản ánh là hàng nhái, kém chất lượng hoặc bài đăng spam dịch vụ ngoài sinh viên.",
+                        severity = "MEDIUM",
+                        usageCount = 3
+                    ),
+                    AdminReasonTemplateEntity(
+                        id = "tpl_stu_1",
+                        category = "STUDENT_REJECT",
+                        title = "Ảnh thẻ SV mờ, lóa sáng không đọc được MSSV",
+                        body = "Ảnh chụp thẻ sinh viên bị lóa hoặc mờ số MSSV. Vui lòng chụp lại dưới ánh sáng rõ nét.",
+                        severity = "LOW",
+                        usageCount = 11
+                    ),
+                    AdminReasonTemplateEntity(
+                        id = "tpl_stu_2",
+                        category = "STUDENT_REJECT",
+                        title = "Họ tên hoặc MSSV chưa khớp email trường",
+                        body = "Thông tin MSSV nhập vào không trùng khớp với họ tên trên ảnh thẻ sinh viên tải lên.",
+                        severity = "MEDIUM",
+                        usageCount = 4
+                    )
+                )
+            )
+        }
+
+        if (eng.getAllModerators().isEmpty()) {
+            eng.insertModerators(
+                listOf(
+                    AdminModeratorEntity(
+                        id = "mod_super_1",
+                        fullName = "Ban Quản Trị UniTrade",
+                        email = ADMIN_EMAIL,
+                        studentId = "ADMIN-01",
+                        campusName = "ĐH Sư phạm Kỹ thuật (UTE)",
+                        roleTitle = "SUPER_ADMIN",
+                        canApproveListings = true,
+                        canVerifyStudents = true,
+                        canRemoveReports = true,
+                        canEditPolicy = true,
+                        isActive = true
+                    ),
+                    AdminModeratorEntity(
+                        id = "mod_bk_1",
+                        fullName = "Nguyễn Minh Tuấn",
+                        email = "tuan.bk@dut.udn.vn",
+                        studentId = "102210142",
+                        campusName = "ĐH Bách khoa – ĐHĐN",
+                        roleTitle = "MOD_LISTING",
+                        canApproveListings = true,
+                        canVerifyStudents = true,
+                        canRemoveReports = false,
+                        canEditPolicy = false,
+                        isActive = true
+                    ),
+                    AdminModeratorEntity(
+                        id = "mod_due_1",
+                        fullName = "Trần Thảo Vy",
+                        email = "vy.kt@due.udn.vn",
+                        studentId = "24112140118",
+                        campusName = "ĐH Kinh tế – ĐHĐN",
+                        roleTitle = "MOD_STUDENT",
+                        canApproveListings = false,
+                        canVerifyStudents = true,
+                        canRemoveReports = false,
+                        canEditPolicy = false,
+                        isActive = true
+                    ),
+                    AdminModeratorEntity(
+                        id = "mod_ktx_1",
+                        fullName = "Phạm Hoàng Đạt",
+                        email = "dat.vku@vku.udn.vn",
+                        studentId = "24IT089",
+                        campusName = "KTX Khu A & VKU",
+                        roleTitle = "MOD_SUPPORT",
+                        canApproveListings = true,
+                        canVerifyStudents = false,
+                        canRemoveReports = true,
+                        canEditPolicy = false,
+                        isActive = false
+                    )
+                )
+            )
+        }
+
+        if (eng.countAuditLogs() == 0) {
+            eng.insertAuditLogs(
+                listOf(
+                    AdminAuditLogEntity(
+                        id = "audit_seed_1",
+                        actorName = "Ban Quản Trị UniTrade",
+                        actorRole = "SUPER_ADMIN",
+                        actionType = "APPROVE_LISTING",
+                        targetType = "LISTING",
+                        targetId = "p_giai_tich",
+                        targetTitle = "Giáo trình Giải tích 1 & 2 - ĐH Bách khoa",
+                        detailNote = "Duyệt hiển thị lên sàn sau kiểm tra AI hợp lệ.",
+                        createdAt = now - 15 * min
+                    ),
+                    AdminAuditLogEntity(
+                        id = "audit_seed_2",
+                        actorName = "Nguyễn Minh Tuấn",
+                        actorRole = "MOD_LISTING",
+                        actionType = "REVISION_LISTING",
+                        targetType = "COMBO",
+                        targetId = "combo_ktx_4",
+                        targetTitle = "Combo phòng trọ KTX (4 món)",
+                        detailNote = "Yêu cầu bổ sung ảnh thật mặt bàn gấp và dây sạc đèn LED.",
+                        createdAt = now - 42 * min
+                    ),
+                    AdminAuditLogEntity(
+                        id = "audit_seed_3",
+                        actorName = "Trần Thảo Vy",
+                        actorRole = "MOD_STUDENT",
+                        actionType = "APPROVE_STUDENT",
+                        targetType = "STUDENT",
+                        targetId = "u_minhanh",
+                        targetTitle = "Lê Minh Anh (MSSV: 102220188)",
+                        detailNote = "Khớp thẻ sinh viên chính chủ ĐH Bách khoa, cấp tick xanh.",
+                        createdAt = now - 2 * hr
+                    ),
+                    AdminAuditLogEntity(
+                        id = "audit_seed_4",
+                        actorName = "Ban Quản Trị UniTrade",
+                        actorRole = "SUPER_ADMIN",
+                        actionType = "REMOVE_LISTING",
+                        targetType = "REPORT",
+                        targetId = "rep_seed_1",
+                        targetTitle = "Bán phao thi Giải tích 1 photo sẵn",
+                        detailNote = "Gỡ bài đăng vi phạm quy chế học vụ & cộng 1 lần cảnh cáo người đăng.",
+                        createdAt = now - 4 * hr
+                    ),
+                    AdminAuditLogEntity(
+                        id = "audit_seed_5",
+                        actorName = "Ban Quản Trị UniTrade",
+                        actorRole = "SUPER_ADMIN",
+                        actionType = "POLICY_CHANGE",
+                        targetType = "POLICY",
+                        targetId = "ai_policy",
+                        targetTitle = "Bật quét từ khóa & giá bất thường 1đ-999đ",
+                        detailNote = "Đồng bộ cấu hình AI Auto-Moderation sang luồng đăng bài Sinh viên.",
+                        createdAt = now - 6 * hr
+                    )
+                )
+            )
         }
     }
 }

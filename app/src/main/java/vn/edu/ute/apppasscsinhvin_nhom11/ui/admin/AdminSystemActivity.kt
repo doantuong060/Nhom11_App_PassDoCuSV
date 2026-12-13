@@ -66,6 +66,14 @@ class AdminSystemActivity : AppCompatActivity() {
         binding.switchAdminKeywordScan.setOnCheckedChangeListener { _, isChecked ->
             if (isBindingToggles) return@setOnCheckedChangeListener
             AdminSystemPrefs.setKeywordModerationEnabled(this, isChecked)
+            lifecycleScope.launch {
+                EngagementRepository.logPolicyChange(
+                    this@AdminSystemActivity,
+                    "Quét từ khóa vi phạm AI: ${if (isChecked) "BẬT" else "TẮT"}",
+                    "Cập nhật công tắc lọc từ khóa cấm học vụ & hàng nhái."
+                )
+                loadDbSummary(showToast = false)
+            }
             Toast.makeText(
                 this,
                 if (isChecked) "Đã bật quét từ khóa vi phạm AI" else "Đã tạm tắt quét từ khóa AI",
@@ -76,6 +84,14 @@ class AdminSystemActivity : AppCompatActivity() {
         binding.switchAdminPriceAnomaly.setOnCheckedChangeListener { _, isChecked ->
             if (isBindingToggles) return@setOnCheckedChangeListener
             AdminSystemPrefs.setPriceAnomalyCheckEnabled(this, isChecked)
+            lifecycleScope.launch {
+                EngagementRepository.logPolicyChange(
+                    this@AdminSystemActivity,
+                    "Cảnh báo giá 1đ-999đ: ${if (isChecked) "BẬT" else "TẮT"}",
+                    "Cập nhật kiểm tra giá bất thường khi Sinh viên đăng bài."
+                )
+                loadDbSummary(showToast = false)
+            }
             Toast.makeText(
                 this,
                 if (isChecked) "Đã bật cảnh báo giá bất thường (1đ-999đ)" else "Đã tắt cảnh báo giá bất thường",
@@ -86,6 +102,14 @@ class AdminSystemActivity : AppCompatActivity() {
         binding.switchAdminPreApproval.setOnCheckedChangeListener { _, isChecked ->
             if (isBindingToggles) return@setOnCheckedChangeListener
             AdminSystemPrefs.setPreApprovalRequired(this, isChecked)
+            lifecycleScope.launch {
+                EngagementRepository.logPolicyChange(
+                    this@AdminSystemActivity,
+                    "Bắt buộc Admin duyệt trước: ${if (isChecked) "BẬT" else "TẮT"}",
+                    "Thay đổi chế độ tiền kiểm tin đăng & combo mới."
+                )
+                loadDbSummary(showToast = false)
+            }
             Toast.makeText(
                 this,
                 if (isChecked) "Bài mới sẽ chờ Admin duyệt" else "Bài hợp lệ sẽ tự động hiển thị lên sàn",
@@ -111,6 +135,22 @@ class AdminSystemActivity : AppCompatActivity() {
 
         binding.btnOpenReportsFromSystem.setOnClickListener {
             startActivity(Intent(this, AdminReportsActivity::class.java))
+        }
+
+        binding.rowSystemAuditLog.setOnClickListener {
+            startActivity(Intent(this, AdminAuditLogActivity::class.java))
+        }
+
+        binding.rowSystemReasonTemplates.setOnClickListener {
+            startActivity(Intent(this, AdminReasonTemplatesActivity::class.java))
+        }
+
+        binding.rowSystemRolePermissions.setOnClickListener {
+            startActivity(Intent(this, AdminRolePermissionsActivity::class.java))
+        }
+
+        binding.rowSystemCampusAnalytics.setOnClickListener {
+            startActivity(Intent(this, AdminCampusAnalyticsActivity::class.java))
         }
 
         binding.btnAdminSystemLogout.setOnClickListener {
@@ -151,6 +191,9 @@ class AdminSystemActivity : AppCompatActivity() {
             binding.tvDbVerificationsCount.text = summary.verificationCount.toString()
             binding.tvDbReportsCount.text = summary.reportCount.toString()
             binding.tvDbNotificationsCount.text = summary.notificationCount.toString()
+            binding.tvSystemAuditCountBadge.text = summary.auditLogCount.toString()
+            binding.tvSystemTemplateCountBadge.text = summary.reasonTemplateCount.toString()
+            binding.tvSystemModeratorCountBadge.text = summary.moderatorCount.toString()
             binding.tvDbTicketsInfo.text =
                 "Khiếu nại & yêu cầu hỗ trợ đã ghi nhận trong CSDL: ${summary.ticketCount}"
             binding.tvDbSyncSubtitle.text =

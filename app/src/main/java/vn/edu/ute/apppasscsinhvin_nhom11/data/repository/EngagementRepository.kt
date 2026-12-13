@@ -8,6 +8,9 @@ import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DatabaseSeeder
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SessionManager
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.UniTradeDatabase
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AdminAuditLogEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AdminModeratorEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AdminReasonTemplateEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.AppointmentEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.BuyDemandEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.ChatMessageEntity
@@ -138,7 +141,36 @@ data class AdminSystemDbSummary(
     val verificationCount: Int,
     val reportCount: Int,
     val ticketCount: Int,
-    val notificationCount: Int
+    val notificationCount: Int,
+    val auditLogCount: Int = 0,
+    val reasonTemplateCount: Int = 0,
+    val moderatorCount: Int = 0
+)
+
+data class AdminCampusBreakdown(
+    val campusId: String,
+    val campusName: String,
+    val shortName: String,
+    val studentCount: Int,
+    val verifiedCount: Int,
+    val activeListings: Int,
+    val pendingListings: Int
+)
+
+data class AdminCategoryBreakdown(
+    val categoryId: String,
+    val categoryName: String,
+    val activeCount: Int,
+    val pendingCount: Int
+)
+
+data class AdminAnalyticsSummary(
+    val totalStudents: Int,
+    val totalActiveListings: Int,
+    val totalPendingQueue: Int,
+    val totalAuditLogs: Int,
+    val campusStats: List<AdminCampusBreakdown>,
+    val categoryStats: List<AdminCategoryBreakdown>
 )
 
 object EngagementRepository {
@@ -892,6 +924,14 @@ object EngagementRepository {
                 )
             }
             database.userDao().updateVerificationStatus(user.id, "VERIFIED")
+            recordAdminAudit(
+                database,
+                actionType = "APPROVE_STUDENT",
+                targetType = "STUDENT",
+                targetId = user.id,
+                targetTitle = "${user.fullName} (${user.studentId})",
+                detailNote = "Phê duyệt xác minh thẻ SV & cấp tick xanh trực tiếp."
+            )
             database.engagementDao().insertNotification(
                 NotificationEntity(
                     id = "noti_adm_ap_${now}",
@@ -914,6 +954,14 @@ object EngagementRepository {
         withContext(Dispatchers.IO) {
             val database = db(context)
             database.userDao().incrementWarningCount(student.id)
+            recordAdminAudit(
+                database,
+                actionType = "WARN_STUDENT",
+                targetType = "STUDENT",
+                targetId = student.id,
+                targetTitle = "${student.fullName} (${student.studentId})",
+                detailNote = "Cảnh cáo tài khoản: ${reason.trim()}"
+            )
             database.engagementDao().insertNotification(
                 NotificationEntity(
                     id = "noti_adm_warn_usr_${System.currentTimeMillis()}",
@@ -936,6 +984,14 @@ object EngagementRepository {
         withContext(Dispatchers.IO) {
             val database = db(context)
             database.userDao().setWarningCount(student.id, 0)
+            recordAdminAudit(
+                database,
+                actionType = "APPROVE_STUDENT",
+                targetType = "STUDENT",
+                targetId = student.id,
+                targetTitle = "${student.fullName} (${student.studentId})",
+                detailNote = "Gỡ bỏ toàn bộ cảnh cáo tài khoản sinh viên."
+            )
             database.engagementDao().insertNotification(
                 NotificationEntity(
                     id = "noti_adm_clr_${System.currentTimeMillis()}",
@@ -959,6 +1015,14 @@ object EngagementRepository {
             val database = db(context)
             database.userDao().updateVerificationDecision(request.id, "APPROVED", null, System.currentTimeMillis())
             database.userDao().updateVerificationStatus(request.userId, "VERIFIED")
+            recordAdminAudit(
+                database,
+                actionType = "APPROVE_STUDENT",
+                targetType = "STUDENT",
+                targetId = request.userId,
+                targetTitle = "${request.submittedName} (${request.submittedStudentId})",
+                detailNote = "Duyệt hồ sơ thẻ sinh viên #${request.id}."
+            )
             database.engagementDao().insertNotification(
                 NotificationEntity(
                     id = "noti_adm_ap_${System.currentTimeMillis()}",
@@ -982,6 +1046,14 @@ object EngagementRepository {
             val database = db(context)
             database.userDao().updateVerificationDecision(request.id, "REJECTED", reason, System.currentTimeMillis())
             database.userDao().updateVerificationStatus(request.userId, "REJECTED")
+            recordAdminAudit(
+                database,
+                actionType = "REJECT_STUDENT",
+                targetType = "STUDENT",
+                targetId = request.userId,
+                targetTitle = "${request.submittedName} (${request.submittedStudentId})",
+                detailNote = "Từ chối thẻ SV: $reason"
+            )
             database.engagementDao().insertNotification(
                 NotificationEntity(
                     id = "noti_adm_rej_${System.currentTimeMillis()}",
@@ -1185,6 +1257,14 @@ object EngagementRepository {
             "APPROVE", "RESTORE" -> {
                 database.catalogDao().updateListingModeration(listing.id, "ACTIVE", false, null)
                 database.engagementDao().resolveOpenReportsByTarget(listing.id, "IGNORED")
+                recordAdminAudit(
+                    database,
+                    actionType = "APPROVE_LISTING",
+                    targetType = listing.listingType,
+                    targetId = listing.id,
+                    targetTitle = listing.title,
+                    detailNote = if (decision == "RESTORE") "Khôi phục bài đăng hiển thị lên sàn." else "Duyệt bài đăng hiển thị lên sàn."
+                )
                 database.engagementDao().insertNotification(
                     NotificationEntity(
                         id = "noti_adm_app_${now}",
@@ -1212,6 +1292,14 @@ object EngagementRepository {
                     ?: "Vui lòng cập nhật rõ hơn ảnh thật và mô tả tình trạng món đồ."
                 database.catalogDao().updateListingModeration(listing.id, "REVISION", false, noteText)
                 database.engagementDao().resolveOpenReportsByTarget(listing.id, "IGNORED")
+                recordAdminAudit(
+                    database,
+                    actionType = "REVISION_LISTING",
+                    targetType = listing.listingType,
+                    targetId = listing.id,
+                    targetTitle = listing.title,
+                    detailNote = "Yêu cầu sửa: $noteText"
+                )
                 database.engagementDao().insertNotification(
                     NotificationEntity(
                         id = "noti_adm_rev_${now}",
@@ -1236,6 +1324,14 @@ object EngagementRepository {
                 database.catalogDao().updateListingModeration(listing.id, "REMOVED", false, rmReason)
                 database.engagementDao().resolveOpenReportsByTarget(listing.id, "REMOVED")
                 database.userDao().incrementWarningCount(listing.sellerId)
+                recordAdminAudit(
+                    database,
+                    actionType = "REMOVE_LISTING",
+                    targetType = listing.listingType,
+                    targetId = listing.id,
+                    targetTitle = listing.title,
+                    detailNote = "Gỡ bài vi phạm: $rmReason"
+                )
                 database.engagementDao().insertNotification(
                     NotificationEntity(
                         id = "noti_adm_rm_${now}",
@@ -1273,7 +1369,16 @@ object EngagementRepository {
 
     suspend fun ignoreListingReport(context: Context, report: ReportEntity) =
         withContext(Dispatchers.IO) {
-            db(context).engagementDao().updateReportStatus(report.id, "IGNORED")
+            val database = db(context)
+            database.engagementDao().updateReportStatus(report.id, "IGNORED")
+            recordAdminAudit(
+                database,
+                actionType = "RESOLVE_REPORT",
+                targetType = "REPORT",
+                targetId = report.targetId,
+                targetTitle = report.targetTitle,
+                detailNote = "Bỏ qua tố cáo #${report.id} (tin đăng hợp lệ)."
+            )
         }
 
     suspend fun removeReportedListing(context: Context, report: ReportEntity, reason: String? = null) =
@@ -1288,6 +1393,14 @@ object EngagementRepository {
                 "Đã bị BQT gỡ bỏ: $finalReason"
             )
             val listing = database.catalogDao().getListingById(report.targetId)
+            recordAdminAudit(
+                database,
+                actionType = "REMOVE_LISTING",
+                targetType = "REPORT",
+                targetId = report.targetId,
+                targetTitle = listing?.title ?: report.targetTitle,
+                detailNote = "Gỡ tin từ tố cáo: $finalReason"
+            )
             if (listing != null) {
                 database.userDao().incrementWarningCount(listing.sellerId)
                 database.engagementDao().insertNotification(
@@ -1343,6 +1456,18 @@ object EngagementRepository {
                     revisionNote = note ?: combo.revisionNote
                 )
             )
+            recordAdminAudit(
+                database,
+                actionType = when (newStatus) {
+                    "ACTIVE" -> "APPROVE_LISTING"
+                    "REVISION" -> "REVISION_LISTING"
+                    else -> "REMOVE_LISTING"
+                },
+                targetType = "COMBO",
+                targetId = combo.id,
+                targetTitle = combo.title,
+                detailNote = note ?: "Xử lý combo với trạng thái $newStatus."
+            )
             database.engagementDao().insertNotification(
                 NotificationEntity(
                     id = "noti_combo_mod_${System.currentTimeMillis()}",
@@ -1371,6 +1496,14 @@ object EngagementRepository {
             when (decision) {
                 "KEEP", "APPROVE" -> {
                     database.engagementDao().updateDemandStatus(demand.id, "ACTIVE")
+                    recordAdminAudit(
+                        database,
+                        actionType = "MODERATE_DEMAND",
+                        targetType = "DEMAND",
+                        targetId = demand.id,
+                        targetTitle = demand.itemName,
+                        detailNote = "Duyệt & kích hoạt khớp nhu cầu tìm mua tự động."
+                    )
                     val refreshed = database.engagementDao().getDemandById(demand.id) ?: demand.copy(status = "ACTIVE", aiFlagged = false)
                     matchDemandWithActiveListings(database, refreshed)
                     database.engagementDao().insertNotification(
@@ -1390,10 +1523,28 @@ object EngagementRepository {
                         )
                     )
                 }
-                "HIDE" -> database.engagementDao().updateDemandStatus(demand.id, "HIDDEN")
+                "HIDE" -> {
+                    database.engagementDao().updateDemandStatus(demand.id, "HIDDEN")
+                    recordAdminAudit(
+                        database,
+                        actionType = "MODERATE_DEMAND",
+                        targetType = "DEMAND",
+                        targetId = demand.id,
+                        targetTitle = demand.itemName,
+                        detailNote = "Ẩn nhu cầu tìm mua khỏi bảng tin Campus."
+                    )
+                }
                 "WARN" -> {
                     database.engagementDao().updateDemandStatus(demand.id, "HIDDEN")
                     database.userDao().incrementWarningCount(demand.buyerId)
+                    recordAdminAudit(
+                        database,
+                        actionType = "REMOVE_LISTING",
+                        targetType = "DEMAND",
+                        targetId = demand.id,
+                        targetTitle = demand.itemName,
+                        detailNote = "Ẩn nhu cầu & cảnh cáo học vụ người đăng."
+                    )
                     database.engagementDao().insertNotification(
                         NotificationEntity(
                             id = "noti_dem_warn_${System.currentTimeMillis()}",
@@ -1510,6 +1661,14 @@ object EngagementRepository {
         withContext(Dispatchers.IO) {
             val database = db(context)
             database.engagementDao().updateSupportTicketStatus(ticket.id, "RESOLVED")
+            recordAdminAudit(
+                database,
+                actionType = "RESOLVE_REPORT",
+                targetType = "TICKET",
+                targetId = ticket.id,
+                targetTitle = "Khiếu nại / Hỗ trợ (${ticket.type})",
+                detailNote = ticket.message.take(90)
+            )
             database.engagementDao().insertNotification(
                 NotificationEntity(
                     id = "noti_tkt_${System.currentTimeMillis()}",
@@ -1542,7 +1701,154 @@ object EngagementRepository {
             verificationCount = usr.getAllVerifications().size,
             reportCount = eng.getAllReports().size,
             ticketCount = eng.getAllSupportTickets().size,
-            notificationCount = eng.countAllNotifications()
+            notificationCount = eng.countAllNotifications(),
+            auditLogCount = eng.countAuditLogs(),
+            reasonTemplateCount = eng.getAllReasonTemplates().size,
+            moderatorCount = eng.getAllModerators().size
         )
     }
+
+    private suspend fun recordAdminAudit(
+        database: UniTradeDatabase,
+        actionType: String,
+        targetType: String,
+        targetId: String,
+        targetTitle: String,
+        detailNote: String
+    ) {
+        val admin = database.userDao().getAdminUser()
+        database.engagementDao().insertAuditLog(
+            AdminAuditLogEntity(
+                id = "audit_${System.currentTimeMillis()}_${(100..999).random()}",
+                actorName = admin?.fullName ?: "Ban Quản Trị UniTrade",
+                actorRole = "SUPER_ADMIN",
+                actionType = actionType,
+                targetType = targetType,
+                targetId = targetId,
+                targetTitle = targetTitle,
+                detailNote = detailNote,
+                createdAt = System.currentTimeMillis()
+            )
+        )
+    }
+
+    suspend fun logPolicyChange(context: Context, title: String, detailNote: String) =
+        withContext(Dispatchers.IO) {
+            val database = db(context)
+            recordAdminAudit(
+                database,
+                actionType = "POLICY_CHANGE",
+                targetType = "POLICY",
+                targetId = "ai_policy",
+                targetTitle = title,
+                detailNote = detailNote
+            )
+        }
+
+    suspend fun getAuditLogs(
+        context: Context,
+        filterCategory: String = "ALL",
+        query: String = ""
+    ): List<AdminAuditLogEntity> = withContext(Dispatchers.IO) {
+        val all = db(context).engagementDao().getAllAuditLogs()
+        val normQuery = SecurityUtils.normalizeText(query)
+        all.filter { log ->
+            val catOk = when (filterCategory) {
+                "LISTING" -> log.targetType in setOf("LISTING", "SINGLE", "COMBO", "DEMAND")
+                "STUDENT" -> log.targetType == "STUDENT"
+                "REPORT_POLICY" -> log.targetType in setOf("REPORT", "TICKET", "POLICY", "MODERATOR")
+                else -> true
+            }
+            val queryOk = normQuery.isEmpty() ||
+                SecurityUtils.normalizeText(log.targetTitle).contains(normQuery) ||
+                SecurityUtils.normalizeText(log.detailNote).contains(normQuery) ||
+                SecurityUtils.normalizeText(log.actorName).contains(normQuery)
+            catOk && queryOk
+        }
+    }
+
+    suspend fun getReasonTemplates(
+        context: Context,
+        category: String = "ALL"
+    ): List<AdminReasonTemplateEntity> = withContext(Dispatchers.IO) {
+        val eng = db(context).engagementDao()
+        if (category == "ALL") eng.getAllReasonTemplates() else eng.getReasonTemplatesByCategory(category)
+    }
+
+    suspend fun upsertReasonTemplate(context: Context, template: AdminReasonTemplateEntity) =
+        withContext(Dispatchers.IO) {
+            db(context).engagementDao().insertReasonTemplate(template)
+        }
+
+    suspend fun deleteReasonTemplate(context: Context, id: String) =
+        withContext(Dispatchers.IO) {
+            db(context).engagementDao().deleteReasonTemplate(id)
+        }
+
+    suspend fun getModerators(context: Context): List<AdminModeratorEntity> =
+        withContext(Dispatchers.IO) {
+            db(context).engagementDao().getAllModerators()
+        }
+
+    suspend fun saveModerator(context: Context, mod: AdminModeratorEntity) =
+        withContext(Dispatchers.IO) {
+            val database = db(context)
+            database.engagementDao().insertModerator(mod)
+            recordAdminAudit(
+                database,
+                actionType = "ROLE_UPDATE",
+                targetType = "MODERATOR",
+                targetId = mod.id,
+                targetTitle = "${mod.fullName} (${mod.roleTitle})",
+                detailNote = "Cập nhật quyền CTV tại ${mod.campusName}."
+            )
+        }
+
+    suspend fun deleteModerator(context: Context, id: String) =
+        withContext(Dispatchers.IO) {
+            db(context).engagementDao().deleteModerator(id)
+        }
+
+    suspend fun getAdminCampusAnalytics(context: Context): AdminAnalyticsSummary =
+        withContext(Dispatchers.IO) {
+            val database = db(context)
+            val campuses = database.catalogDao().getAllCampuses().filter { it.id != "campus_all" }
+            val categories = database.catalogDao().getAllCategories().filter { it.id != "all" }
+            val students = database.userDao().getAllStudents()
+            val listings = database.catalogDao().getAllListingsRaw()
+            val auditCount = database.engagementDao().countAuditLogs()
+
+            val campusStats = campuses.map { c ->
+                val stuIn = students.filter { it.campusId == c.id }
+                val lstIn = listings.filter { it.campusId == c.id }
+                AdminCampusBreakdown(
+                    campusId = c.id,
+                    campusName = c.name,
+                    shortName = c.shortName,
+                    studentCount = stuIn.size,
+                    verifiedCount = stuIn.count { it.verificationStatus == "VERIFIED" },
+                    activeListings = lstIn.count { it.status == "ACTIVE" },
+                    pendingListings = lstIn.count { it.status == "PENDING" }
+                )
+            }
+
+            val categoryStats = categories.map { cat ->
+                val inCat = listings.filter { it.categoryId == cat.id }
+                AdminCategoryBreakdown(
+                    categoryId = cat.id,
+                    categoryName = cat.name,
+                    activeCount = inCat.count { it.status == "ACTIVE" },
+                    pendingCount = inCat.count { it.status == "PENDING" }
+                )
+            }
+
+            AdminAnalyticsSummary(
+                totalStudents = students.size,
+                totalActiveListings = listings.count { it.status == "ACTIVE" },
+                totalPendingQueue = listings.count { it.status == "PENDING" },
+                totalAuditLogs = auditCount,
+                campusStats = campusStats,
+                categoryStats = categoryStats
+            )
+        }
 }
