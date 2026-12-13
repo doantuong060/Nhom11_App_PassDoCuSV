@@ -59,8 +59,12 @@ class CreateComboStep3Activity : AppCompatActivity() {
         binding.tvPreviewMeetupSpots.text = draft.meetingSpots.joinToString(", ")
 
         if (draft.items.isNotEmpty()) {
-            binding.ivComboHero.setImageResource(
-                DrawableResolver.resolveDrawableId(this, draft.items.first().imageResName)
+            val first = draft.items.first()
+            DrawableResolver.bindImage(
+                binding.ivComboHero,
+                first.imageResName,
+                first.imageUri,
+                DrawableResolver.resolveDrawableId(this, first.imageResName)
             )
             // Keep heading row at index 0, replace static item rows at index >= 1
             while (binding.containerPreviewItemsList.childCount > 1) {
@@ -72,7 +76,12 @@ class CreateComboStep3Activity : AppCompatActivity() {
                     binding.containerPreviewItemsList,
                     false
                 )
-                row.ivComboItemThumb.setImageResource(DrawableResolver.resolveDrawableId(this, item.imageResName))
+                DrawableResolver.bindImage(
+                    row.ivComboItemThumb,
+                    item.imageResName,
+                    item.imageUri,
+                    DrawableResolver.resolveDrawableId(this, item.imageResName)
+                )
                 row.tvComboItemTitle.text = item.itemTitle
                 row.tvComboItemCondition.text = item.itemCondition
                 row.tvComboItemSub.text = "Không bán lẻ"

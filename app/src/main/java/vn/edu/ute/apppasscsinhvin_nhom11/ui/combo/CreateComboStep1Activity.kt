@@ -39,11 +39,7 @@ class CreateComboStep1Activity : AppCompatActivity() {
 
     private lateinit var binding: ActivityCreateComboStep1Binding
     private var editingComboId: String? = null
-    private var visibleStaticFlags = booleanArrayOf(true, true, true)
-    private val staticConditions = arrayOf("Như mới", "Tốt", "Khá")
-    private val staticResNames = arrayOf("img_detail_giai_tich_1", "img_search_res_2", "img_combo_lamp")
-    private val staticPhotoUris = arrayOfNulls<String>(3)
-    private val extraAddedItems = mutableListOf<ComboItemEntity>()
+    private val comboItems = mutableListOf<ComboItemEntity>()
     private val imagePicker = MediaImagePickerHelper(this) { this }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,10 +57,12 @@ class CreateComboStep1Activity : AppCompatActivity() {
         }
 
         editingComboId = intent.getStringExtra(EXTRA_COMBO_ID)
+        binding.cardItem1.visibility = View.GONE
+        binding.cardItem2.visibility = View.GONE
+        binding.cardItem3.visibility = View.GONE
         setupToolbar()
         setupSuggestionChips()
         setupCategorySelector()
-        setupStaticConditionRows()
         setupItemActions()
         setupContinueButton()
         loadEditingComboIfNeeded()
@@ -74,6 +72,9 @@ class CreateComboStep1Activity : AppCompatActivity() {
         val id = editingComboId
         if (id.isNullOrBlank()) {
             ProductRepository.currentComboDraft = ComboDraftInput()
+            comboItems.clear()
+            binding.etComboTitle.setText("")
+            renderExtraAddedCards()
             updateItemCounts()
             return
         }
@@ -98,45 +99,9 @@ class CreateComboStep1Activity : AppCompatActivity() {
                 else -> "Dụng cụ học tập"
             }
 
-            if (items.isNotEmpty()) {
-                visibleStaticFlags = booleanArrayOf(false, false, false)
-                binding.cardItem1.visibility = View.GONE
-                binding.cardItem2.visibility = View.GONE
-                binding.cardItem3.visibility = View.GONE
-
-                if (items.isNotEmpty()) {
-                    visibleStaticFlags[0] = true
-                    binding.cardItem1.visibility = View.VISIBLE
-                    binding.etItemTitle1.setText(items[0].itemTitle)
-                    staticConditions[0] = items[0].itemCondition
-                    staticResNames[0] = items[0].imageResName
-                    staticPhotoUris[0] = items[0].imageUri
-                    bindStaticItemThumb(0)
-                }
-                if (items.size >= 2) {
-                    visibleStaticFlags[1] = true
-                    binding.cardItem2.visibility = View.VISIBLE
-                    binding.etItemTitle2.setText(items[1].itemTitle)
-                    staticConditions[1] = items[1].itemCondition
-                    staticResNames[1] = items[1].imageResName
-                    staticPhotoUris[1] = items[1].imageUri
-                    bindStaticItemThumb(1)
-                }
-                if (items.size >= 3) {
-                    visibleStaticFlags[2] = true
-                    binding.cardItem3.visibility = View.VISIBLE
-                    binding.etItemTitle3.setText(items[2].itemTitle)
-                    staticConditions[2] = items[2].itemCondition
-                    staticResNames[2] = items[2].imageResName
-                    staticPhotoUris[2] = items[2].imageUri
-                    bindStaticItemThumb(2)
-                }
-                if (items.size > 3) {
-                    extraAddedItems.clear()
-                    extraAddedItems.addAll(items.drop(3))
-                    renderExtraAddedCards()
-                }
-            }
+            comboItems.clear()
+            comboItems.addAll(items)
+            renderExtraAddedCards()
             updateItemCounts()
         }
     }
@@ -145,6 +110,16 @@ class CreateComboStep1Activity : AppCompatActivity() {
         binding.btnBack.setOnClickListener { finish() }
 
         binding.btnSaveDraft.setOnClickListener {
+            val comboTitle = binding.etComboTitle.text.toString().trim()
+            if (comboTitle.isEmpty()) {
+                binding.etComboTitle.error = "Vui lòng nhập tên combo!"
+                Toast.makeText(this, "Vui lòng nhập tên combo trước khi lưu!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            if (comboItems.size < 2) {
+                showMinItemsErrorDialog()
+                return@setOnClickListener
+            }
             syncDraftFromUi()
             lifecycleScope.launch {
                 val saved = ProductRepository.submitComboDraft(
@@ -207,101 +182,9 @@ class CreateComboStep1Activity : AppCompatActivity() {
         }
     }
 
-    private fun setupStaticConditionRows() {
-        wireCardConditions(binding.cardItem1, 0)
-        wireCardConditions(binding.cardItem2, 1)
-        wireCardConditions(binding.cardItem3, 2)
-    }
-
-    private fun wireCardConditions(card: ViewGroup, cardIndex: Int) {
-        val condViews = mutableListOf<TextView>()
-        fun collect(v: View) {
-            if (v is TextView && (v.text == "Như mới" || v.text == "Tốt" || v.text == "Khá" || v.text == "Cũ")) {
-                condViews.add(v)
-            } else if (v is ViewGroup) {
-                for (i in 0 until v.childCount) collect(v.getChildAt(i))
-            }
-        }
-        collect(card)
-        condViews.forEach { tv ->
-            tv.setOnClickListener {
-                staticConditions[cardIndex] = tv.text.toString()
-                condViews.forEach { c ->
-                    if (c == tv) {
-                        c.setBackgroundResource(R.drawable.bg_condition_selected)
-                        c.setTextColor(Color.WHITE)
-                    } else {
-                        c.setBackgroundResource(R.drawable.bg_condition_unselected)
-                        c.setTextColor(Color.parseColor("#334155"))
-                    }
-                }
-            }
-        }
-    }
-
-    private fun totalItemCount(): Int = visibleStaticFlags.count { it } + extraAddedItems.size
-
-    private fun bindStaticItemThumb(index: Int) {
-        val targetView = when (index) {
-            0 -> binding.ivItem1
-            1 -> binding.ivItem2
-            2 -> binding.ivItem3
-            else -> return
-        }
-        val fallbackRes = when (index) {
-            0 -> R.drawable.img_detail_giai_tich_1
-            1 -> R.drawable.img_search_res_2
-            else -> R.drawable.img_combo_lamp
-        }
-        DrawableResolver.bindImage(targetView, staticResNames[index], staticPhotoUris[index], fallbackRes)
-    }
+    private fun totalItemCount(): Int = comboItems.size
 
     private fun setupItemActions() {
-        val itemViews = listOf(binding.ivItem1, binding.ivItem2, binding.ivItem3)
-        itemViews.forEachIndexed { idx, iv ->
-            bindStaticItemThumb(idx)
-            iv.setOnClickListener {
-                imagePicker.showChooserDialog("Đổi ảnh món ${idx + 1}") { uri ->
-                    staticPhotoUris[idx] = uri.toString()
-                    bindStaticItemThumb(idx)
-                    Toast.makeText(this, "Đã cập nhật ảnh cho Món ${idx + 1}", Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-
-        binding.btnDeleteItem1.setOnClickListener {
-            if (totalItemCount() <= 2) {
-                Toast.makeText(this, "⚠️ Combo phải có tối thiểu 2 món đồ!", Toast.LENGTH_SHORT).show()
-            } else {
-                binding.cardItem1.visibility = View.GONE
-                visibleStaticFlags[0] = false
-                renderExtraAddedCards()
-                updateItemCounts()
-            }
-        }
-
-        binding.btnDeleteItem2.setOnClickListener {
-            if (totalItemCount() <= 2) {
-                Toast.makeText(this, "⚠️ Combo phải có tối thiểu 2 món đồ!", Toast.LENGTH_SHORT).show()
-            } else {
-                binding.cardItem2.visibility = View.GONE
-                visibleStaticFlags[1] = false
-                renderExtraAddedCards()
-                updateItemCounts()
-            }
-        }
-
-        binding.btnDeleteItem3.setOnClickListener {
-            if (totalItemCount() <= 2) {
-                Toast.makeText(this, "⚠️ Combo phải có tối thiểu 2 món đồ!", Toast.LENGTH_SHORT).show()
-            } else {
-                binding.cardItem3.visibility = View.GONE
-                visibleStaticFlags[2] = false
-                renderExtraAddedCards()
-                updateItemCounts()
-            }
-        }
-
         binding.btnAddItem.setOnClickListener {
             if (totalItemCount() >= 10) {
                 Toast.makeText(this, "Mỗi combo chỉ tối đa 10 món!", Toast.LENGTH_SHORT).show()
@@ -316,6 +199,8 @@ class CreateComboStep1Activity : AppCompatActivity() {
         val dp = { v: Int -> (v * density).toInt() }
 
         var chosenPhotoUri: String? = null
+        var chosenResName: String? = null
+        var chosenEstimatedPrice: Long = 60000L
         val fallbackRes = R.drawable.img_product_giai_tich
 
         val scroll = ScrollView(this)
@@ -324,8 +209,25 @@ class CreateComboStep1Activity : AppCompatActivity() {
             setPadding(dp(20), dp(12), dp(20), dp(8))
         }
 
+        val btnPickFromMyListings = Button(this).apply {
+            text = "📦 Chọn từ sản phẩm bạn đã đăng"
+            isAllCaps = false
+            setBackgroundColor(Color.parseColor("#ECFDF5"))
+            setTextColor(Color.parseColor("#065F46"))
+        }
+        container.addView(btnPickFromMyListings)
+
+        val tvOrDivider = TextView(this).apply {
+            text = "— hoặc thêm mới bằng Camera / Thư viện —"
+            textSize = 11.5f
+            gravity = Gravity.CENTER
+            setTextColor(Color.parseColor("#64748B"))
+            setPadding(0, dp(8), 0, dp(8))
+        }
+        container.addView(tvOrDivider)
+
         val tvPhotoLabel = TextView(this).apply {
-            text = "Ảnh món đồ *"
+            text = "Ảnh sản phẩm * (Bắt buộc)"
             textSize = 13f
             setTextColor(Color.parseColor("#334155"))
         }
@@ -358,6 +260,7 @@ class CreateComboStep1Activity : AppCompatActivity() {
             setOnClickListener {
                 imagePicker.launchCamera { uri ->
                     chosenPhotoUri = uri.toString()
+                    chosenResName = null
                     ivPreview.scaleType = ImageView.ScaleType.CENTER_CROP
                     DrawableResolver.bindImage(ivPreview, null, chosenPhotoUri, fallbackRes)
                 }
@@ -369,6 +272,7 @@ class CreateComboStep1Activity : AppCompatActivity() {
             setOnClickListener {
                 imagePicker.launchGallery { uri ->
                     chosenPhotoUri = uri.toString()
+                    chosenResName = null
                     ivPreview.scaleType = ImageView.ScaleType.CENTER_CROP
                     DrawableResolver.bindImage(ivPreview, null, chosenPhotoUri, fallbackRes)
                 }
@@ -380,20 +284,20 @@ class CreateComboStep1Activity : AppCompatActivity() {
         container.addView(photoRow)
 
         val tvTitleLabel = TextView(this).apply {
-            text = "Tên món đồ *"
+            text = "Tên sản phẩm * (Bắt buộc)"
             textSize = 13f
             setTextColor(Color.parseColor("#334155"))
         }
         container.addView(tvTitleLabel)
 
         val input = EditText(this).apply {
-            hint = "Nhập tên món đồ thêm (VD: Bình giữ nhiệt Lock&Lock)"
+            hint = "Nhập tên sản phẩm (VD: Bình giữ nhiệt Lock&Lock)"
             setPadding(dp(12), dp(12), dp(12), dp(12))
         }
         container.addView(input)
 
         val tvCondLabel = TextView(this).apply {
-            text = "Tình trạng món đồ"
+            text = "Tình trạng sản phẩm"
             textSize = 13f
             setTextColor(Color.parseColor("#334155"))
             setPadding(0, dp(10), 0, dp(4))
@@ -405,39 +309,96 @@ class CreateComboStep1Activity : AppCompatActivity() {
         val rgCondition = RadioGroup(this).apply {
             orientation = RadioGroup.HORIZONTAL
         }
-        conditions.forEachIndexed { idx, label ->
-            val rb = RadioButton(this).apply {
+        val radioButtons = conditions.mapIndexed { idx, label ->
+            RadioButton(this).apply {
                 id = View.generateViewId()
                 text = label
                 isChecked = idx == chosenCondIdx
                 setOnClickListener { chosenCondIdx = idx }
-            }
-            rgCondition.addView(rb)
+            }.also { rgCondition.addView(it) }
         }
         container.addView(rgCondition)
         scroll.addView(container)
 
-        AlertDialog.Builder(this)
-            .setTitle("Thêm món vào Combo")
+        btnPickFromMyListings.setOnClickListener {
+            lifecycleScope.launch {
+                val mySingles = ProductRepository.getMyListings(this@CreateComboStep1Activity)
+                    .filter { it.listingType != "COMBO" && it.status != "REMOVED" }
+                if (mySingles.isEmpty()) {
+                    Toast.makeText(
+                        this@CreateComboStep1Activity,
+                        "Bạn chưa có sản phẩm đơn nào đã đăng. Hãy chụp ảnh hoặc chọn từ thư viện!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@launch
+                }
+                val labels = mySingles.map {
+                    "${it.title} (${vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils.formatVnd(it.price, it.isFree)} · ${it.condition})"
+                }.toTypedArray()
+                AlertDialog.Builder(this@CreateComboStep1Activity)
+                    .setTitle("Chọn từ sản phẩm đã đăng")
+                    .setItems(labels) { _, which ->
+                        val picked = mySingles[which]
+                        input.setText(picked.title)
+                        input.error = null
+                        chosenPhotoUri = picked.primaryImageUri
+                        chosenResName = picked.primaryImageResName
+                        chosenEstimatedPrice = picked.price.coerceAtLeast(10000L)
+                        ivPreview.scaleType = ImageView.ScaleType.CENTER_CROP
+                        DrawableResolver.bindImage(ivPreview, chosenResName, chosenPhotoUri, fallbackRes)
+
+                        val condIdx = conditions.indexOfFirst { it.equals(picked.condition, ignoreCase = true) }
+                        if (condIdx >= 0) {
+                            chosenCondIdx = condIdx
+                            radioButtons.forEachIndexed { rIdx, rb -> rb.isChecked = rIdx == condIdx }
+                        }
+                    }
+                    .setNegativeButton("Đóng", null)
+                    .show()
+            }
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Thêm sản phẩm vào Combo")
             .setView(scroll)
-            .setPositiveButton("Thêm vào combo") { _, _ ->
-                val title = input.text.toString().trim().ifBlank { "Món đồ kèm combo #${totalItemCount() + 1}" }
-                extraAddedItems.add(
+            .setPositiveButton("Thêm vào combo", null)
+            .setNegativeButton("Hủy", null)
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val title = input.text.toString().trim()
+                if (title.isBlank()) {
+                    input.error = "Vui lòng nhập tên sản phẩm!"
+                    Toast.makeText(this, "Vui lòng nhập tên sản phẩm!", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                if (chosenPhotoUri.isNullOrBlank() && chosenResName.isNullOrBlank()) {
+                    Toast.makeText(
+                        this,
+                        "⚠️ Vui lòng chụp ảnh hoặc chọn ảnh từ thư viện cho sản phẩm!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@setOnClickListener
+                }
+
+                comboItems.add(
                     ComboItemEntity(
                         comboListingId = "",
                         itemTitle = title,
                         itemCondition = conditions[chosenCondIdx],
-                        imageResName = DrawableResolver.inferDrawableNameFromTitle(title),
+                        imageResName = chosenResName ?: "",
                         imageUri = chosenPhotoUri,
-                        estimatedPrice = 60000L,
-                        sortOrder = totalItemCount()
+                        estimatedPrice = chosenEstimatedPrice,
+                        sortOrder = comboItems.size
                     )
                 )
                 renderExtraAddedCards()
                 updateItemCounts()
+                dialog.dismiss()
             }
-            .setNegativeButton("Hủy", null)
-            .show()
+        }
+        dialog.show()
     }
 
     private fun renderExtraAddedCards() {
@@ -447,11 +408,18 @@ class CreateComboStep1Activity : AppCompatActivity() {
         toRemove.forEach { parent.removeView(it) }
 
         val insertIdx = parent.indexOfChild(binding.btnAddItem)
-        val staticCount = visibleStaticFlags.count { it }
-        extraAddedItems.forEachIndexed { idx, item ->
+        comboItems.forEachIndexed { idx, item ->
             val cardBinding = ItemCreateComboEditableBinding.inflate(LayoutInflater.from(this), parent, false)
             cardBinding.root.tag = "extra_combo_item"
-            cardBinding.tvExtraItemBadge.text = "Món ${staticCount + idx + 1}"
+            if (idx == 0) {
+                cardBinding.tvExtraItemBadge.text = "★ Ảnh bìa · Món 1"
+                cardBinding.tvExtraItemBadge.setBackgroundResource(R.drawable.bg_badge_cover_item1)
+                cardBinding.tvExtraItemBadge.setTextColor(Color.WHITE)
+            } else {
+                cardBinding.tvExtraItemBadge.text = "Món ${idx + 1}"
+                cardBinding.tvExtraItemBadge.setBackgroundResource(R.drawable.bg_badge_item_num)
+                cardBinding.tvExtraItemBadge.setTextColor(Color.parseColor("#4F46E5"))
+            }
             cardBinding.etExtraItemTitle.setText(item.itemTitle)
 
             DrawableResolver.bindImage(
@@ -462,25 +430,25 @@ class CreateComboStep1Activity : AppCompatActivity() {
             )
 
             cardBinding.ivExtraItemThumb.setOnClickListener {
-                imagePicker.showChooserDialog("Đổi ảnh Món ${staticCount + idx + 1}") { uri ->
-                    val latest = extraAddedItems.getOrNull(idx) ?: return@showChooserDialog
-                    val updated = latest.copy(imageUri = uri.toString())
-                    extraAddedItems[idx] = updated
+                imagePicker.showChooserDialog("Đổi ảnh Món ${idx + 1}") { uri ->
+                    val latest = comboItems.getOrNull(idx) ?: return@showChooserDialog
+                    val updated = latest.copy(imageUri = uri.toString(), imageResName = "")
+                    comboItems[idx] = updated
                     DrawableResolver.bindImage(
                         cardBinding.ivExtraItemThumb,
                         updated.imageResName,
                         updated.imageUri,
                         R.drawable.img_product_giai_tich
                     )
-                    Toast.makeText(this, "Đã cập nhật ảnh cho Món ${staticCount + idx + 1}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Đã cập nhật ảnh cho Món ${idx + 1}", Toast.LENGTH_SHORT).show()
                 }
             }
 
             cardBinding.etExtraItemTitle.addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    if (idx in extraAddedItems.indices) {
-                        extraAddedItems[idx] = extraAddedItems[idx].copy(itemTitle = s?.toString().orEmpty())
+                    if (idx in comboItems.indices) {
+                        comboItems[idx] = comboItems[idx].copy(itemTitle = s?.toString().orEmpty())
                     }
                 }
                 override fun afterTextChanged(s: Editable?) {}
@@ -509,18 +477,16 @@ class CreateComboStep1Activity : AppCompatActivity() {
             condViews.forEach { tv ->
                 tv.setOnClickListener {
                     val chosen = tv.text.toString()
-                    if (idx in extraAddedItems.indices) {
-                        extraAddedItems[idx] = extraAddedItems[idx].copy(itemCondition = chosen)
+                    if (idx in comboItems.indices) {
+                        comboItems[idx] = comboItems[idx].copy(itemCondition = chosen)
                     }
                     applyExtraConditionUi(chosen)
                 }
             }
 
             cardBinding.btnDeleteExtraItem.setOnClickListener {
-                if (totalItemCount() <= 2) {
-                    Toast.makeText(this, "⚠️ Combo phải có tối thiểu 2 món đồ!", Toast.LENGTH_SHORT).show()
-                } else if (idx in extraAddedItems.indices) {
-                    extraAddedItems.removeAt(idx)
+                if (idx in comboItems.indices) {
+                    comboItems.removeAt(idx)
                     renderExtraAddedCards()
                     updateItemCounts()
                 }
@@ -534,6 +500,26 @@ class CreateComboStep1Activity : AppCompatActivity() {
         val count = totalItemCount()
         binding.tvItemsCount.text = "$count/10 món"
         binding.tvAddButtonTitle.text = "+ Thêm món (Đã có $count/10 món)"
+        if (count < 2) {
+            binding.tvComboMinNotice.visibility = View.VISIBLE
+            binding.tvComboMinNotice.text = "⚠️ Combo phải có từ 2 sản phẩm trở lên (hiện có $count/2 sản phẩm tối thiểu). Vui lòng thêm món!"
+        } else {
+            binding.tvComboMinNotice.visibility = View.GONE
+        }
+    }
+
+    private fun showMinItemsErrorDialog() {
+        val currentCount = comboItems.size
+        val needed = (2 - currentCount).coerceAtLeast(1)
+        AlertDialog.Builder(this)
+            .setTitle("⚠️ Combo chưa đủ số lượng sản phẩm")
+            .setMessage(
+                "Combo bắt buộc phải có từ 2 sản phẩm trở lên (hiện mới có $currentCount sản phẩm).\n\n" +
+                    "Vui lòng thêm ít nhất $needed sản phẩm nữa (chụp ảnh, chọn từ thư viện hoặc chọn từ tin đã đăng)."
+            )
+            .setPositiveButton("Thêm sản phẩm ngay") { _, _ -> showAddExtraItemDialog() }
+            .setNegativeButton("Đóng", null)
+            .show()
     }
 
     private fun syncDraftFromUi() {
@@ -544,58 +530,24 @@ class CreateComboStep1Activity : AppCompatActivity() {
             catName.contains("điện tử", true) -> "electronics"
             else -> "tools"
         }
-        val items = mutableListOf<ComboItemEntity>()
-        if (visibleStaticFlags[0]) {
-            val t = binding.etItemTitle1.text.toString().trim().ifBlank { "Giáo trình Giải tích 1 & 2" }
-            items.add(
-                ComboItemEntity(
-                    comboListingId = "",
-                    itemTitle = t,
-                    itemCondition = staticConditions[0],
-                    imageResName = staticResNames[0],
-                    imageUri = staticPhotoUris[0],
-                    estimatedPrice = 110000L,
-                    sortOrder = items.size
-                )
+        val items = comboItems.mapIndexed { idx, item ->
+            item.copy(
+                itemTitle = item.itemTitle.trim(),
+                sortOrder = idx
             )
-        }
-        if (visibleStaticFlags[1]) {
-            val t = binding.etItemTitle2.text.toString().trim().ifBlank { "Máy tính khoa học Casio fx-580VN X" }
-            items.add(
-                ComboItemEntity(
-                    comboListingId = "",
-                    itemTitle = t,
-                    itemCondition = staticConditions[1],
-                    imageResName = staticResNames[1],
-                    imageUri = staticPhotoUris[1],
-                    estimatedPrice = 150000L,
-                    sortOrder = items.size
-                )
-            )
-        }
-        if (visibleStaticFlags[2]) {
-            val t = binding.etItemTitle3.text.toString().trim().ifBlank { "Đèn học tích điện chống cận" }
-            items.add(
-                ComboItemEntity(
-                    comboListingId = "",
-                    itemTitle = t,
-                    itemCondition = staticConditions[2],
-                    imageResName = staticResNames[2],
-                    imageUri = staticPhotoUris[2],
-                    estimatedPrice = 80000L,
-                    sortOrder = items.size
-                )
-            )
-        }
-        items.addAll(extraAddedItems)
+        }.toMutableList()
 
         ProductRepository.currentComboDraft = ProductRepository.currentComboDraft.copy(
             id = editingComboId ?: ProductRepository.currentComboDraft.id,
-            title = binding.etComboTitle.text.toString().trim().ifBlank { "Combo sinh viên UniTrade" },
+            title = binding.etComboTitle.text.toString().trim(),
             categoryName = catName,
             categoryId = catId,
             items = items,
-            estimatedRetailPrice = items.sumOf { it.estimatedPrice.coerceAtLeast(60000L) }
+            estimatedRetailPrice = if (editingComboId != null) {
+                ProductRepository.currentComboDraft.estimatedRetailPrice
+            } else {
+                items.sumOf { it.estimatedPrice }
+            }
         )
     }
 
@@ -609,7 +561,12 @@ class CreateComboStep1Activity : AppCompatActivity() {
             }
 
             if (totalItemCount() < 2) {
-                Toast.makeText(this, "Combo cần tối thiểu 2 món đồ!", Toast.LENGTH_SHORT).show()
+                showMinItemsErrorDialog()
+                return@setOnClickListener
+            }
+
+            if (comboItems.any { it.itemTitle.isBlank() }) {
+                Toast.makeText(this, "⚠️ Vui lòng nhập đầy đủ tên cho từng sản phẩm trong combo!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 

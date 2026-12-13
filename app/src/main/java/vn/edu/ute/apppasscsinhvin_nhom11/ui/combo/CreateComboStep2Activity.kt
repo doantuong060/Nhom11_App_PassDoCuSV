@@ -65,9 +65,10 @@ class CreateComboStep2Activity : AppCompatActivity() {
         val count = draft.items.size.coerceAtLeast(2)
         binding.tvComboStep2Count.text = "Combo $count món"
         if (draft.items.isNotEmpty()) {
+            val first = draft.items.first()
             binding.tvComboStep2Items.text = draft.items.joinToString(" + ") { it.itemTitle }
-            val coverId = DrawableResolver.resolveDrawableId(this, draft.items.first().imageResName)
-            binding.ivCoverSummary.setImageResource(coverId)
+            val coverId = DrawableResolver.resolveDrawableId(this, first.imageResName)
+            DrawableResolver.bindImage(binding.ivCoverSummary, first.imageResName, first.imageUri, coverId)
         }
         if (draft.comboPrice > 0) {
             binding.etComboPrice.setText(draft.comboPrice.toString())
@@ -195,15 +196,22 @@ class CreateComboStep2Activity : AppCompatActivity() {
         }
 
         binding.btnContinueStep3.setOnClickListener {
-            val comboPrice = binding.etComboPrice.text.toString().trim()
+            val comboPrice = SecurityUtils.parseVnd(binding.etComboPrice.text.toString())
             val desc = binding.etComboDescription.text.toString().trim()
 
-            if (comboPrice.isEmpty()) {
+            if (ProductRepository.currentComboDraft.items.size < 2) {
+                Toast.makeText(this, "⚠️ Combo phải có từ 2 sản phẩm trở lên!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (comboPrice <= 0L) {
+                binding.etComboPrice.error = "Vui lòng nhập giá combo hợp lệ!"
                 Toast.makeText(this, "Vui lòng nhập giá cho combo!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
             if (desc.isEmpty()) {
+                binding.etComboDescription.error = "Vui lòng nhập mô tả combo!"
                 Toast.makeText(this, "Vui lòng nhập mô tả combo!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }

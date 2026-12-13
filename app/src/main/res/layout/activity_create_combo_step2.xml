@@ -291,7 +291,7 @@
                         android:layout_marginTop="4dp"
                         android:includeFontPadding="false"
                         android:lineSpacingExtra="2dp"
-                        android:text="Giáo trình Giải tích + Máy tính fx-580VN + Đèn bàn mini"
+                        android:text=""
                         android:textColor="#0F172A"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -341,10 +341,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@null"
+                        android:hint="200.000"
                         android:includeFontPadding="false"
                         android:inputType="number"
-                        android:text="250.000"
+                        android:minWidth="120dp"
+                        android:text=""
                         android:textColor="#059669"
+                        android:textColorHint="#94A3B8"
                         android:textSize="32sp"
                         android:textStyle="bold" />
 
@@ -427,10 +430,12 @@
                     android:layout_height="match_parent"
                     android:layout_toStartOf="@id/tvRetailCurrency"
                     android:background="@null"
+                    android:hint="300.000"
                     android:includeFontPadding="false"
                     android:inputType="number"
-                    android:text="340.000"
+                    android:text=""
                     android:textColor="#0F172A"
+                    android:textColorHint="#94A3B8"
                     android:textSize="15.5sp"
                     android:textStyle="bold" />
 
@@ -525,12 +530,14 @@
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_input_field"
                 android:gravity="top|start"
+                android:hint="Mô tả chi tiết tình trạng từng sản phẩm, lý do pass combo và ưu đãi khi mua trọn gói..."
                 android:includeFontPadding="false"
                 android:lineSpacingExtra="3dp"
                 android:minHeight="95dp"
                 android:padding="12dp"
-                android:text="Dùng 1 học kỳ, còn đủ phụ kiện, bảo quản tốt trong phòng ký túc xá. Ưu tiên giao dịch nhanh gọn cho các bạn tân sinh viên hoặc ôn thi cuối kỳ."
+                android:text=""
                 android:textColor="#0F172A"
+                android:textColorHint="#94A3B8"
                 android:textSize="13.5sp" />
 
             <!-- FORM 4: TRƯỜNG VÀ KHU VỰC -->

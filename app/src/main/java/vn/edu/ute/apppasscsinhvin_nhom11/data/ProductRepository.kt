@@ -38,8 +38,8 @@ data class ComboDraftInput(
     var categoryName: String = "Tài liệu + Đồ dùng",
     var categoryId: String = "books",
     var items: MutableList<ComboItemEntity> = mutableListOf(),
-    var comboPrice: Long = 220000L,
-    var estimatedRetailPrice: Long = 350000L,
+    var comboPrice: Long = 0L,
+    var estimatedRetailPrice: Long = 0L,
     var description: String = "",
     var meetingSpots: List<String> = listOf("Căng tin KTX", "Thư viện trung tâm")
 )

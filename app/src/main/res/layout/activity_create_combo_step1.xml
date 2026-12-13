@@ -278,11 +278,12 @@
                     android:layout_height="match_parent"
                     android:layout_toStartOf="@id/btnClearTitle"
                     android:background="@null"
-                    android:hint="Nhập tên combo..."
+                    android:hint="Nhập tên combo (VD: Combo đồ dùng học kỳ 1)..."
                     android:includeFontPadding="false"
                     android:inputType="textCapSentences"
-                    android:text="Combo tân sinh viên"
+                    android:text=""
                     android:textColor="#0F172A"
+                    android:textColorHint="#94A3B8"
                     android:textSize="14sp" />
 
                 <ImageView
@@ -446,7 +447,7 @@
                     android:paddingTop="3dp"
                     android:paddingEnd="8dp"
                     android:paddingBottom="3dp"
-                    android:text="3/10 món"
+                    android:text="0/10 món"
                     android:textColor="#047857"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -475,12 +476,27 @@
                 android:textColor="#64748B"
                 android:textSize="11.5sp" />
 
-            <!-- ITEM 1 CARD -->
+            <!-- Warning Notice when < 2 items -->
+            <TextView
+                android:id="@+id/tvComboMinNotice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="#FEF2F2"
+                android:includeFontPadding="false"
+                android:padding="10dp"
+                android:text="⚠️ Combo cần có tối thiểu 2 sản phẩm trở lên. Hãy chọn sản phẩm hoặc chụp/chọn ảnh bên dưới."
+                android:textColor="#B91C1C"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- ITEM 1 CARD (Hidden, dynamic items are rendered below) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardItem1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:visibility="gone"
                 app:cardBackgroundColor="@android:color/white"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
@@ -640,6 +656,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
+                android:visibility="gone"
                 app:cardBackgroundColor="@android:color/white"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
@@ -799,6 +816,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
+                android:visibility="gone"
                 app:cardBackgroundColor="@android:color/white"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
@@ -984,7 +1002,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:includeFontPadding="false"
-                    android:text="+ Thêm món (Đã có 3/10 món)"
+                    android:text="+ Thêm món (Đã có 0/10 món)"
                     android:textColor="#065F46"
                     android:textSize="15sp"
                     android:textStyle="bold" />
