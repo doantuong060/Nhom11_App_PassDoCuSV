@@ -2,7 +2,7 @@
 -- CƠ SỞ DỮ LIỆU SQL SERVER: dbPassDoCuSinhVien
 -- Dự án: Ứng dụng Trao đổi & Pass Đồ Cũ Sinh Viên (Nhóm 11)
 -- Máy chủ: .\MSSQLSERVER02 (APPLE-MEWMEW\MSSQLSERVER02)
--- Toàn bộ 24 bảng, cột, khóa ngoại, View và dữ liệu đều sử dụng Tiếng Việt
+-- Toàn bộ 28 bảng (Sinh viên + Cổng Quản trị Admin), khóa ngoại, View và dữ liệu Tiếng Việt
 -- ============================================================================
 
 IF DB_ID(N'dbPassDoCuSinhVien') IS NULL
@@ -51,9 +51,15 @@ GO
 -- Drop lại các bảng Tiếng Việt nếu chạy lại script để làm mới toàn bộ dữ liệu Tiếng Việt
 IF OBJECT_ID(N'dbo.vw_TinDangDangBan', N'V') IS NOT NULL DROP VIEW dbo.vw_TinDangDangBan;
 IF OBJECT_ID(N'dbo.vw_ChiTietKhopNhuCau', N'V') IS NOT NULL DROP VIEW dbo.vw_ChiTietKhopNhuCau;
+IF OBJECT_ID(N'dbo.vw_TongQuanKiemDuyetAdmin', N'V') IS NOT NULL DROP VIEW dbo.vw_TongQuanKiemDuyetAdmin;
+IF OBJECT_ID(N'dbo.vw_ThongKeTheoCoSo', N'V') IS NOT NULL DROP VIEW dbo.vw_ThongKeTheoCoSo;
 GO
 
 DROP TABLE IF EXISTS
+    dbo.CauHinhChinhSachHeThong,
+    dbo.PhanQuyenQuanTri,
+    dbo.MauLyDoKiemDuyet,
+    dbo.NhatKyHoatDongAdmin,
     dbo.YeuCauHoTro,
     dbo.BaoCaoViPham,
     dbo.LichSuTimKiem,
@@ -81,7 +87,7 @@ DROP TABLE IF EXISTS
 GO
 
 -- ============================================================================
--- 1. TẠO 24 BẢNG QUAN HỆ HOÀN TOÀN BẰNG TIẾNG VIỆT
+-- 1. TẠO 28 BẢNG QUAN HỆ HOÀN TOÀN BẰNG TIẾNG VIỆT (SINH VIÊN & ADMIN)
 -- ============================================================================
 
 -- 1. Cơ sở đào tạo
@@ -482,8 +488,65 @@ CREATE TABLE dbo.YeuCauHoTro (
 CREATE NONCLUSTERED INDEX IX_YeuCauHoTro_MaNguoiDung ON dbo.YeuCauHoTro(MaNguoiDung);
 GO
 
+-- 25. Nhật ký hoạt động Quản trị viên (Admin Audit Log)
+CREATE TABLE dbo.NhatKyHoatDongAdmin (
+    MaNhatKy          NVARCHAR(60)  NOT NULL PRIMARY KEY,
+    TenNguoiThucHien  NVARCHAR(150) NOT NULL,
+    VaiTroThucHien    NVARCHAR(60)  NOT NULL,
+    LoaiHanhDong      NVARCHAR(80)  NOT NULL,
+    LoaiDoiTuong      NVARCHAR(60)  NOT NULL,
+    MaDoiTuong        NVARCHAR(60)  NOT NULL,
+    TieuDeDoiTuong    NVARCHAR(250) NOT NULL,
+    GhiChuChiTiet     NVARCHAR(500) NOT NULL,
+    NgayThucHien      DATETIME2     NOT NULL DEFAULT GETDATE()
+);
+CREATE NONCLUSTERED INDEX IX_NhatKyAdmin_LoaiHanhDong ON dbo.NhatKyHoatDongAdmin(LoaiHanhDong);
+CREATE NONCLUSTERED INDEX IX_NhatKyAdmin_NgayThucHien ON dbo.NhatKyHoatDongAdmin(NgayThucHien DESC);
+GO
+
+-- 26. Mẫu lý do kiểm duyệt & từ chối chuẩn hóa cho Admin
+CREATE TABLE dbo.MauLyDoKiemDuyet (
+    MaMau             NVARCHAR(50)  NOT NULL PRIMARY KEY,
+    PhanLoai          NVARCHAR(60)  NOT NULL, -- Yêu cầu sửa tin | Gỡ tin vi phạm | Từ chối thẻ SV
+    TieuDeMau         NVARCHAR(200) NOT NULL,
+    NoiDungChiTiet    NVARCHAR(500) NOT NULL,
+    MucDo             NVARCHAR(30)  NOT NULL DEFAULT N'Trung bình', -- Thấp | Trung bình | Cao
+    SoLuotSuDung      INT           NOT NULL DEFAULT 0
+);
+CREATE NONCLUSTERED INDEX IX_MauLyDo_PhanLoai ON dbo.MauLyDoKiemDuyet(PhanLoai);
+GO
+
+-- 27. Phân quyền Quản trị viên & Cộng tác viên Campus
+CREATE TABLE dbo.PhanQuyenQuanTri (
+    MaQuanTriVien     NVARCHAR(50)  NOT NULL PRIMARY KEY,
+    MaNguoiDung       NVARCHAR(50)  NULL CONSTRAINT FK_PhanQuyen_NguoiDung FOREIGN KEY REFERENCES dbo.NguoiDung(MaNguoiDung) ON DELETE SET NULL,
+    HoTen             NVARCHAR(150) NOT NULL,
+    EmailTruong       NVARCHAR(150) NOT NULL,
+    MaSinhVien        NVARCHAR(50)  NOT NULL,
+    TenCoSo           NVARCHAR(200) NOT NULL,
+    ChucDanh          NVARCHAR(80)  NOT NULL,
+    QuyenDuyetTin     BIT           NOT NULL DEFAULT 1,
+    QuyenDuyetTheSv   BIT           NOT NULL DEFAULT 1,
+    QuyenGoViPham     BIT           NOT NULL DEFAULT 0,
+    QuyenCauHinhAi    BIT           NOT NULL DEFAULT 0,
+    DangHoatDong      BIT           NOT NULL DEFAULT 1,
+    NgayCapNhat       DATETIME2     NOT NULL DEFAULT GETDATE()
+);
+GO
+
+-- 28. Cấu hình chính sách kiểm duyệt AI & Hệ thống Admin
+CREATE TABLE dbo.CauHinhChinhSachHeThong (
+    MaCauHinh         NVARCHAR(60)  NOT NULL PRIMARY KEY,
+    TenChinhSach      NVARCHAR(200) NOT NULL,
+    GiaTriBat         BIT           NOT NULL DEFAULT 1,
+    MoTaChiTiet       NVARCHAR(400) NOT NULL,
+    CapNhatBoi        NVARCHAR(150) NOT NULL,
+    NgayCapNhat       DATETIME2     NOT NULL DEFAULT GETDATE()
+);
+GO
+
 -- ============================================================================
--- 2. TẠO 2 VIEW TIẾNG VIỆT HỖ TRỢ TRUY VẤN NHANH TRÊN SSMS
+-- 2. TẠO CÁC VIEW TIẾNG VIỆT HỖ TRỢ TRUY VẤN NHANH TRÊN SSMS
 -- ============================================================================
 CREATE VIEW dbo.vw_TinDangDangBan AS
 SELECT td.MaTinDang,
@@ -516,6 +579,32 @@ FROM dbo.GoiYKhopNhuCau gy
 INNER JOIN dbo.NhuCauTimMua nc ON gy.MaNhuCau = nc.MaNhuCau
 INNER JOIN dbo.NguoiDung nd ON nc.MaNguoiMua = nd.MaNguoiDung
 INNER JOIN dbo.TinDangSanPham td ON gy.MaTinDang = td.MaTinDang;
+GO
+
+CREATE VIEW dbo.vw_TongQuanKiemDuyetAdmin AS
+SELECT
+    (SELECT COUNT(*) FROM dbo.NguoiDung WHERE LaQuanTriVien = 0) AS TongSinhVien,
+    (SELECT COUNT(*) FROM dbo.HoSoXacMinhSinhVien WHERE TrangThai = N'Chờ duyệt') AS HoSoTheChoDuyet,
+    (SELECT COUNT(*) FROM dbo.TinDangSanPham WHERE TrangThai = N'Đang bán') AS TinDangHienThi,
+    (SELECT COUNT(*) FROM dbo.TinDangSanPham WHERE TrangThai = N'Chờ duyệt') AS TinVaComboChoDuyet,
+    (SELECT COUNT(*) FROM dbo.TinDangSanPham WHERE BiAiCanhBao = 1) AS TinBiAiCanhBao,
+    (SELECT COUNT(*) FROM dbo.NhuCauTimMua WHERE TrangThai IN (N'Đang chờ duyệt', N'Bị gắn cờ')) AS NhuCauCanXuLy,
+    (SELECT COUNT(*) FROM dbo.BaoCaoViPham WHERE TrangThai = N'Đang chờ xử lý') AS BaoCaoDangMo,
+    (SELECT COUNT(*) FROM dbo.YeuCauHoTro WHERE TrangThai = N'Đang mở') AS KhieuNaiDangMo,
+    (SELECT COUNT(*) FROM dbo.NhatKyHoatDongAdmin) AS TongNhatKyAdmin,
+    (SELECT COUNT(*) FROM dbo.PhanQuyenQuanTri WHERE DangHoatDong = 1) AS QuanTriVienDangHoatDong;
+GO
+
+CREATE VIEW dbo.vw_ThongKeTheoCoSo AS
+SELECT cs.MaCoSo,
+       cs.TenCoSo,
+       cs.TenVietTat,
+       (SELECT COUNT(*) FROM dbo.NguoiDung nd WHERE nd.MaCoSo = cs.MaCoSo AND nd.LaQuanTriVien = 0) AS TongSinhVien,
+       (SELECT COUNT(*) FROM dbo.NguoiDung nd WHERE nd.MaCoSo = cs.MaCoSo AND nd.LaQuanTriVien = 0 AND nd.TrangThaiXacMinh = N'Đã xác minh') AS SinhVienDaXacMinh,
+       (SELECT COUNT(*) FROM dbo.TinDangSanPham td WHERE td.MaCoSo = cs.MaCoSo AND td.TrangThai = N'Đang bán') AS TinDangBan,
+       (SELECT COUNT(*) FROM dbo.TinDangSanPham td WHERE td.MaCoSo = cs.MaCoSo AND td.TrangThai = N'Chờ duyệt') AS TinChoDuyet
+FROM dbo.CoSoDaoTao cs
+WHERE cs.MaCoSo <> N'coso_tatca';
 GO
 
 -- ============================================================================
@@ -721,5 +810,37 @@ INSERT INTO dbo.BaoCaoViPham (MaBaoCao, MaNguoiBaoCao, LoaiDoiTuong, MaDoiTuong,
 (N'bc_3', N'nd_hai_dang',    N'Tin đăng', N'tin_baocao_3', N'Pass lại tài khoản xem phim dùng chung giá rẻ', N'30.000đ',  N'Thảo Vy (K67) • Thư viện',   N'Cảnh báo: Tin rác dịch vụ trực tuyến không hợp lệ',   2, N'Đang chờ xử lý', DATEADD(HOUR, -4, @hienTai));
 
 INSERT INTO dbo.YeuCauHoTro (MaYeuCau, MaNguoiDung, LoaiHoTro, MaThamChieu, NoiDung, TrangThai, NgayTao) VALUES
-(N'ht_1', N'nd_minh_anh', N'Khiếu nại tin đăng', N'tin_cua_toi_3', N'Mình đã chụp lại ảnh rõ tem nguồn sạc đèn bàn tích điện, nhờ Ban Quản trị duyệt lại giúp.', N'Đang mở', DATEADD(HOUR, -2, @hienTai));
+(N'ht_1', N'nd_minh_anh', N'Khiếu nại tin đăng',  N'tin_cua_toi_3', N'Mình đã chụp lại ảnh rõ tem nguồn sạc đèn bàn tích điện, nhờ Ban Quản trị duyệt lại giúp.', N'Đang mở',  DATEADD(HOUR, -2, @hienTai)),
+(N'ht_2', N'nd_minh_thao',N'Kháng nghị thẻ SV',   N'#HS-241089',    N'Em đã chụp lại mặt trước thẻ sinh viên ĐH SPKT dưới ánh sáng rõ nét hơn, nhờ Admin xem xét lại.', N'Đang mở',  DATEADD(HOUR, -1, @hienTai)),
+(N'ht_3', N'nd_hoang_dat',N'Báo lỗi hệ thống',   NULL,             N'Gửi góp ý bổ sung bộ lọc theo giảng đường khu F tại ĐH Bách khoa.',                              N'Đã xử lý', DATEADD(DAY, -1, @hienTai));
+
+-- Dữ liệu mẫu Cổng Quản trị Admin (khớp Room DB v2)
+INSERT INTO dbo.NhatKyHoatDongAdmin (MaNhatKy, TenNguoiThucHien, VaiTroThucHien, LoaiHanhDong, LoaiDoiTuong, MaDoiTuong, TieuDeDoiTuong, GhiChuChiTiet, NgayThucHien) VALUES
+(N'nk_1', N'Ban Quản Trị UniTrade', N'Siêu Quản Trị',  N'Duyệt tin đăng',          N'Tin đăng',   N'tin_giaitich_1',    N'Giáo trình Giải tích 1 & 2 ĐHBK',              N'Duyệt hiển thị lên sàn sau kiểm tra AI hợp lệ.',                       DATEADD(MINUTE, -15, @hienTai)),
+(N'nk_2', N'Nguyễn Minh Tuấn',      N'CTV Duyệt Tin',   N'Yêu cầu sửa',             N'Combo',      N'combo_tan_sv_cntt', N'Combo 3 món tân sinh viên CNTT',               N'Yêu cầu chụp rõ tem mặt sau máy tính Casio fx-580VN X trước khi duyệt.', DATEADD(MINUTE, -42, @hienTai)),
+(N'nk_3', N'Trần Thảo Vy',          N'CTV Duyệt Thẻ SV',N'Duyệt thẻ SV',            N'Sinh viên',  N'nd_minh_anh',       N'Lê Minh Anh (MSSV: 2113456)',                  N'Khớp thẻ sinh viên chính chủ ĐH Bách khoa, cấp tick xanh xác minh.',   DATEADD(HOUR, -2, @hienTai)),
+(N'nk_4', N'Ban Quản Trị UniTrade', N'Siêu Quản Trị',  N'Gỡ vi phạm',              N'Báo cáo',    N'tin_cua_toi_6',     N'Tài liệu Photo Đề thi có đáp án Giải tích',    N'Gỡ bài đăng vi phạm quy chế học vụ & cộng 1 lần cảnh cáo người đăng.', DATEADD(HOUR, -4, @hienTai)),
+(N'nk_5', N'Ban Quản Trị UniTrade', N'Siêu Quản Trị',  N'Thay đổi chính sách AI',  N'Hệ thống',   N'ai_policy',         N'Bật quét từ khóa & giá bất thường 1đ-999đ',    N'Đồng bộ cấu hình AI Auto-Moderation sang luồng đăng bài Sinh viên.',   DATEADD(HOUR, -6, @hienTai)),
+(N'nk_6', N'Ban Quản Trị UniTrade', N'Siêu Quản Trị',  N'Cập nhật phân quyền',     N'Quản trị',   N'qtv_bk_1',          N'Nguyễn Minh Tuấn (CTV Duyệt Tin)',             N'Kích hoạt quyền duyệt tin đăng & thẻ SV tại ĐH Bách khoa – ĐHĐN.',     DATEADD(DAY, -1, @hienTai));
+
+INSERT INTO dbo.MauLyDoKiemDuyet (MaMau, PhanLoai, TieuDeMau, NoiDungChiTiet, MucDo, SoLuotSuDung) VALUES
+(N'mau_sua_1', N'Yêu cầu sửa tin',  N'Ảnh sản phẩm mờ hoặc thiếu góc chụp',          N'Ảnh đăng tải hiện bị mờ/thiếu góc chụp thực tế. Vui lòng chụp lại rõ nét tối thiểu 2 góc.',         N'Thấp',       14),
+(N'mau_sua_2', N'Yêu cầu sửa tin',  N'Sai danh mục hoặc thiếu mô tả tình trạng',      N'Bài đăng chưa chọn đúng danh mục hoặc thiếu mô tả chi tiết tình trạng sử dụng (%).',                  N'Thấp',       9),
+(N'mau_sua_3', N'Yêu cầu sửa tin',  N'Giá bán chưa rõ ràng / nghi vấn câu tương tác', N'Vui lòng cập nhật đúng giá thực tế (hoặc bật chế độ Tặng miễn phí 0đ nếu là đồ cho tặng).',          N'Trung bình', 6),
+(N'mau_go_1',  N'Gỡ tin vi phạm',   N'Tài liệu thi cử / đề thi cấm lưu hành',        N'Nội dung liên quan đến đề thi, phao thi hoặc tài liệu mật vi phạm quy chế học vụ nhà trường.',        N'Cao',        5),
+(N'mau_go_2',  N'Gỡ tin vi phạm',   N'Hàng cấm KTX / Vape, Pod, đồ uống có cồn',     N'Mặt hàng thuộc danh mục cấm mua bán trao đổi trong khuôn viên Đại học và Ký túc xá.',                 N'Cao',        4),
+(N'mau_go_3',  N'Gỡ tin vi phạm',   N'Hàng giả / Replica 1:1 / Spam dịch vụ',        N'Sản phẩm bị phản ánh là hàng nhái, kém chất lượng hoặc bài đăng spam dịch vụ ngoài sinh viên.',       N'Trung bình', 3),
+(N'mau_the_1', N'Từ chối thẻ SV',   N'Ảnh thẻ SV mờ, lóa sáng không đọc được MSSV',  N'Ảnh chụp thẻ sinh viên bị lóa hoặc mờ số MSSV. Vui lòng chụp lại dưới ánh sáng rõ nét.',             N'Thấp',       11),
+(N'mau_the_2', N'Từ chối thẻ SV',   N'Họ tên hoặc MSSV chưa khớp email trường',      N'Thông tin MSSV nhập vào không trùng khớp với họ tên trên ảnh thẻ sinh viên tải lên.',                 N'Trung bình', 4);
+
+INSERT INTO dbo.PhanQuyenQuanTri (MaQuanTriVien, MaNguoiDung, HoTen, EmailTruong, MaSinhVien, TenCoSo, ChucDanh, QuyenDuyetTin, QuyenDuyetTheSv, QuyenGoViPham, QuyenCauHinhAi, DangHoatDong, NgayCapNhat) VALUES
+(N'qtv_sieu_1', N'nd_quan_tri',  N'Ban Quản Trị UniTrade (Lê Văn Hải)', N'admin@ute.udn.vn',  N'2415053122316', N'ĐH Sư phạm Kỹ thuật (UTE)',     N'Siêu Quản Trị',    1, 1, 1, 1, 1, @hienTai),
+(N'qtv_bk_1',   N'nd_quoc_huy',  N'Nguyễn Minh Tuấn',                   N'tuan.bk@dut.udn.vn',N'102210142',     N'ĐH Bách khoa – ĐH Đà Nẵng',     N'CTV Duyệt Tin',    1, 1, 0, 0, 1, DATEADD(HOUR, -12, @hienTai)),
+(N'qtv_kt_1',   N'nd_thao_vy',   N'Trần Thảo Vy',                       N'vy.kt@due.udn.vn',  N'24112140118',   N'ĐH Kinh tế – ĐH Đà Nẵng (DUE)', N'CTV Duyệt Thẻ SV', 0, 1, 0, 0, 1, DATEADD(DAY, -1, @hienTai)),
+(N'qtv_ktx_1',  N'nd_hoang_dat', N'Phạm Hoàng Đạt',                     N'dat.vku@vku.udn.vn',N'24IT089',       N'KTX Khu A & VKU',               N'CTV Hỗ Trợ',       1, 0, 1, 0, 0, DATEADD(DAY, -2, @hienTai));
+
+INSERT INTO dbo.CauHinhChinhSachHeThong (MaCauHinh, TenChinhSach, GiaTriBat, MoTaChiTiet, CapNhatBoi, NgayCapNhat) VALUES
+(N'cs_ai_tukhoa',   N'Quét từ khóa vi phạm & hàng cấm',        1, N'Tự động gắn cờ các tin chứa 22 từ khóa cấm: đề thi, phao thi, vape, pod, replica 1:1, key lậu...', N'Ban Quản Trị UniTrade', @hienTai),
+(N'cs_ai_giabatthuong', N'Gắn cờ giá bất thường (1đ - 999đ)',  1, N'Chặn tin rao giá tượng trưng dưới 1.000đ (trừ 0đ cho tặng) để câu tương tác.',                    N'Ban Quản Trị UniTrade', @hienTai),
+(N'cs_batbuocduyet',N'Bắt buộc Admin duyệt trước khi lên sàn', 1, N'Khi bật: mọi tin đăng & combo mới phải qua hàng đợi duyệt của Ban Quản trị.',                      N'Ban Quản Trị UniTrade', @hienTai);
 GO
