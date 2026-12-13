@@ -86,7 +86,7 @@ function append(parent, child, opts = {}) {
   if (parent.layoutMode && parent.layoutMode !== 'NONE') {
     if (opts.fillW) child.layoutSizingHorizontal = 'FILL';
     if (opts.fillH) child.layoutSizingVertical = 'FILL';
-    if (opts.grow) child.layoutGrow = opts.grow;
+    if (opts.grow) child.layoutGrow = 1;
   }
   return child;
 }
@@ -471,7 +471,7 @@ function buildScreen0_StudentSwitch() {
 
   const actRow = autoFrame('Actions', { dir: 'HORIZONTAL', gap: 10 });
   append(actRow, btn('Ở lại Sinh viên', DS.surface, DS.textPrimary, DS.outline, 40, 10, 12), { fillW: true, grow: 1 });
-  append(actRow, btn('Vào Cổng Admin', DS.primary, DS.white, null, 40, 10, 12), { fillW: true, grow: 1.2 });
+  append(actRow, btn('Vào Cổng Admin', DS.primary, DS.white, null, 40, 10, 12), { fillW: true, grow: 1 });
   append(modal, actRow, { fillW: true });
   append(body, modal, { fillW: true });
 
@@ -638,7 +638,7 @@ function buildScreen2a_ListingModeration() {
   const tPost = autoFrame('Tab Bài đăng', { dir: 'HORIZONTAL', gap: 5, r: 8, fills: solid(DS.surface), shadow: true, align: 'CENTER', justify: 'CENTER' });
   addTxt(tPost, 'Bài đăng', 12.5, DS.textPrimary, 'Bold');
   append(tPost, badge('9', DS.primary, DS.white, null, 6, 6, 2, 10));
-  append(seg, tPost, { fillW: true, grow: 1.15, fillH: true });
+  append(seg, tPost, { fillW: true, grow: 1, fillH: true });
 
   const tCombo = autoFrame('Tab Combo', { dir: 'HORIZONTAL', gap: 5, r: 8, align: 'CENTER', justify: 'CENTER' });
   addTxt(tCombo, 'Combo', 12.5, DS.slate, 'Bold');
@@ -697,9 +697,9 @@ function buildScreen2a_ListingModeration() {
   append(c1, aiWarn, { fillW: true });
 
   const c1Act = autoFrame('Actions', { dir: 'HORIZONTAL', gap: 8 });
-  append(c1Act, btn('Chi tiết', DS.surface, DS.textPrimary, DS.outline, 38, 10, 12), { fillW: true, grow: 0.9 });
-  append(c1Act, btn('Cần sửa', DS.surface, DS.warningAmber, DS.warningBorder, 38, 10, 12), { fillW: true, grow: 1 });
-  append(c1Act, btn('Duyệt lên sàn', DS.primary, DS.white, null, 38, 10, 12), { fillW: true, grow: 1.2 });
+  append(c1Act, btn('Chi tiết', DS.surface, DS.textPrimary, DS.outline, 38, 10, 12));
+  append(c1Act, btn('Cần sửa', DS.surface, DS.warningAmber, DS.warningBorder, 38, 10, 12));
+  append(c1Act, btn('Duyệt lên sàn', DS.primary, DS.white, null, 38, 10, 12), { fillW: true, grow: 1 });
   append(c1, c1Act, { fillW: true });
   append(feed, c1, { fillW: true });
 
@@ -748,7 +748,7 @@ function buildScreen2b_ComboAndDemands() {
   const tCombo = autoFrame('Tab Combo', { dir: 'HORIZONTAL', gap: 5, r: 8, fills: solid(DS.surface), shadow: true, align: 'CENTER', justify: 'CENTER' });
   addTxt(tCombo, 'Combo', 12.5, DS.textPrimary, 'Bold');
   append(tCombo, badge('2', DS.primary, DS.white, null, 6, 6, 2, 10));
-  append(seg, tCombo, { fillW: true, grow: 1.2, fillH: true });
+  append(seg, tCombo, { fillW: true, grow: 1, fillH: true });
 
   const tDemand = autoFrame('Tab Nhu cầu', { dir: 'HORIZONTAL', gap: 5, r: 8, align: 'CENTER', justify: 'CENTER' });
   addTxt(tDemand, 'Nhu cầu', 12.5, DS.slate, 'Bold');
@@ -797,7 +797,7 @@ function buildScreen2b_ComboAndDemands() {
   addTxt(cc, 'Kiểm tra chi tiết từng món ▸', 12, DS.primary, 'Bold');
   const comboActs = autoFrame('Combo Actions', { dir: 'HORIZONTAL', gap: 8 });
   append(comboActs, btn('Yêu cầu sửa', DS.surface, DS.warningAmber, DS.warningBorder, 38, 10, 12), { fillW: true, grow: 1 });
-  append(comboActs, btn('Duyệt combo', DS.primary, DS.white, null, 38, 10, 12), { fillW: true, grow: 1.2 });
+  append(comboActs, btn('Duyệt combo', DS.primary, DS.white, null, 38, 10, 12), { fillW: true, grow: 1 });
   append(cc, comboActs, { fillW: true });
   append(body, cc, { fillW: true });
 
@@ -901,9 +901,9 @@ function buildScreen3_ModerationDetail() {
   const sticky = autoFrame('Sticky Bottom Moderation Bar', {
     dir: 'HORIZONTAL', p: 12, gap: 8, fills: solid(DS.surface), stroke: DS.outline, align: 'CENTER',
   });
-  append(sticky, btn('Gỡ tin', DS.error, DS.white, null, 42, 10, 12.5), { fillW: true, grow: 0.9 });
-  append(sticky, btn('Cần sửa', DS.surface, DS.warningAmber, DS.warningBorder, 42, 10, 12.5), { fillW: true, grow: 1 });
-  append(sticky, btn('Duyệt lên sàn', DS.primary, DS.white, null, 42, 10, 12.5), { fillW: true, grow: 1.3 });
+  append(sticky, btn('Gỡ tin', DS.error, DS.white, null, 42, 10, 12.5));
+  append(sticky, btn('Cần sửa', DS.surface, DS.warningAmber, DS.warningBorder, 42, 10, 12.5));
+  append(sticky, btn('Duyệt lên sàn', DS.primary, DS.white, null, 42, 10, 12.5), { fillW: true, grow: 1 });
   append(screen, sticky, { fillW: true });
 
   return screen;
@@ -961,7 +961,7 @@ function buildScreen4_StudentManagement() {
 
   const sActs1 = autoFrame('Actions', { dir: 'HORIZONTAL', gap: 8 });
   append(sActs1, btn('Từ chối thẻ', DS.surface, DS.error, DS.errorBorder, 38, 10, 12), { fillW: true, grow: 1 });
-  append(sActs1, btn('Phê duyệt xác minh', DS.primary, DS.white, null, 38, 10, 12), { fillW: true, grow: 1.4 });
+  append(sActs1, btn('Phê duyệt xác minh', DS.primary, DS.white, null, 38, 10, 12), { fillW: true, grow: 1 });
   append(sc1, sActs1, { fillW: true });
   append(feed, sc1, { fillW: true });
 
@@ -1034,9 +1034,9 @@ function buildScreen5_ReportsAndAppeals() {
   append(rc1, rReason, { fillW: true });
 
   const rActs = autoFrame('Actions', { dir: 'HORIZONTAL', gap: 8 });
-  append(rActs, btn('Chi tiết', DS.surface, DS.textPrimary, DS.outline, 40, 10, 12), { fillW: true, grow: 0.9 });
-  append(rActs, btn('Bỏ qua', DS.surface, DS.textPrimary, DS.outline, 40, 10, 12), { fillW: true, grow: 0.9 });
-  append(rActs, btn('Gỡ & Cảnh báo', DS.error, DS.white, null, 40, 10, 12), { fillW: true, grow: 1.3 });
+  append(rActs, btn('Chi tiết', DS.surface, DS.textPrimary, DS.outline, 40, 10, 12));
+  append(rActs, btn('Bỏ qua', DS.surface, DS.textPrimary, DS.outline, 40, 10, 12));
+  append(rActs, btn('Gỡ & Cảnh báo', DS.error, DS.white, null, 40, 10, 12), { fillW: true, grow: 1 });
   append(rc1, rActs, { fillW: true });
   append(feed, rc1, { fillW: true });
 
@@ -1054,8 +1054,8 @@ function buildScreen5_ReportsAndAppeals() {
   addTxt(tMsg, 'Em đã chụp lại ảnh thẻ sinh viên rõ nét hơn nhờ Admin xem xét mở khóa xác minh giúp em.', 12.5, DS.textSecondary, 'Regular', { fillW: true });
   append(tc, tMsg, { fillW: true });
   const tActs = autoFrame('Actions', { dir: 'HORIZONTAL', gap: 8 });
-  append(tActs, btn('Hồ sơ Sinh viên', DS.surface, DS.textPrimary, DS.outline, 40, 10, 12), { fillW: true, grow: 1 });
-  append(tActs, btn('Đánh dấu đã xử lý', DS.primary, DS.white, null, 40, 10, 12), { fillW: true, grow: 1.2 });
+  append(tActs, btn('Hồ sơ Sinh viên', DS.surface, DS.textPrimary, DS.outline, 40, 10, 12));
+  append(tActs, btn('Đánh dấu đã xử lý', DS.primary, DS.white, null, 40, 10, 12), { fillW: true, grow: 1 });
   append(tc, tActs, { fillW: true });
   append(feed, tc, { fillW: true });
 
