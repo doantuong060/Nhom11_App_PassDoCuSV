@@ -144,4 +144,25 @@ interface UserDao {
 
     @Query("UPDATE student_verifications SET appealMessage = :appealMessage, status = 'PENDING' WHERE id = :id")
     suspend fun updateVerificationAppeal(id: String, appealMessage: String)
+
+    @Query("SELECT * FROM users WHERE isAdmin = 1 ORDER BY createdAt ASC LIMIT 1")
+    suspend fun getAdminUser(): UserEntity?
+
+    @Query("SELECT * FROM users WHERE isAdmin = 0 ORDER BY createdAt DESC")
+    suspend fun getAllStudents(): List<UserEntity>
+
+    @Query("UPDATE users SET warningCount = :count WHERE id = :userId")
+    suspend fun setWarningCount(userId: String, count: Int)
+
+    @Query("SELECT COUNT(*) FROM users WHERE isAdmin = 0")
+    suspend fun getStudentCount(): Int
+
+    @Query("SELECT COUNT(*) FROM users WHERE isAdmin = 0 AND verificationStatus = :status")
+    suspend fun countStudentsByVerificationStatus(status: String): Int
+
+    @Query("SELECT COALESCE(SUM(co2SavedKg), 0.0) FROM users WHERE isAdmin = 0")
+    suspend fun sumTotalCo2SavedKg(): Double
+
+    @Query("SELECT COALESCE(SUM(itemsTradedCount), 0) FROM users WHERE isAdmin = 0")
+    suspend fun sumTotalItemsTraded(): Int
 }

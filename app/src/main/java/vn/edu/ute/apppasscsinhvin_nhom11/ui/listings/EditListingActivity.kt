@@ -372,7 +372,7 @@ class EditListingActivity : AppCompatActivity() {
                 Toast.makeText(this@EditListingActivity, "💾 Đã lưu bản nháp \"$title\"!", Toast.LENGTH_SHORT).show()
                 finish()
             } else {
-                Toast.makeText(this@EditListingActivity, "✓ Đã cập nhật và đưa tin \"$title\" lên sàn!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@EditListingActivity, "✓ Đã gửi lại tin \"$title\" tới Ban Quản trị chờ duyệt!", Toast.LENGTH_SHORT).show()
                 val intent = Intent(this@EditListingActivity, SingleListingSubmittedSuccessActivity::class.java).apply {
                     putExtra("EXTRA_PRODUCT_ID", updated?.id ?: listingId)
                     putExtra("EXTRA_PRODUCT_TITLE", updated?.title ?: title)

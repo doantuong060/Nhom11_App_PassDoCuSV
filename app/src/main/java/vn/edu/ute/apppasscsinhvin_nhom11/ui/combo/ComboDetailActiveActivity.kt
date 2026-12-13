@@ -25,6 +25,7 @@ import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemComboDetailRowBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.chat.DirectChatActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.common.ListingReportHelper
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.product.TrackItemBottomSheetFragment
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.profile.SellerProfileActivity
 
@@ -309,7 +310,15 @@ class ComboDetailActiveActivity : AppCompatActivity() {
                             }
                             startActivity(intent)
                         }
-                        else -> Toast.makeText(this, "${options[which]} thành công!", Toast.LENGTH_SHORT).show()
+                        1 -> {
+                            ListingReportHelper.showReportDialog(
+                                activity = this,
+                                listingId = comboId,
+                                listingTitle = tvComboTitle.text.toString(),
+                                ownerId = sellerId
+                            )
+                        }
+                        else -> Toast.makeText(this, "Đã sao chép liên kết combo!", Toast.LENGTH_SHORT).show()
                     }
                 }
                 .show()

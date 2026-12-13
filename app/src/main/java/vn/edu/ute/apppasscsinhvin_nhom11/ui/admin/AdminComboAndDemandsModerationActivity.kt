@@ -22,7 +22,6 @@ import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AdminDemandModerationDi
 import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemAdminComboModerationBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemAdminDemandModerationBinding
-import vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.ComboDetailActiveActivity
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -33,7 +32,9 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
     private lateinit var tabAdminPost: LinearLayout
     private lateinit var tabAdminCombo: LinearLayout
     private lateinit var tabAdminDemand: LinearLayout
+    private lateinit var tvAdminPostCountBadge: TextView
     private lateinit var tvAdminComboCountBadge: TextView
+    private lateinit var tvAdminDemandCountBadge: TextView
 
     private lateinit var chipAdminPending: LinearLayout
     private lateinit var chipAdminAiFlagged: LinearLayout
@@ -54,12 +55,7 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
 
     private lateinit var btnRefreshAdminList: MaterialButton
 
-    // Bottom Nav
-    private lateinit var adminNavDashboard: LinearLayout
-    private lateinit var adminNavModeration: LinearLayout
-    private lateinit var adminNavStudent: LinearLayout
-    private lateinit var adminNavReport: LinearLayout
-    private lateinit var adminNavSystem: LinearLayout
+    // Bottom Nav handled by AdminNavHelper
 
     private var currentFilterMode: String = "PENDING" // PENDING | AI_FLAGGED | PROCESSED
     private var showCombosSection: Boolean = true
@@ -71,8 +67,22 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
         setContentView(R.layout.activity_admin_combo_and_demands_moderation)
 
         initViews()
+        applyInitialSection(intent)
         setupListeners()
         loadModerationQueue()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        applyInitialSection(intent)
+        loadModerationQueue()
+    }
+
+    private fun applyInitialSection(intent: Intent?) {
+        val section = intent?.getStringExtra(AdminNavHelper.EXTRA_SECTION)
+        showCombosSection = section != "DEMAND"
+        updateSegmentedTabs(comboSelected = showCombosSection)
     }
 
     override fun onResume() {
@@ -86,7 +96,9 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
         tabAdminPost = findViewById(R.id.tabAdminPost)
         tabAdminCombo = findViewById(R.id.tabAdminCombo)
         tabAdminDemand = findViewById(R.id.tabAdminDemand)
+        tvAdminPostCountBadge = findViewById(R.id.tvAdminPostCountBadge)
         tvAdminComboCountBadge = findViewById(R.id.tvAdminComboCountBadge)
+        tvAdminDemandCountBadge = findViewById(R.id.tvAdminDemandCountBadge)
 
         chipAdminPending = findViewById(R.id.chipAdminPending)
         chipAdminAiFlagged = findViewById(R.id.chipAdminAiFlagged)
@@ -109,32 +121,16 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
         cardDemandViolation.visibility = View.GONE
 
         btnRefreshAdminList = findViewById(R.id.btnRefreshAdminList)
-
-        adminNavDashboard = findViewById(R.id.adminNavDashboard)
-        adminNavModeration = findViewById(R.id.adminNavModeration)
-        adminNavStudent = findViewById(R.id.adminNavStudent)
-        adminNavReport = findViewById(R.id.adminNavReport)
-        adminNavSystem = findViewById(R.id.adminNavSystem)
     }
 
     private fun setupListeners() {
+        AdminNavHelper.bindSwitchToStudentButton(this, findViewById(R.id.btnSwitchToStudentComboAdmin))
         findViewById<View>(R.id.btnBackAdmin)?.setOnClickListener {
-            finish()
+            if (isTaskRoot) AdminNavHelper.confirmAndSwitchToStudent(this) else finish()
         }
 
         btnAdminNotif.setOnClickListener {
-            launchInActivity(this) {
-                val db = UniTradeDatabase.getInstance(this@AdminComboAndDemandsModerationActivity)
-                val pendingSingles = db.catalogDao().countListingsByStatus("PENDING")
-                val (combos, demands) = EngagementRepository.getAdminComboAndDemandQueue(
-                    this@AdminComboAndDemandsModerationActivity
-                )
-                Toast.makeText(
-                    this@AdminComboAndDemandsModerationActivity,
-                    "Ca trực QTV: $pendingSingles bài chờ duyệt, ${combos.size} combo & ${demands.size} nhu cầu cần xử lý.",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
+            startActivity(Intent(this, AdminReportsActivity::class.java))
         }
 
         // Segmented Tabs
@@ -180,26 +176,14 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
             Toast.makeText(this, "✓ Đã làm mới danh sách hàng chờ kiểm duyệt!", Toast.LENGTH_SHORT).show()
         }
 
-        // Admin Bottom Navigation
-        adminNavDashboard.setOnClickListener {
-            finish()
-        }
-
-        adminNavModeration.setOnClickListener {
-            loadModerationQueue()
-        }
-
-        adminNavStudent.setOnClickListener {
-            startActivity(Intent(this, AdminStudentApprovalActivity::class.java))
-        }
-
-        adminNavReport.setOnClickListener {
-            startActivity(Intent(this, AdminListingModerationActivity::class.java))
-        }
-
-        adminNavSystem.setOnClickListener {
-            Toast.makeText(this, "Bộ lọc AI tự động đang bật: kiểm tra vật sắc nhọn, hàng cấm & đề thi.", Toast.LENGTH_SHORT).show()
-        }
+        // Admin Bottom Navigation (unified across all Admin screens)
+        AdminNavHelper.setupBottomNav(
+            activity = this,
+            rootView = findViewById(android.R.id.content),
+            activeTab = AdminNavHelper.TAB_MODERATION,
+            onModerationTabClick = { loadModerationQueue() },
+            onRefreshRequested = { loadModerationQueue() }
+        )
     }
 
     private fun updateSegmentedTabs(comboSelected: Boolean) {
@@ -222,6 +206,7 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
 
         launchInActivity(this) {
             val db = UniTradeDatabase.getInstance(this@AdminComboAndDemandsModerationActivity)
+            val stats = EngagementRepository.getAdminDashboardStats(this@AdminComboAndDemandsModerationActivity)
             val (queueCombos, queueDemands) = EngagementRepository.getAdminComboAndDemandQueue(
                 this@AdminComboAndDemandsModerationActivity
             )
@@ -244,7 +229,14 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
                         items = db.catalogDao().getComboItems(listing.id)
                     )
                 }
-                demandsToRender = emptyList()
+                val processedDemands = db.engagementDao().getAllDemands()
+                    .filter { it.status in listOf("ACTIVE", "HIDDEN", "CLOSED", "BOUGHT") }
+                demandsToRender = processedDemands.map { dem ->
+                    AdminDemandModerationDisplay(
+                        demand = dem,
+                        buyer = db.userDao().getUserById(dem.buyerId)
+                    )
+                }
             } else if (filter == "AI_FLAGGED") {
                 combosToRender = queueCombos.filter { it.combo.aiFlagged }
                 demandsToRender = queueDemands.filter { it.demand.aiFlagged || it.demand.status == "FLAGGED" }
@@ -256,11 +248,13 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
             if (seq != loadSeq || isFinishing || isDestroyed) return@launchInActivity
 
             val visibleCombos = if (showCombosSection) combosToRender else emptyList()
+            tvAdminPostCountBadge.text = (stats.pendingSingleListings + stats.openReports).toString()
             tvAdminComboCountBadge.text = queueCombos.size.toString()
-            tvAdminDemandAiCount.text = "AI gắn cờ ${queueDemands.size}"
+            tvAdminDemandCountBadge.text = queueDemands.size.toString()
+            tvAdminDemandAiCount.text = "Cần duyệt ${demandsToRender.size}"
             tvAdminPendingCount.text = when (filter) {
                 "AI_FLAGGED" -> "${visibleCombos.size + demandsToRender.size} mục nghi ngờ AI gắn cờ"
-                "PROCESSED" -> "${visibleCombos.size} combo đã xử lý"
+                "PROCESSED" -> "${visibleCombos.size} combo · ${demandsToRender.size} nhu cầu đã xử lý"
                 else -> "${queueCombos.size} combo chờ duyệt • ${queueDemands.size} nhu cầu"
             }
 
@@ -373,11 +367,13 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
                 }
             }
 
-            itemBinding.ivAdminComboThumb.setOnClickListener {
-                startActivity(Intent(this, ComboDetailActiveActivity::class.java).apply {
-                    putExtra(ComboDetailActiveActivity.EXTRA_COMBO_ID, combo.id)
+            val openComboDetail = {
+                startActivity(Intent(this, AdminModerationDetailActivity::class.java).apply {
+                    putExtra(AdminModerationDetailActivity.EXTRA_LISTING_ID, combo.id)
                 })
             }
+            itemBinding.ivAdminComboThumb.setOnClickListener { openComboDetail() }
+            itemBinding.tvAdminComboTitle.setOnClickListener { openComboDetail() }
 
             itemBinding.btnAdminInspectComboItems.setOnClickListener {
                 val comboPriceText = if (combo.isFree || combo.price <= 0L) {
@@ -510,13 +506,23 @@ class AdminComboAndDemandsModerationActivity : AppCompatActivity() {
                 buyer?.studentId?.takeIf { it.isNotBlank() }?.let { "MSSV: $it" }
             ).joinToString(" • ").ifBlank { "Sinh viên Campus" }
 
-            itemBinding.tvAdminDemandStatusBadge.text = if (demand.aiFlagged || demand.status == "FLAGGED") "AI gắn cờ" else demand.status
+            itemBinding.tvAdminDemandStatusBadge.text = when {
+                demand.aiFlagged || demand.status == "FLAGGED" -> "AI gắn cờ"
+                demand.status == "PENDING" -> "Chờ duyệt"
+                demand.status == "ACTIVE" -> "Đang mở"
+                demand.status == "HIDDEN" -> "Đã ẩn"
+                else -> demand.status
+            }
             itemBinding.tvAdminDemandTitle.text = demand.itemName
             val budgetDisplay = if (demand.maxPrice > 0L) "Tối đa ${currencyFormat.format(demand.maxPrice)}đ" else "Thương lượng"
             itemBinding.tvAdminDemandMeta.text =
                 "Ngân sách: $budgetDisplay • ${if (demand.visibility == "PUBLIC") "Công khai" else "Riêng tư"} • ${demand.categoryName}"
-            itemBinding.tvAdminDemandFlagNote.text =
-                "⚠ Ghi chú kiểm duyệt: ${demand.aiFlagReason?.takeIf { it.isNotBlank() } ?: "Nghi ngờ nội dung cần xác minh quy chế (${demand.notes.ifBlank { demand.itemName }})."}"
+            itemBinding.tvAdminDemandFlagNote.text = when {
+                !demand.aiFlagReason.isNullOrBlank() -> "⚠ AI gắn cờ: ${demand.aiFlagReason}"
+                demand.status == "PENDING" -> "✓ Nhu cầu mới gửi từ sinh viên: ${demand.notes.ifBlank { demand.itemName }}. Chờ BQT duyệt mở quét."
+                demand.status == "ACTIVE" -> "✓ Đã duyệt: Đang tự động quét bài đăng phù hợp cho sinh viên."
+                else -> "⚠ Ghi chú kiểm duyệt: Nghi ngờ nội dung cần xác minh quy chế (${demand.notes.ifBlank { demand.itemName }})."
+            }
 
             itemBinding.btnAdminKeepDemand.setOnClickListener {
                 launchInActivity(this) {

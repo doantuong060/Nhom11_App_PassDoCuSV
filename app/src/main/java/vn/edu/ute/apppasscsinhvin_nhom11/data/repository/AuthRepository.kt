@@ -4,6 +4,7 @@ import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager
+import vn.edu.ute.apppasscsinhvin_nhom11.data.UserProfileManager
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DatabaseSeeder
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SessionManager
@@ -462,6 +463,44 @@ object AuthRepository {
             )
             true
         }
+    }
+
+    suspend fun switchToAdminAccount(context: Context): UserEntity = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val admin = DatabaseSeeder.ensureAdminAccount(context)
+        SessionManager.switchToAdminSession(context, admin.id)
+        FavoriteManager.refreshFromDb(context)
+        UserProfileManager.syncCacheFromUser(
+            context,
+            admin.fullName,
+            admin.nickname,
+            admin.faculty,
+            admin.batch,
+            admin.bio,
+            admin.preferredAddress
+        )
+        admin
+    }
+
+    suspend fun switchBackToStudentAccount(context: Context): UserEntity? = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val targetId = SessionManager.switchBackToStudentSession(context)
+        val student = database.userDao().getUserById(targetId)
+            ?: database.userDao().getUserById(DatabaseSeeder.DEFAULT_USER_ID)
+        if (student != null) {
+            SessionManager.saveSession(context, student.id, rememberDevice = SessionManager.isRememberDevice(context))
+            FavoriteManager.refreshFromDb(context)
+            UserProfileManager.syncCacheFromUser(
+                context,
+                student.fullName,
+                student.nickname,
+                student.faculty,
+                student.batch,
+                student.bio,
+                student.preferredAddress
+            )
+        }
+        student
     }
 
     suspend fun getPotentialBuyers(context: Context): List<UserEntity> = withContext(Dispatchers.IO) {

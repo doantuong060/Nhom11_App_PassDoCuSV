@@ -2,13 +2,14 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/cardStudentItemRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
     app:cardBackgroundColor="@color/surface"
-    app:cardCornerRadius="@dimen/radius_md"
-    app:cardElevation="@dimen/elevation_sm"
-    app:strokeColor="@color/outline"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#E2E8F0"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -17,14 +18,49 @@
         android:orientation="vertical"
         android:padding="14dp">
 
-        <!-- Top Header Info -->
+        <!-- Status Badge Row (Priority / Reputable / Penalized) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <TextView
+                android:id="@+id/tvStudentStatusPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_badge_pending_amber"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="⏳ CHỜ DUYỆT THẺ"
+                android:textColor="#B45309"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/tvSubmitTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_tertiary"
+                android:textSize="10.5sp"
+                tools:text="10 phút trước" />
+        </LinearLayout>
+
+        <!-- Student Profile Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
             <ImageView
+                android:id="@+id/ivStudentRoleIcon"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/bg_icon_circle"
@@ -42,8 +78,8 @@
                     android:id="@+id/tvStudentFullName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_size_body"
+                    android:textColor="#0F172A"
+                    android:textSize="15sp"
                     android:textStyle="bold"
                     tools:text="Nguyễn Văn Tuấn" />
 
@@ -52,25 +88,40 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="@dimen/text_size_caption"
-                    tools:text="MSSV: 102210145 • Khoa CNTT" />
+                    android:textColor="#475569"
+                    android:textSize="11.5sp"
+                    tools:text="MSSV: 102210145 • Khoa CNTT • ĐH Bách khoa" />
             </LinearLayout>
+        </LinearLayout>
+
+        <!-- Reputable / Activity Metrics Strip -->
+        <LinearLayout
+            android:id="@+id/layoutStudentMetricsStrip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_bento_item"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="7dp">
 
             <TextView
-                android:id="@+id/tvSubmitTime"
-                android:layout_width="wrap_content"
+                android:id="@+id/tvStudentMetricsText"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/text_tertiary"
-                android:textSize="10sp"
-                tools:text="10 phút trước" />
+                android:textColor="#3C4A42"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="★ 4.9 (12 đánh giá) · 8 đã bán · 2 tin đang mở · Cảnh cáo: 0" />
         </LinearLayout>
 
         <!-- Student ID Card Photo Preview Box -->
         <FrameLayout
+            android:id="@+id/layoutStudentCardPreviewBox"
             android:layout_width="match_parent"
             android:layout_height="140dp"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_student_id_preview">
 
             <ImageView
@@ -91,36 +142,84 @@
                 android:textSize="10sp" />
         </FrameLayout>
 
-        <!-- Action Buttons: Reject vs Approve -->
+        <!-- Appeal / Rejection / Warning Note Box -->
+        <LinearLayout
+            android:id="@+id/layoutStudentAppealBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_ai_warning_box"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="7dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/ivStudentAppealIcon"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_marginEnd="6dp"
+                android:src="@drawable/ic_warning_amber" />
+
+            <TextView
+                android:id="@+id/tvStudentAppealText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="#9A3412"
+                android:textSize="11.5sp"
+                tools:text="Khiếu nại của SV: Ảnh mặt trước đã chụp rõ nét hơn, nhờ BQT duyệt lại." />
+        </LinearLayout>
+
+        <!-- Action Buttons Row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:gravity="end"
+            android:layout_marginTop="12dp"
+            android:gravity="end|center_vertical"
             android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnViewStudentProfile"
+                style="@style/Widget.UniTrade.Button.Outlined"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:minWidth="0dp"
+                android:minHeight="36dp"
+                android:paddingHorizontal="10dp"
+                android:text="Hồ sơ SV"
+                android:textSize="11.5sp"
+                app:cornerRadius="10dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRejectStudent"
                 style="@style/Widget.UniTrade.Button.Outlined"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginEnd="8dp"
-                android:minHeight="40dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:minWidth="0dp"
+                android:minHeight="36dp"
+                android:paddingHorizontal="12dp"
                 android:text="Từ chối"
                 android:textColor="@color/error"
-                android:textSize="@dimen/text_size_caption"
-                app:cornerRadius="@dimen/radius_md"
+                android:textSize="11.5sp"
+                app:cornerRadius="10dp"
                 app:strokeColor="@color/error" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnApproveStudent"
                 style="@style/Widget.UniTrade.Button.Primary"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:minHeight="40dp"
+                android:layout_height="36dp"
+                android:backgroundTint="#006947"
+                android:minWidth="0dp"
+                android:minHeight="36dp"
+                android:paddingHorizontal="12dp"
                 android:text="Duyệt thẻ SV"
-                android:textSize="@dimen/text_size_caption"
-                app:cornerRadius="@dimen/radius_md"
+                android:textSize="11.5sp"
+                app:cornerRadius="10dp"
                 app:icon="@drawable/ic_verified"
                 app:iconSize="14dp" />
         </LinearLayout>

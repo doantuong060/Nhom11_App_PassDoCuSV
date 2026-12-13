@@ -108,9 +108,10 @@ class ComboAndDemandsActivity : AppCompatActivity() {
             binding.tvDemandQuotaText.text = "Đang theo dõi $activeCount/10 · Công khai $publicCount/3 nhu cầu"
             binding.pbDemandQuota.progress = activeCount.coerceIn(0, 10)
 
+            val pendingDemandCount = allDemands.count { it.status == "PENDING" || it.status == "FLAGGED" }
             val boughtCount = allDemands.count { it.status == "BOUGHT" }
-            val closedCount = allDemands.count { it.status == "CLOSED" }
-            binding.chipFilterActive.text = "Đang theo dõi ($activeCount)"
+            val closedCount = allDemands.count { it.status == "CLOSED" || it.status == "HIDDEN" }
+            binding.chipFilterActive.text = "Đang hoạt động (${activeCount + pendingDemandCount})"
             binding.chipFilterBought.text = "Đã mua ($boughtCount)"
             binding.chipFilterClosed.text = "Đã đóng ($closedCount)"
 
@@ -135,6 +136,8 @@ class ComboAndDemandsActivity : AppCompatActivity() {
         val filtered = allDemands.filter { d ->
             val matchStatus = when (currentDemandFilter) {
                 "ALL" -> true
+                "ACTIVE" -> d.status == "ACTIVE" || d.status == "PENDING" || d.status == "FLAGGED"
+                "CLOSED" -> d.status == "CLOSED" || d.status == "HIDDEN"
                 else -> d.status == currentDemandFilter
             }
             val matchSearch = normSearch.isEmpty() || SecurityUtils.normalizeText(d.itemName).contains(normSearch)
@@ -164,18 +167,22 @@ class ComboAndDemandsActivity : AppCompatActivity() {
                 if (demand.visibility == "PUBLIC") "Công khai" else "Riêng tư"
             val daysLeft = ((demand.expiresAt - System.currentTimeMillis()) / 86_400_000L).toInt().coerceAtLeast(1)
             itemBinding.tvDemandDurationBadge.text = when (demand.status) {
+                "PENDING" -> "Chờ Admin duyệt"
+                "FLAGGED" -> "AI cần kiểm tra"
+                "HIDDEN" -> "BQT đã ẩn"
                 "BOUGHT" -> "Đã mua"
                 "CLOSED" -> "Đã đóng"
                 else -> "Còn $daysLeft ngày"
             }
 
             val matchCount = demandMatchCounts[demand.id] ?: 0
-            if (demand.isAlertPaused) {
-                itemBinding.tvDemandMatchBadgeText.text = "Tạm dừng báo"
-            } else if (matchCount > 0) {
-                itemBinding.tvDemandMatchBadgeText.text = "$matchCount gợi ý mới"
-            } else {
-                itemBinding.tvDemandMatchBadgeText.text = "Đang quét"
+            itemBinding.tvDemandMatchBadgeText.text = when {
+                demand.status == "PENDING" -> "Chờ BQT duyệt"
+                demand.status == "FLAGGED" -> "Đang kiểm duyệt"
+                demand.status == "HIDDEN" -> "Đã tạm ẩn"
+                demand.isAlertPaused -> "Tạm dừng báo"
+                matchCount > 0 -> "$matchCount gợi ý mới"
+                else -> "Đang quét"
             }
 
             itemBinding.tvDemandTitle.text = demand.itemName

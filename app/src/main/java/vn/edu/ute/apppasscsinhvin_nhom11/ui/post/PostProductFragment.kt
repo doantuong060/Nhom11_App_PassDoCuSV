@@ -234,7 +234,7 @@ class PostProductFragment : Fragment() {
                 if (_binding != null) {
                     binding.btnSubmitPost.isEnabled = true
                 }
-                Toast.makeText(ctx, "🎉 Đã đăng tin thành công!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, "🎉 Đã gửi tin đăng tới Ban Quản trị chờ duyệt!", Toast.LENGTH_SHORT).show()
                 val intent = Intent(ctx, SingleListingSubmittedSuccessActivity::class.java).apply {
                     putExtra("EXTRA_PRODUCT_ID", created.id)
                     putExtra("EXTRA_PRODUCT_TITLE", created.title)

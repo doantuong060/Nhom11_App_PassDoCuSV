@@ -165,7 +165,12 @@ class LoginActivity : AppCompatActivity() {
                             "✓ Đăng nhập thành công! Chào mừng ${user.fullName} trở lại UniTrade.",
                             Toast.LENGTH_SHORT
                         ).show()
-                        startActivity(Intent(this@LoginActivity, MainActivity::class.java))
+                        val targetActivity = if (user.isAdmin) {
+                            vn.edu.ute.apppasscsinhvin_nhom11.ui.admin.AdminDashboardActivity::class.java
+                        } else {
+                            MainActivity::class.java
+                        }
+                        startActivity(Intent(this@LoginActivity, targetActivity))
                         finish()
                     }
                     is AuthResult.Error -> {

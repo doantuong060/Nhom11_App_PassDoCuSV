@@ -88,6 +88,33 @@ interface CatalogDao {
     @Query("UPDATE listings SET status = :status, revisionNote = :revisionNote WHERE id = :listingId")
     suspend fun updateListingStatus(listingId: String, status: String, revisionNote: String?)
 
+    @Query("UPDATE listings SET status = :status, aiFlagged = :aiFlagged, aiFlagReason = CASE WHEN :aiFlagged = 0 THEN NULL ELSE aiFlagReason END, revisionNote = :revisionNote WHERE id = :listingId")
+    suspend fun updateListingModeration(listingId: String, status: String, aiFlagged: Boolean, revisionNote: String?)
+
+    @Query("SELECT * FROM listings WHERE listingType = 'SINGLE' AND status = :status ORDER BY createdAt DESC")
+    suspend fun getSingleListingsByStatus(status: String): List<ListingEntity>
+
+    @Query("SELECT * FROM listings WHERE listingType = 'SINGLE' AND aiFlagged = 1 AND status IN ('PENDING', 'REVISION') ORDER BY createdAt DESC")
+    suspend fun getAiFlaggedSingleListings(): List<ListingEntity>
+
+    @Query("SELECT COUNT(*) FROM listings WHERE listingType = 'SINGLE' AND status = :status")
+    suspend fun countSingleListingsByStatus(status: String): Int
+
+    @Query("SELECT COUNT(*) FROM listings WHERE listingType = 'SINGLE' AND aiFlagged = 1 AND status IN ('PENDING', 'REVISION')")
+    suspend fun countAiFlaggedSingleListings(): Int
+
+    @Query("SELECT COUNT(*) FROM listings WHERE listingType = 'COMBO' AND (status = 'PENDING' OR aiFlagged = 1)")
+    suspend fun countPendingCombos(): Int
+
+    @Query("SELECT COUNT(*) FROM listings")
+    suspend fun countAllListings(): Int
+
+    @Query("SELECT createdAt FROM listings")
+    suspend fun getAllListingTimestamps(): List<Long>
+
+    @Query("SELECT * FROM listings WHERE aiFlagged = 1 OR status = 'PENDING' ORDER BY aiFlagged DESC, createdAt DESC LIMIT 6")
+    suspend fun getTopModerationCandidates(): List<ListingEntity>
+
     @Query("UPDATE listings SET viewCount = viewCount + 1 WHERE id = :listingId")
     suspend fun incrementViewCount(listingId: String)
 

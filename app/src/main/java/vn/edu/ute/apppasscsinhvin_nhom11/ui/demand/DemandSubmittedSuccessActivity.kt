@@ -62,7 +62,7 @@ class DemandSubmittedSuccessActivity : AppCompatActivity() {
         tvSummaryScopeDuration.text = scopeDuration
         tvSummaryVisibility.text = visibility
 
-        tvSuccessDesc.text = "UniTrade đã kích hoạt trợ lý theo dõi. Khi có bạn học đăng món “$itemName” đúng mức giá và yêu cầu của bạn, hệ thống sẽ gửi thông báo ngay lập tức."
+        tvSuccessDesc.text = "Nhu cầu “$itemName” đã được gửi tới Ban Quản trị kiểm duyệt. Sau khi duyệt, hệ thống sẽ tự động quét và thông báo ngay khi có bạn học đăng bán đúng mức giá này."
     }
 
     private fun setupListeners() {

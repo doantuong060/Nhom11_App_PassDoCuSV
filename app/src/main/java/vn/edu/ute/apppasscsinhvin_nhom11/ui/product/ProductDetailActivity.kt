@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -19,6 +20,7 @@ import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityProductDetailBindin
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemDetailGalleryImageBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.appointment.ScheduleAppointmentBottomSheetFragment
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.chat.DirectChatActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.common.ListingReportHelper
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.profile.SellerProfileActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.search.SearchResultsActivity
 import java.text.DecimalFormat
@@ -853,17 +855,40 @@ class ProductDetailActivity : AppCompatActivity() {
         }
 
         binding.btnMoreMenu.setOnClickListener {
-            val trackBottomSheet = TrackItemBottomSheetFragment.newInstance(
-                listingId = productId.ifEmpty { "prod_${productTitle.hashCode()}" },
-                title = binding.tvDetailTitle.text.toString(),
-                price = loadedPrice,
-                originalPrice = loadedOriginalPrice,
-                condition = loadedCondition,
-                location = loadedLocation,
-                imageResId = loadedPrimaryImageRes,
-                categorySchool = "${binding.tvDetailCategory.text} • $loadedLocation"
+            val options = arrayOf(
+                "Theo dõi giảm giá / trạng thái",
+                "Báo cáo tin đăng vi phạm",
+                "Chia sẻ tin đăng này"
             )
-            trackBottomSheet.show(supportFragmentManager, TrackItemBottomSheetFragment.TAG)
+            AlertDialog.Builder(this)
+                .setTitle("Tùy chọn tin đăng")
+                .setItems(options) { _, which ->
+                    when (which) {
+                        0 -> {
+                            val trackBottomSheet = TrackItemBottomSheetFragment.newInstance(
+                                listingId = productId.ifEmpty { "prod_${productTitle.hashCode()}" },
+                                title = binding.tvDetailTitle.text.toString(),
+                                price = loadedPrice,
+                                originalPrice = loadedOriginalPrice,
+                                condition = loadedCondition,
+                                location = loadedLocation,
+                                imageResId = loadedPrimaryImageRes,
+                                categorySchool = "${binding.tvDetailCategory.text} • $loadedLocation"
+                            )
+                            trackBottomSheet.show(supportFragmentManager, TrackItemBottomSheetFragment.TAG)
+                        }
+                        1 -> {
+                            ListingReportHelper.showReportDialog(
+                                activity = this,
+                                listingId = productId,
+                                listingTitle = binding.tvDetailTitle.text.toString(),
+                                ownerId = loadedSellerId
+                            )
+                        }
+                        else -> binding.btnShareProduct.performClick()
+                    }
+                }
+                .show()
         }
 
         // Related Items ("Tin tương tự quanh bạn")

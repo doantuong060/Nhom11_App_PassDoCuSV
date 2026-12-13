@@ -4,6 +4,7 @@ import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import vn.edu.ute.apppasscsinhvin_nhom11.R
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.AdminSystemPrefs
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DatabaseSeeder
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
@@ -253,6 +254,46 @@ object ProductRepository {
         )
     }
 
+    private val flaggedKeywords = listOf(
+        "rep 1:1", "replica", "super fake", "fake", "nhái", "hàng lậu", "lậu",
+        "đề thi", "phao thi", "tài liệu mật", "thuốc lá", "vape", "pod", "tinh dầu",
+        "rượu", "bia", "netflix", "crack", "key lậu", "cá độ", "vay tiền", "cầm đồ"
+    )
+
+    fun getFlaggedKeywords(): List<String> = flaggedKeywords
+
+    fun evaluateListingAiModeration(
+        title: String,
+        description: String,
+        price: Long,
+        checkKeywords: Boolean = true,
+        checkPrice: Boolean = true
+    ): Pair<Boolean, String?> {
+        if (checkKeywords) {
+            val combined = "${title.lowercase()} ${description.lowercase()}"
+            val matchedKeyword = flaggedKeywords.firstOrNull { combined.contains(it) }
+            if (matchedKeyword != null) {
+                return true to "AI phát hiện từ khóa nhạy cảm ('$matchedKeyword') cần Admin xác minh."
+            }
+        }
+        if (checkPrice && price in 1L..999L) {
+            return true to "Giá bán bất thường (${SecurityUtils.formatVnd(price)}) có thể là tin câu tương tác."
+        }
+        if (title.trim().length < 5) {
+            return true to "Tiêu đề quá ngắn, thiếu mô tả chi tiết cho người mua."
+        }
+        return false to null
+    }
+
+    fun buildListingAiSummary(listing: ListingEntity): Pair<Boolean, String> {
+        val evaluated = evaluateListingAiModeration(listing.title, listing.description, listing.price)
+        return if (listing.aiFlagged || evaluated.first) {
+            true to (evaluated.second ?: "Hệ thống AI gắn cờ kiểm tra thủ công trước khi hiển thị công khai.")
+        } else {
+            false to "AI kiểm tra tự động: Nội dung hợp lệ, không phát hiện từ khóa vi phạm hay giá bất thường."
+        }
+    }
+
     suspend fun createSingleListing(
         context: Context,
         title: String,
@@ -268,11 +309,19 @@ object ProductRepository {
         val database = db(context)
         val user = database.userDao().getUserById(SessionManager.getCurrentUserId(context))
         val sellerId = user?.id ?: DatabaseSeeder.DEFAULT_USER_ID
-        val isVerified = user?.verificationStatus == "VERIFIED"
         val now = System.currentTimeMillis()
         val id = "post_${now}"
         val resName = DrawableResolver.resolveResourceName(context, imageResId)
-        val status = if (isVerified) "ACTIVE" else "PENDING"
+        val aiCheck = evaluateListingAiModeration(
+            title = title,
+            description = description,
+            price = price,
+            checkKeywords = AdminSystemPrefs.isKeywordModerationEnabled(context),
+            checkPrice = AdminSystemPrefs.isPriceAnomalyCheckEnabled(context)
+        )
+        val requirePreApproval = AdminSystemPrefs.isPreApprovalRequired(context)
+        val status = if (requirePreApproval || aiCheck.first) "PENDING" else "ACTIVE"
+        val aiFlagged = aiCheck.first
         val campusId = when {
             hubName.contains("KTX", true) -> "campus_ktx"
             hubName.contains("UTE", true) -> "campus_ute"
@@ -297,6 +346,8 @@ object ProductRepository {
             discountPercent = if (!isFree && price > 0) 38 else null,
             isFree = isFree || price == 0L,
             status = status,
+            aiFlagged = aiFlagged,
+            aiFlagReason = aiCheck.second,
             primaryImageResName = resName,
             primaryImageUri = imageUri,
             galleryImagesCsv = resName,
@@ -310,13 +361,29 @@ object ProductRepository {
                 id = "noti_post_${now}",
                 userId = sellerId,
                 category = "LISTING",
-                type = if (status == "ACTIVE") "MODERATION_APPROVED" else "MODERATION_REVISION",
-                tagLabel = if (status == "ACTIVE") "Đã lên sàn" else "Đang kiểm duyệt",
-                title = if (status == "ACTIVE") "Tin đăng đã lên sàn Campus" else "Tin đăng đang chờ duyệt",
-                body = "Tin \"${entity.title}\" của bạn đã được ghi nhận vào hệ thống UniTrade.",
+                type = if (status == "ACTIVE") "MODERATION_APPROVED" else "MODERATION_PENDING",
+                tagLabel = when {
+                    status == "ACTIVE" -> "Đã lên sàn"
+                    aiFlagged -> "AI cần kiểm tra"
+                    else -> "Đang kiểm duyệt"
+                },
+                title = if (status == "ACTIVE") {
+                    "Tin đăng \"${entity.title}\" đã lên sàn Campus!"
+                } else {
+                    "Đã gửi tin đăng tới Ban Quản trị"
+                },
+                body = when {
+                    status == "ACTIVE" -> "Bài đăng của bạn hiện đã hiển thị công khai cho toàn bộ sinh viên Campus."
+                    aiFlagged -> "Tin \"${entity.title}\" đang chờ Admin kiểm tra thêm: ${aiCheck.second ?: "cần rà soát nội dung"}."
+                    else -> "Tin \"${entity.title}\" đã vào hàng đợi kiểm duyệt và sẽ lên sàn sau khi Admin phê duyệt."
+                },
                 refType = "LISTING",
                 refId = entity.id,
-                extraMeta = if (status == "ACTIVE") "Đang mở bán" else "Chờ duyệt",
+                extraMeta = when {
+                    status == "ACTIVE" -> "Đang mở bán"
+                    aiFlagged -> "AI gắn cờ"
+                    else -> "Chờ Admin duyệt"
+                },
                 isRead = false,
                 timeBucket = "HÔM NAY",
                 timeLabel = "Vừa xong"
@@ -352,6 +419,7 @@ object ProductRepository {
     ): ListingEntity? = withContext(Dispatchers.IO) {
         val database = db(context)
         val existing = database.catalogDao().getListingById(listingId) ?: return@withContext null
+        val aiCheck = if (asDraft) (false to null) else evaluateListingAiModeration(title, description, price)
         val updated = existing.copy(
             title = title.trim(),
             normalizedTitle = normalize(title),
@@ -362,11 +430,33 @@ object ProductRepository {
             description = description.trim(),
             meetingSpotsCsv = meetingSpotsCsv,
             availableTimesCsv = availableTimesCsv,
-            status = if (asDraft) "DRAFT" else "ACTIVE",
+            status = if (asDraft) "DRAFT" else "PENDING",
+            aiFlagged = aiCheck.first,
+            aiFlagReason = aiCheck.second,
             revisionNote = if (asDraft) existing.revisionNote else null,
-            timeAgoLabel = "Vừa cập nhật"
+            timeAgoLabel = if (asDraft) "Bản nháp đã lưu" else "Vừa gửi lại duyệt"
         )
         database.catalogDao().updateListing(updated)
+        if (!asDraft) {
+            val now = System.currentTimeMillis()
+            database.engagementDao().insertNotification(
+                NotificationEntity(
+                    id = "noti_resubmit_${now}",
+                    userId = updated.sellerId,
+                    category = "LISTING",
+                    type = "MODERATION_PENDING",
+                    tagLabel = "Chờ duyệt lại",
+                    title = "Đã gửi lại tin \"${updated.title}\" chờ Admin duyệt",
+                    body = "Chỉnh sửa của bạn đã được gửi lại tới Ban Quản trị để xem xét đưa lên sàn.",
+                    refType = "LISTING",
+                    refId = updated.id,
+                    extraMeta = "Chờ Admin duyệt",
+                    isRead = false,
+                    timeBucket = "HÔM NAY",
+                    timeLabel = "Vừa xong"
+                )
+            )
+        }
         updated
     }
 
@@ -402,7 +492,7 @@ object ProductRepository {
 
     suspend fun repostListing(context: Context, listingId: String) = withContext(Dispatchers.IO) {
         val database = db(context)
-        database.catalogDao().updateListingStatus(listingId, "ACTIVE", null)
+        database.catalogDao().updateListingModeration(listingId, "PENDING", false, null)
     }
 
     suspend fun deleteListing(context: Context, listingId: String) = withContext(Dispatchers.IO) {
@@ -436,7 +526,23 @@ object ProductRepository {
             val retail = if (draft.estimatedRetailPrice > draft.comboPrice) draft.estimatedRetailPrice else (draft.comboPrice * 1.4).toLong()
             val discount = if (retail > 0) (((retail - draft.comboPrice) * 100) / retail).toInt().coerceIn(5, 90) else 30
             val firstImage = draft.items.firstOrNull()?.imageResName ?: "img_combo_preview_hero"
-            val status = if (asDraft) "DRAFT" else "PENDING"
+            val aiCheck = if (asDraft) {
+                false to null
+            } else {
+                evaluateListingAiModeration(
+                    title = draft.title,
+                    description = draft.description,
+                    price = draft.comboPrice,
+                    checkKeywords = AdminSystemPrefs.isKeywordModerationEnabled(context),
+                    checkPrice = AdminSystemPrefs.isPriceAnomalyCheckEnabled(context)
+                )
+            }
+            val requirePreApproval = AdminSystemPrefs.isPreApprovalRequired(context)
+            val status = when {
+                asDraft -> "DRAFT"
+                !aiCheck.first && !requirePreApproval -> "ACTIVE"
+                else -> "PENDING"
+            }
 
             val entity = ListingEntity(
                 id = id,
@@ -454,6 +560,8 @@ object ProductRepository {
                 discountPercent = discount,
                 isFree = false,
                 status = status,
+                aiFlagged = aiCheck.first,
+                aiFlagReason = aiCheck.second,
                 meetingSpotsCsv = draft.meetingSpots.joinToString(","),
                 primaryImageResName = firstImage,
                 galleryImagesCsv = draft.items.joinToString(",") { it.imageResName },
@@ -473,10 +581,18 @@ object ProductRepository {
                         id = "noti_combo_${now}",
                         userId = sellerId,
                         category = "LISTING",
-                        type = "MODERATION_REVISION",
-                        tagLabel = "Combo chờ duyệt",
-                        title = "Đã gửi combo \"${entity.title}\"",
-                        body = "Combo gồm ${boundItems.size} món đang chờ BQT kiểm duyệt trước khi hiển thị.",
+                        type = if (status == "ACTIVE") "MODERATION_APPROVED" else "MODERATION_PENDING",
+                        tagLabel = if (status == "ACTIVE") "Combo đã duyệt" else "Combo chờ duyệt",
+                        title = if (status == "ACTIVE") {
+                            "Combo \"${entity.title}\" đã được duyệt!"
+                        } else {
+                            "Đã gửi combo \"${entity.title}\""
+                        },
+                        body = if (status == "ACTIVE") {
+                            "Combo gồm ${boundItems.size} món đã hợp lệ và hiển thị ngay trên sàn UniTrade."
+                        } else {
+                            "Combo gồm ${boundItems.size} món đang chờ BQT kiểm duyệt trước khi hiển thị."
+                        },
                         refType = "LISTING",
                         refId = id,
                         isRead = false,
@@ -507,9 +623,12 @@ object ProductRepository {
             val orig = database.catalogDao().getListingById(originalComboId) ?: return@withContext null
             val items = database.catalogDao().getComboItems(originalComboId)
             val now = System.currentTimeMillis()
+            val origAi = evaluateListingAiModeration(orig.title, orig.description, orig.price)
             val copy = orig.copy(
                 id = "combo_re_${now}",
-                status = "ACTIVE",
+                status = "PENDING",
+                aiFlagged = origAi.first,
+                aiFlagReason = origAi.second,
                 viewCount = 0,
                 saveCount = 0,
                 revisionNote = null,

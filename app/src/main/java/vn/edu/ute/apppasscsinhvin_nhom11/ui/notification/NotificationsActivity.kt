@@ -26,8 +26,10 @@ import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.EngagementRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemNotificationCardBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.auth.StudentVerifiedSuccessActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.chat.DirectChatActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.ComboAndDemandsActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.DemandDetailActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.listings.EditListingActivity
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.listings.MyListingsActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.profile.MyReviewsActivity
 
@@ -146,12 +148,17 @@ class NotificationsActivity : AppCompatActivity() {
                 "APPOINTMENT" -> Triple("#ECFDF5", "#00B16A", "#006C4A")
                 "CHAT" -> Triple("#EFF6FF", "#2563EB", "#1D4ED8")
                 "MODERATION_REVISION" -> Triple("#FEF2F2", "#DC2626", "#991B1B")
+                "MODERATION_REMOVED" -> Triple("#FEF2F2", "#B91C1C", "#7F1D1D")
+                "MODERATION_PENDING" -> Triple("#FFFBEB", "#D97706", "#B45309")
+                "MODERATION_APPROVED" -> Triple("#ECFDF5", "#059669", "#047857")
                 "PRICE_DROP" -> Triple("#FFFBEB", "#D97706", "#B45309")
                 "VERIFICATION" -> Triple("#ECFDF5", "#059669", "#047857")
                 else -> Triple(if (n.isRead) "#FFFFFF" else "#F8FAFC", "#0D9488", "#0F766E")
             }
             card.cardNotifRoot.backgroundTintList = ColorStateList.valueOf(
-                Color.parseColor(if (n.isRead && n.type != "MODERATION_REVISION") "#FFFFFF" else cardBg)
+                Color.parseColor(
+                    if (n.isRead && n.type != "MODERATION_REVISION" && n.type != "MODERATION_REMOVED") "#FFFFFF" else cardBg
+                )
             )
             card.notifIconBox.backgroundTintList = ColorStateList.valueOf(Color.parseColor(iconBg))
             card.tvNotifTag.backgroundTintList = ColorStateList.valueOf(Color.parseColor(tagBg))
@@ -159,7 +166,9 @@ class NotificationsActivity : AppCompatActivity() {
             val iconRes = when (n.type) {
                 "APPOINTMENT" -> R.drawable.ic_calendar
                 "CHAT" -> R.drawable.ic_chat
-                "MODERATION_REVISION" -> R.drawable.ic_warning_amber
+                "MODERATION_REVISION", "MODERATION_REMOVED" -> R.drawable.ic_warning_amber
+                "MODERATION_PENDING" -> R.drawable.ic_hourglass
+                "MODERATION_APPROVED" -> R.drawable.ic_check_circle_green
                 "VERIFICATION" -> R.drawable.ic_verified
                 else -> R.drawable.ic_bell_filled_green
             }
@@ -230,16 +239,28 @@ class NotificationsActivity : AppCompatActivity() {
                     startActivity(intent)
                 }
                 "LISTING" -> {
-                    if (n.type == "MODERATION_REVISION") {
-                        startActivity(Intent(this@NotificationsActivity, EditListingActivity::class.java).apply {
-                            putExtra("EXTRA_LISTING_ID", n.refId)
-                            putExtra("EXTRA_REVISION_NOTE", n.body)
-                        })
-                    } else {
-                        startActivity(Intent(this@NotificationsActivity, ProductDetailActivity::class.java).apply {
-                            putExtra(ProductDetailActivity.EXTRA_ID, n.refId)
-                            putExtra(ProductDetailActivity.EXTRA_TITLE, n.extraMeta.ifBlank { n.title })
-                        })
+                    when (n.type) {
+                        "MODERATION_REVISION" -> {
+                            startActivity(Intent(this@NotificationsActivity, EditListingActivity::class.java).apply {
+                                putExtra("EXTRA_LISTING_ID", n.refId)
+                                putExtra("EXTRA_REVISION_NOTE", n.body)
+                            })
+                        }
+                        "MODERATION_PENDING", "MODERATION_REMOVED" -> {
+                            if (n.refId.startsWith("combo", ignoreCase = true)) {
+                                startActivity(Intent(this@NotificationsActivity, ComboAndDemandsActivity::class.java).apply {
+                                    putExtra(ComboAndDemandsActivity.EXTRA_TARGET_TAB, 1)
+                                })
+                            } else {
+                                startActivity(Intent(this@NotificationsActivity, MyListingsActivity::class.java))
+                            }
+                        }
+                        else -> {
+                            startActivity(Intent(this@NotificationsActivity, ProductDetailActivity::class.java).apply {
+                                putExtra(ProductDetailActivity.EXTRA_ID, n.refId)
+                                putExtra(ProductDetailActivity.EXTRA_TITLE, n.extraMeta.ifBlank { n.title })
+                            })
+                        }
                     }
                 }
                 "DEMAND" -> {

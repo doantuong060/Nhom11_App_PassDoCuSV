@@ -3,6 +3,7 @@ package vn.edu.ute.apppasscsinhvin_nhom11.data.repository
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DatabaseSeeder
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SessionManager
@@ -44,6 +45,100 @@ data class AdminComboModerationDisplay(
 data class AdminDemandModerationDisplay(
     val demand: BuyDemandEntity,
     val buyer: UserEntity?
+)
+
+data class AdminDashboardStats(
+    val pendingSingleListings: Int,
+    val aiFlaggedSingleListings: Int,
+    val openReports: Int,
+    val removedListings: Int,
+    val revisionListings: Int,
+    val pendingCombos: Int,
+    val pendingDemands: Int,
+    val pendingVerifications: Int,
+    val approvedVerifications: Int,
+    val totalStudents: Int
+)
+
+data class AdminChartPoint(
+    val label: String,
+    val listingsCount: Int,
+    val transactionsCount: Int
+) {
+    val total: Int get() = listingsCount + transactionsCount
+}
+
+data class AdminDashboardOverview(
+    val adminName: String,
+    val adminEmail: String,
+    val stats: AdminDashboardStats,
+    val activeListingsCount: Int,
+    val totalListingsCount: Int,
+    val verifiedStudentsCount: Int,
+    val totalCo2SavedKg: Double,
+    val totalItemsTraded: Int,
+    val pendingVerifications: List<StudentVerificationEntity>,
+    val topPendingListings: List<Pair<ListingEntity, UserEntity?>>,
+    val topOpenReports: List<ReportEntity>,
+    val topPendingDemands: List<AdminDemandModerationDisplay>,
+    val weeklyPoints: List<AdminChartPoint>,
+    val monthlyPoints: List<AdminChartPoint>
+)
+
+data class AdminStudentDirectoryItem(
+    val user: UserEntity,
+    val latestVerification: StudentVerificationEntity?,
+    val activeListingsCount: Int
+)
+
+data class AdminStudentManagementData(
+    val items: List<AdminStudentDirectoryItem>,
+    val allCount: Int,
+    val pendingCount: Int,
+    val verifiedCount: Int,
+    val flaggedOrRejectedCount: Int,
+    val universities: List<String>
+)
+
+data class AdminModerationDetailBundle(
+    val listing: ListingEntity,
+    val seller: UserEntity?,
+    val comboItems: List<ComboItemEntity>,
+    val reports: List<ReportEntity>,
+    val appeals: List<SupportTicketEntity>,
+    val sellerActiveCount: Int
+)
+
+data class AdminReportFeedDisplay(
+    val report: ReportEntity,
+    val listing: ListingEntity?,
+    val seller: UserEntity?,
+    val reporter: UserEntity?
+)
+
+data class AdminSupportTicketDisplay(
+    val ticket: SupportTicketEntity,
+    val user: UserEntity?
+)
+
+data class AdminReportsHubData(
+    val reports: List<AdminReportFeedDisplay>,
+    val tickets: List<AdminSupportTicketDisplay>,
+    val openReportsCount: Int,
+    val openTicketsCount: Int,
+    val removedCount: Int,
+    val resolvedCount: Int
+)
+
+data class AdminSystemDbSummary(
+    val adminUser: UserEntity,
+    val studentCount: Int,
+    val listingCount: Int,
+    val demandCount: Int,
+    val verificationCount: Int,
+    val reportCount: Int,
+    val ticketCount: Int,
+    val notificationCount: Int
 )
 
 object EngagementRepository {
@@ -104,6 +199,8 @@ object EngagementRepository {
             categoryName.contains("Dụng cụ", true) -> "tools"
             else -> "books"
         }
+        val aiCheck = ProductRepository.evaluateListingAiModeration(itemName, notes, maxPrice)
+        val demandStatus = if (aiCheck.first) "FLAGGED" else "PENDING"
         val demand = BuyDemandEntity(
             id = "dem_${now}",
             buyerId = userId,
@@ -117,22 +214,31 @@ object EngagementRepository {
             durationDays = durationDays,
             visibility = visibility,
             notes = notes.trim(),
-            status = "ACTIVE",
+            status = demandStatus,
+            aiFlagged = aiCheck.first,
+            aiFlagReason = aiCheck.second,
             createdAt = now,
             expiresAt = now + durationDays.toLong() * 86_400_000L
         )
         database.engagementDao().insertDemand(demand)
-        matchDemandWithActiveListings(database, demand)
 
         database.engagementDao().insertNotification(
             NotificationEntity(
                 id = "noti_dem_${now}",
                 userId = userId,
                 category = "SYSTEM",
-                type = "MATCH_ALERT",
-                tagLabel = "Nhu cầu mua mới",
-                title = "Đã kích hoạt quét tự động cho \"${demand.itemName}\"",
-                body = "Hệ thống sẽ thông báo ngay khi có bài đăng phù hợp mức giá tối đa ${SecurityUtils.formatVndCompact(demand.maxPrice)}.",
+                type = "MODERATION_PENDING",
+                tagLabel = if (aiCheck.first) "Cần kiểm tra" else "Nhu cầu chờ duyệt",
+                title = if (aiCheck.first) {
+                    "Nhu cầu \"${demand.itemName}\" đang được kiểm tra"
+                } else {
+                    "Đã gửi nhu cầu \"${demand.itemName}\" chờ duyệt"
+                },
+                body = if (aiCheck.first) {
+                    "Hệ thống AI ghi nhận: ${aiCheck.second ?: "nội dung cần Admin rà soát trước khi quét gợi ý."}"
+                } else {
+                    "Yêu cầu mua dưới ${SecurityUtils.formatVndCompact(demand.maxPrice)} đã gửi tới BQT UniTrade."
+                },
                 refType = "DEMAND",
                 refId = demand.id,
                 isRead = false,
@@ -672,6 +778,182 @@ object EngagementRepository {
             filtered to Triple(pendingCount, approvedCount, rejectedCount)
         }
 
+    suspend fun getAdminStudentManagementData(
+        context: Context,
+        filterTab: String,
+        query: String = "",
+        universityFilter: String? = null
+    ): AdminStudentManagementData = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val usr = database.userDao()
+        val cat = database.catalogDao()
+
+        val students = usr.getAllStudents()
+        val allVerifications = usr.getAllVerifications()
+        val latestVerifByUser = mutableMapOf<String, StudentVerificationEntity>()
+        for (v in allVerifications) {
+            if (!latestVerifByUser.containsKey(v.userId)) {
+                latestVerifByUser[v.userId] = v
+            }
+        }
+
+        val combined = students.map { s ->
+            val v = latestVerifByUser[s.id]
+            val activeListings = cat.countActiveListingsBySeller(s.id)
+            AdminStudentDirectoryItem(
+                user = s,
+                latestVerification = v,
+                activeListingsCount = activeListings
+            )
+        }
+
+        fun isPendingItem(item: AdminStudentDirectoryItem): Boolean =
+            item.latestVerification?.status == "PENDING" || item.user.verificationStatus == "PENDING"
+
+        fun isFlaggedOrRejected(item: AdminStudentDirectoryItem): Boolean =
+            item.user.warningCount > 0 ||
+                item.user.verificationStatus == "REJECTED" ||
+                item.latestVerification?.status == "REJECTED"
+
+        fun isVerifiedItem(item: AdminStudentDirectoryItem): Boolean =
+            item.user.verificationStatus == "VERIFIED" && !isPendingItem(item)
+
+        val universities = students.mapNotNull { it.university.takeIf { u -> u.isNotBlank() } }.distinct().sorted()
+        val campusScoped = if (universityFilter.isNullOrBlank() || universityFilter == "ALL") {
+            combined
+        } else {
+            combined.filter { it.user.university.equals(universityFilter, ignoreCase = true) }
+        }
+
+        val allCount = campusScoped.size
+        val pendingCount = campusScoped.count { isPendingItem(it) }
+        val verifiedCount = campusScoped.count { isVerifiedItem(it) }
+        val flaggedCount = campusScoped.count { isFlaggedOrRejected(it) }
+
+        val normQuery = SecurityUtils.normalizeText(query)
+        val tabFiltered = when (filterTab) {
+            "PENDING" -> campusScoped.filter { isPendingItem(it) }
+            "APPROVED", "VERIFIED" -> campusScoped.filter { isVerifiedItem(it) }
+            "REJECTED", "FLAGGED" -> campusScoped.filter { isFlaggedOrRejected(it) }
+            else -> campusScoped
+        }.filter { item ->
+            normQuery.isEmpty() ||
+                SecurityUtils.normalizeText(item.user.fullName).contains(normQuery) ||
+                item.user.studentId.contains(query.trim(), true) ||
+                item.user.email.contains(query.trim(), true) ||
+                SecurityUtils.normalizeText(item.user.university).contains(normQuery) ||
+                SecurityUtils.normalizeText(item.user.faculty).contains(normQuery) ||
+                (item.latestVerification?.submittedStudentId?.contains(query.trim(), true) == true)
+        }.sortedWith(
+            compareBy<AdminStudentDirectoryItem>(
+                {
+                    when {
+                        isPendingItem(it) -> 0
+                        isFlaggedOrRejected(it) -> 1
+                        isVerifiedItem(it) -> 2
+                        else -> 3
+                    }
+                },
+                { -it.user.warningCount },
+                { -it.user.ratingAvg }
+            )
+        )
+
+        AdminStudentManagementData(
+            items = tabFiltered,
+            allCount = allCount,
+            pendingCount = pendingCount,
+            verifiedCount = verifiedCount,
+            flaggedOrRejectedCount = flaggedCount,
+            universities = universities
+        )
+    }
+
+    suspend fun approveStudentDirectByAdmin(context: Context, user: UserEntity, existingReq: StudentVerificationEntity?) =
+        withContext(Dispatchers.IO) {
+            val database = db(context)
+            val now = System.currentTimeMillis()
+            if (existingReq != null) {
+                database.userDao().updateVerificationDecision(existingReq.id, "APPROVED", null, now)
+            } else {
+                database.userDao().insertVerification(
+                    StudentVerificationEntity(
+                        id = "#UN-${now % 1000000}",
+                        userId = user.id,
+                        submittedName = user.fullName,
+                        submittedStudentId = user.studentId,
+                        campusEmail = user.email,
+                        university = user.university,
+                        faculty = user.faculty,
+                        status = "APPROVED",
+                        submittedAt = now,
+                        reviewedAt = now
+                    )
+                )
+            }
+            database.userDao().updateVerificationStatus(user.id, "VERIFIED")
+            database.engagementDao().insertNotification(
+                NotificationEntity(
+                    id = "noti_adm_ap_${now}",
+                    userId = user.id,
+                    category = "SYSTEM",
+                    type = "VERIFICATION",
+                    tagLabel = "BQT Đã duyệt",
+                    title = "Xác minh thẻ sinh viên thành công!",
+                    body = "Chúc mừng ${user.fullName}! Tài khoản của bạn đã được cấp tick xanh sinh viên.",
+                    refType = "VERIFICATION",
+                    refId = existingReq?.id ?: user.id,
+                    isRead = false,
+                    timeBucket = "HÔM NAY",
+                    timeLabel = "Vừa xong"
+                )
+            )
+        }
+
+    suspend fun warnStudentByAdmin(context: Context, student: UserEntity, reason: String) =
+        withContext(Dispatchers.IO) {
+            val database = db(context)
+            database.userDao().incrementWarningCount(student.id)
+            database.engagementDao().insertNotification(
+                NotificationEntity(
+                    id = "noti_adm_warn_usr_${System.currentTimeMillis()}",
+                    userId = student.id,
+                    category = "SYSTEM",
+                    type = "MODERATION_REVISION",
+                    tagLabel = "Cảnh cáo tài khoản",
+                    title = "Ban Quản trị gửi cảnh báo đến tài khoản của bạn",
+                    body = "Lý do: ${reason.trim()}. Vui lòng tuân thủ quy tắc cộng đồng UniTrade để tránh bị hạn chế.",
+                    refType = "SYSTEM",
+                    refId = student.id,
+                    isRead = false,
+                    timeBucket = "HÔM NAY",
+                    timeLabel = "Vừa xong"
+                )
+            )
+        }
+
+    suspend fun clearStudentWarningsByAdmin(context: Context, student: UserEntity) =
+        withContext(Dispatchers.IO) {
+            val database = db(context)
+            database.userDao().setWarningCount(student.id, 0)
+            database.engagementDao().insertNotification(
+                NotificationEntity(
+                    id = "noti_adm_clr_${System.currentTimeMillis()}",
+                    userId = student.id,
+                    category = "SYSTEM",
+                    type = "VERIFICATION",
+                    tagLabel = "Đã gỡ cảnh cáo",
+                    title = "Tài khoản sinh viên đã được khôi phục uy tín",
+                    body = "Ban Quản trị đã gỡ bỏ cảnh cáo trên tài khoản ${student.fullName}.",
+                    refType = "SYSTEM",
+                    refId = student.id,
+                    isRead = false,
+                    timeBucket = "HÔM NAY",
+                    timeLabel = "Vừa xong"
+                )
+            )
+        }
+
     suspend fun approveStudentVerification(context: Context, request: StudentVerificationEntity) =
         withContext(Dispatchers.IO) {
             val database = db(context)
@@ -718,6 +1000,263 @@ object EngagementRepository {
             )
         }
 
+    suspend fun getAdminDashboardStats(context: Context): AdminDashboardStats = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val cat = database.catalogDao()
+        val eng = database.engagementDao()
+        val usr = database.userDao()
+        AdminDashboardStats(
+            pendingSingleListings = cat.countSingleListingsByStatus("PENDING"),
+            aiFlaggedSingleListings = cat.countAiFlaggedSingleListings(),
+            openReports = eng.countReportsByTypeAndStatus("LISTING", "OPEN"),
+            removedListings = cat.countSingleListingsByStatus("REMOVED"),
+            revisionListings = cat.countSingleListingsByStatus("REVISION"),
+            pendingCombos = cat.countPendingCombos(),
+            pendingDemands = eng.getPendingOrFlaggedDemands().size,
+            pendingVerifications = usr.countVerificationsByStatus("PENDING"),
+            approvedVerifications = usr.countVerificationsByStatus("APPROVED"),
+            totalStudents = usr.getStudentCount()
+        )
+    }
+
+    suspend fun getAdminDashboardOverview(context: Context): AdminDashboardOverview = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val cat = database.catalogDao()
+        val eng = database.engagementDao()
+        val usr = database.userDao()
+
+        val adminUser = usr.getAdminUser() ?: DatabaseSeeder.ensureAdminAccount(context)
+        val stats = AdminDashboardStats(
+            pendingSingleListings = cat.countSingleListingsByStatus("PENDING"),
+            aiFlaggedSingleListings = cat.countAiFlaggedSingleListings(),
+            openReports = eng.countReportsByTypeAndStatus("LISTING", "OPEN"),
+            removedListings = cat.countSingleListingsByStatus("REMOVED"),
+            revisionListings = cat.countSingleListingsByStatus("REVISION"),
+            pendingCombos = cat.countPendingCombos(),
+            pendingDemands = eng.getPendingOrFlaggedDemands().size,
+            pendingVerifications = usr.countVerificationsByStatus("PENDING"),
+            approvedVerifications = usr.countVerificationsByStatus("APPROVED"),
+            totalStudents = usr.getStudentCount()
+        )
+
+        val activeListings = cat.countListingsByStatus("ACTIVE")
+        val totalListings = cat.countAllListings().coerceAtLeast(activeListings)
+        val verifiedStudents = usr.countStudentsByVerificationStatus("VERIFIED")
+        val txCount = eng.countAllTransactions()
+        val sumCo2 = usr.sumTotalCo2SavedKg()
+        val sumTraded = usr.sumTotalItemsTraded().coerceAtLeast(txCount)
+
+        val pendingVerifList = usr.getVerificationsByStatus("PENDING")
+        val topCandidates = cat.getTopModerationCandidates().map { listing ->
+            listing to usr.getUserById(listing.sellerId)
+        }
+        val topReports = eng.getReportsByTypeAndStatus("LISTING", "OPEN").take(3)
+        val topDemands = eng.getPendingOrFlaggedDemands().take(3).map { d ->
+            AdminDemandModerationDisplay(demand = d, buyer = usr.getUserById(d.buyerId))
+        }
+
+        val listingTimes = cat.getAllListingTimestamps()
+        val txTimes = eng.getAllTransactionTimestamps()
+        val weekLabels = listOf("T2", "T3", "T4", "T5", "T6", "T7", "CN")
+        val weekListings = IntArray(7)
+        val weekTxs = IntArray(7)
+        val cal = java.util.Calendar.getInstance()
+        fun dayIdx(ts: Long): Int {
+            cal.timeInMillis = ts
+            return when (cal.get(java.util.Calendar.DAY_OF_WEEK)) {
+                java.util.Calendar.MONDAY -> 0
+                java.util.Calendar.TUESDAY -> 1
+                java.util.Calendar.WEDNESDAY -> 2
+                java.util.Calendar.THURSDAY -> 3
+                java.util.Calendar.FRIDAY -> 4
+                java.util.Calendar.SATURDAY -> 5
+                else -> 6
+            }
+        }
+        listingTimes.forEach { weekListings[dayIdx(it)]++ }
+        txTimes.forEach { weekTxs[dayIdx(it)]++ }
+        val weeklyPoints = weekLabels.mapIndexed { idx, label ->
+            AdminChartPoint(
+                label = label,
+                listingsCount = weekListings[idx],
+                transactionsCount = weekTxs[idx]
+            )
+        }
+
+        val now = System.currentTimeMillis()
+        val weekMillis = 7L * 86_400_000L
+        val monthListings = IntArray(4)
+        val monthTxs = IntArray(4)
+        fun weekBucket(ts: Long): Int {
+            val weeksAgo = ((now - ts).coerceAtLeast(0L) / weekMillis).toInt()
+            return (3 - weeksAgo.coerceIn(0, 3)).coerceIn(0, 3)
+        }
+        listingTimes.forEach { monthListings[weekBucket(it)]++ }
+        txTimes.forEach { monthTxs[weekBucket(it)]++ }
+        val monthlyPoints = listOf("Tuần 1", "Tuần 2", "Tuần 3", "Tuần 4").mapIndexed { idx, label ->
+            AdminChartPoint(
+                label = label,
+                listingsCount = monthListings[idx],
+                transactionsCount = monthTxs[idx]
+            )
+        }
+
+        AdminDashboardOverview(
+            adminName = adminUser.fullName,
+            adminEmail = adminUser.email,
+            stats = stats,
+            activeListingsCount = activeListings,
+            totalListingsCount = totalListings,
+            verifiedStudentsCount = verifiedStudents,
+            totalCo2SavedKg = sumCo2,
+            totalItemsTraded = sumTraded,
+            pendingVerifications = pendingVerifList,
+            topPendingListings = topCandidates,
+            topOpenReports = topReports,
+            topPendingDemands = topDemands,
+            weeklyPoints = weeklyPoints,
+            monthlyPoints = monthlyPoints
+        )
+    }
+
+    suspend fun reportListing(
+        context: Context,
+        listingId: String,
+        listingTitle: String,
+        ownerId: String,
+        reason: String,
+        note: String = ""
+    ) = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val reporterId = SessionManager.getCurrentUserId(context)
+        val now = System.currentTimeMillis()
+        val listing = database.catalogDao().getListingById(listingId)
+        val seller = database.userDao().getUserById(listing?.sellerId ?: ownerId)
+        val priceText = when {
+            listing == null -> "Đang kiểm tra"
+            listing.isFree || listing.price == 0L -> "Miễn phí 0đ"
+            else -> SecurityUtils.formatVnd(listing.price)
+        }
+        val sellerText = if (seller != null) {
+            "Người đăng: ${seller.fullName} (${seller.faculty}) • ${listing?.hubName ?: "Campus"}"
+        } else {
+            "Người đăng: Sinh viên Campus"
+        }
+        val existingOpen = database.engagementDao()
+            .getReportsByTypeAndStatus("LISTING", "OPEN")
+            .firstOrNull { it.targetId == listingId }
+        val combinedReason = if (note.isNotBlank()) "${reason.trim()} — ${note.trim()}" else reason.trim()
+        if (existingOpen != null) {
+            database.engagementDao().insertReport(
+                existingOpen.copy(
+                    reason = combinedReason,
+                    reportCount = existingOpen.reportCount + 1,
+                    createdAt = now
+                )
+            )
+        } else {
+            database.engagementDao().insertReport(
+                ReportEntity(
+                    id = "rep_list_${now}",
+                    reporterId = reporterId,
+                    targetType = "LISTING",
+                    targetId = listingId,
+                    targetTitle = listingTitle.trim(),
+                    priceDisplay = priceText,
+                    sellerDisplay = sellerText,
+                    reason = combinedReason,
+                    reportCount = 1,
+                    status = "OPEN",
+                    createdAt = now
+                )
+            )
+        }
+    }
+
+    suspend fun moderateSingleListing(
+        context: Context,
+        listing: ListingEntity,
+        decision: String,
+        reason: String? = null
+    ) = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val now = System.currentTimeMillis()
+        when (decision) {
+            "APPROVE", "RESTORE" -> {
+                database.catalogDao().updateListingModeration(listing.id, "ACTIVE", false, null)
+                database.engagementDao().resolveOpenReportsByTarget(listing.id, "IGNORED")
+                database.engagementDao().insertNotification(
+                    NotificationEntity(
+                        id = "noti_adm_app_${now}",
+                        userId = listing.sellerId,
+                        category = "LISTING",
+                        type = "MODERATION_APPROVED",
+                        tagLabel = if (decision == "RESTORE") "Đã khôi phục" else "Đã lên sàn",
+                        title = if (decision == "RESTORE") {
+                            "Tin \"${listing.title}\" đã được khôi phục"
+                        } else {
+                            "Tin \"${listing.title}\" đã được Admin duyệt!"
+                        },
+                        body = "Bài đăng của bạn hiện đã hiển thị công khai cho toàn bộ sinh viên Campus.",
+                        refType = "LISTING",
+                        refId = listing.id,
+                        extraMeta = "Đang mở bán",
+                        isRead = false,
+                        timeBucket = "HÔM NAY",
+                        timeLabel = "Vừa xong"
+                    )
+                )
+            }
+            "REVISION" -> {
+                val noteText = reason?.trim().takeIf { !it.isNullOrBlank() }
+                    ?: "Vui lòng cập nhật rõ hơn ảnh thật và mô tả tình trạng món đồ."
+                database.catalogDao().updateListingModeration(listing.id, "REVISION", false, noteText)
+                database.engagementDao().resolveOpenReportsByTarget(listing.id, "IGNORED")
+                database.engagementDao().insertNotification(
+                    NotificationEntity(
+                        id = "noti_adm_rev_${now}",
+                        userId = listing.sellerId,
+                        category = "LISTING",
+                        type = "MODERATION_REVISION",
+                        tagLabel = "Cần chỉnh sửa",
+                        title = "BQT yêu cầu sửa tin \"${listing.title}\"",
+                        body = noteText,
+                        refType = "LISTING",
+                        refId = listing.id,
+                        extraMeta = "Nhấn để chỉnh sửa",
+                        isRead = false,
+                        timeBucket = "HÔM NAY",
+                        timeLabel = "Vừa xong"
+                    )
+                )
+            }
+            else -> {
+                val rmReason = reason?.trim().takeIf { !it.isNullOrBlank() }
+                    ?: "Vi phạm quy định cộng đồng UniTrade."
+                database.catalogDao().updateListingModeration(listing.id, "REMOVED", false, rmReason)
+                database.engagementDao().resolveOpenReportsByTarget(listing.id, "REMOVED")
+                database.userDao().incrementWarningCount(listing.sellerId)
+                database.engagementDao().insertNotification(
+                    NotificationEntity(
+                        id = "noti_adm_rm_${now}",
+                        userId = listing.sellerId,
+                        category = "LISTING",
+                        type = "MODERATION_REMOVED",
+                        tagLabel = "Đã bị gỡ",
+                        title = "Tin \"${listing.title}\" đã bị gỡ bởi Admin",
+                        body = "Lý do: $rmReason",
+                        refType = "LISTING",
+                        refId = listing.id,
+                        extraMeta = "Đã gỡ bỏ",
+                        isRead = false,
+                        timeBucket = "HÔM NAY",
+                        timeLabel = "Vừa xong"
+                    )
+                )
+            }
+        }
+    }
+
     suspend fun getListingReportsForAdmin(context: Context, tab: String): Pair<List<ReportEntity>, Triple<Int, Int, Int>> =
         withContext(Dispatchers.IO) {
             val database = db(context)
@@ -737,14 +1276,16 @@ object EngagementRepository {
             db(context).engagementDao().updateReportStatus(report.id, "IGNORED")
         }
 
-    suspend fun removeReportedListing(context: Context, report: ReportEntity) =
+    suspend fun removeReportedListing(context: Context, report: ReportEntity, reason: String? = null) =
         withContext(Dispatchers.IO) {
             val database = db(context)
-            database.engagementDao().updateReportStatus(report.id, "REMOVED")
-            database.catalogDao().updateListingStatus(
+            val finalReason = reason?.trim().takeIf { !it.isNullOrBlank() } ?: report.reason
+            database.engagementDao().resolveOpenReportsByTarget(report.targetId, "REMOVED")
+            database.catalogDao().updateListingModeration(
                 report.targetId,
                 "REMOVED",
-                "Đã bị BQT gỡ bỏ: ${report.reason}"
+                false,
+                "Đã bị BQT gỡ bỏ: $finalReason"
             )
             val listing = database.catalogDao().getListingById(report.targetId)
             if (listing != null) {
@@ -754,10 +1295,10 @@ object EngagementRepository {
                         id = "noti_adm_rm_${System.currentTimeMillis()}",
                         userId = listing.sellerId,
                         category = "LISTING",
-                        type = "MODERATION_REVISION",
+                        type = "MODERATION_REMOVED",
                         tagLabel = "Vi phạm quy định",
                         title = "Bài đăng \"${listing.title}\" đã bị gỡ",
-                        body = "Lý do: ${report.reason}. Vui lòng tuân thủ quy tắc cộng đồng UniTrade.",
+                        body = "Lý do: $finalReason. Vui lòng tuân thủ quy tắc cộng đồng UniTrade.",
                         refType = "LISTING",
                         refId = listing.id,
                         isRead = false,
@@ -778,7 +1319,7 @@ object EngagementRepository {
                     items = database.catalogDao().getComboItems(combo.id)
                 )
             }
-            val demands = database.engagementDao().getFlaggedDemands().map { dem ->
+            val demands = database.engagementDao().getPendingOrFlaggedDemands().map { dem ->
                 AdminDemandModerationDisplay(
                     demand = dem,
                     buyer = database.userDao().getUserById(dem.buyerId)
@@ -828,7 +1369,27 @@ object EngagementRepository {
         withContext(Dispatchers.IO) {
             val database = db(context)
             when (decision) {
-                "KEEP" -> database.engagementDao().updateDemandStatus(demand.id, "ACTIVE")
+                "KEEP", "APPROVE" -> {
+                    database.engagementDao().updateDemandStatus(demand.id, "ACTIVE")
+                    val refreshed = database.engagementDao().getDemandById(demand.id) ?: demand.copy(status = "ACTIVE", aiFlagged = false)
+                    matchDemandWithActiveListings(database, refreshed)
+                    database.engagementDao().insertNotification(
+                        NotificationEntity(
+                            id = "noti_dem_app_${System.currentTimeMillis()}",
+                            userId = demand.buyerId,
+                            category = "SYSTEM",
+                            type = "MODERATION_APPROVED",
+                            tagLabel = "Nhu cầu đã duyệt",
+                            title = "Nhu cầu \"${demand.itemName}\" đã lên sàn!",
+                            body = "Hệ thống đã kích hoạt tự động quét bài đăng phù hợp dưới ${SecurityUtils.formatVndCompact(demand.maxPrice)}.",
+                            refType = "DEMAND",
+                            refId = demand.id,
+                            isRead = false,
+                            timeBucket = "HÔM NAY",
+                            timeLabel = "Vừa xong"
+                        )
+                    )
+                }
                 "HIDE" -> database.engagementDao().updateDemandStatus(demand.id, "HIDDEN")
                 "WARN" -> {
                     database.engagementDao().updateDemandStatus(demand.id, "HIDDEN")
@@ -838,7 +1399,7 @@ object EngagementRepository {
                             id = "noti_dem_warn_${System.currentTimeMillis()}",
                             userId = demand.buyerId,
                             category = "SYSTEM",
-                            type = "MODERATION_REVISION",
+                            type = "MODERATION_REMOVED",
                             tagLabel = "Cảnh cáo học vụ",
                             title = "Nhu cầu tìm mua vi phạm quy định",
                             body = "Nhu cầu \"${demand.itemName}\" đã bị ẩn do từ khóa vi phạm quy chế trường.",
@@ -861,6 +1422,127 @@ object EngagementRepository {
                 type = "BUG",
                 message = message.trim()
             )
+        )
+    }
+
+    suspend fun getModerationDetailBundle(context: Context, listingId: String): AdminModerationDetailBundle? =
+        withContext(Dispatchers.IO) {
+            val database = db(context)
+            val listing = database.catalogDao().getListingById(listingId) ?: return@withContext null
+            val seller = database.userDao().getUserById(listing.sellerId)
+            val comboItems = if (listing.listingType == "COMBO") {
+                database.catalogDao().getComboItems(listing.id)
+            } else emptyList()
+            val reports = database.engagementDao().getReportsForTarget(listing.id)
+            val appeals = database.engagementDao().getSupportTicketsByRef(listing.id)
+            val activeCount = database.catalogDao().countActiveListingsBySeller(listing.sellerId)
+            AdminModerationDetailBundle(
+                listing = listing,
+                seller = seller,
+                comboItems = comboItems,
+                reports = reports,
+                appeals = appeals,
+                sellerActiveCount = activeCount
+            )
+        }
+
+    suspend fun getAdminReportsHubData(
+        context: Context,
+        tab: String,
+        query: String = ""
+    ): AdminReportsHubData = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val eng = database.engagementDao()
+        val cat = database.catalogDao()
+        val usr = database.userDao()
+
+        val allReports = eng.getAllReports()
+        val allTickets = eng.getAllSupportTickets()
+
+        val openReportsCount = allReports.count { it.status == "OPEN" }
+        val openTicketsCount = allTickets.count { it.status == "OPEN" }
+        val removedCount = allReports.count { it.status == "REMOVED" }
+        val resolvedCount = allReports.count { it.status != "OPEN" } + allTickets.count { it.status != "OPEN" }
+
+        val normQuery = SecurityUtils.normalizeText(query)
+
+        val reportDisplays = when (tab) {
+            "OPEN" -> allReports.filter { it.status == "OPEN" }
+            "RESOLVED" -> allReports.filter { it.status != "OPEN" }
+            "TICKETS" -> emptyList()
+            else -> allReports
+        }.map { rep ->
+            val listing = if (rep.targetType == "LISTING") cat.getListingById(rep.targetId) else null
+            val seller = listing?.let { usr.getUserById(it.sellerId) }
+            val reporter = usr.getUserById(rep.reporterId)
+            AdminReportFeedDisplay(report = rep, listing = listing, seller = seller, reporter = reporter)
+        }.filter { d ->
+            normQuery.isEmpty() ||
+                SecurityUtils.normalizeText(d.report.targetTitle).contains(normQuery) ||
+                SecurityUtils.normalizeText(d.report.reason).contains(normQuery) ||
+                SecurityUtils.normalizeText(d.seller?.fullName.orEmpty()).contains(normQuery)
+        }
+
+        val ticketDisplays = when (tab) {
+            "TICKETS" -> allTickets
+            "RESOLVED" -> allTickets.filter { it.status != "OPEN" }
+            "ALL" -> allTickets
+            else -> emptyList()
+        }.map { t ->
+            AdminSupportTicketDisplay(ticket = t, user = usr.getUserById(t.userId))
+        }.filter { d ->
+            normQuery.isEmpty() ||
+                SecurityUtils.normalizeText(d.ticket.message).contains(normQuery) ||
+                SecurityUtils.normalizeText(d.user?.fullName.orEmpty()).contains(normQuery)
+        }
+
+        AdminReportsHubData(
+            reports = reportDisplays,
+            tickets = ticketDisplays,
+            openReportsCount = openReportsCount,
+            openTicketsCount = openTicketsCount,
+            removedCount = removedCount,
+            resolvedCount = resolvedCount
+        )
+    }
+
+    suspend fun resolveSupportTicket(context: Context, ticket: SupportTicketEntity) =
+        withContext(Dispatchers.IO) {
+            val database = db(context)
+            database.engagementDao().updateSupportTicketStatus(ticket.id, "RESOLVED")
+            database.engagementDao().insertNotification(
+                NotificationEntity(
+                    id = "noti_tkt_${System.currentTimeMillis()}",
+                    userId = ticket.userId,
+                    category = "SYSTEM",
+                    type = "VERIFICATION",
+                    tagLabel = "Hỗ trợ đã xử lý",
+                    title = "Ban Quản trị đã xử lý yêu cầu hỗ trợ",
+                    body = "Phản hồi của bạn (${ticket.message.take(60)}) đã được BQT ghi nhận và xử lý.",
+                    refType = "SYSTEM",
+                    refId = ticket.id,
+                    isRead = false,
+                    timeBucket = "HÔM NAY",
+                    timeLabel = "Vừa xong"
+                )
+            )
+        }
+
+    suspend fun getAdminSystemDbSummary(context: Context): AdminSystemDbSummary = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val usr = database.userDao()
+        val cat = database.catalogDao()
+        val eng = database.engagementDao()
+        val admin = usr.getAdminUser() ?: DatabaseSeeder.ensureAdminAccount(context)
+        AdminSystemDbSummary(
+            adminUser = admin,
+            studentCount = usr.getStudentCount(),
+            listingCount = cat.countAllListings(),
+            demandCount = eng.getAllDemands().size,
+            verificationCount = usr.getAllVerifications().size,
+            reportCount = eng.getAllReports().size,
+            ticketCount = eng.getAllSupportTickets().size,
+            notificationCount = eng.countAllNotifications()
         )
     }
 }

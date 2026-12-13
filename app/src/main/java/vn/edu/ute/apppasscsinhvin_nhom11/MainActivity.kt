@@ -6,7 +6,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SessionManager
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityMainBinding
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.admin.AdminDashboardActivity
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.chat.ChatInboxFragment
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.favorites.FavoritesFragment
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.home.HomeFragment
@@ -20,6 +22,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (SessionManager.isAdminSession(this)) {
+            startActivity(android.content.Intent(this, AdminDashboardActivity::class.java))
+            finish()
+            return
+        }
         enableEdgeToEdge()
 
         binding = ActivityMainBinding.inflate(layoutInflater)

@@ -35,6 +35,12 @@ interface EngagementDao {
     @Query("SELECT * FROM buy_demands WHERE aiFlagged = 1 OR status = 'FLAGGED' ORDER BY createdAt DESC")
     suspend fun getFlaggedDemands(): List<BuyDemandEntity>
 
+    @Query("SELECT * FROM buy_demands WHERE aiFlagged = 1 OR status IN ('PENDING', 'FLAGGED') ORDER BY createdAt DESC")
+    suspend fun getPendingOrFlaggedDemands(): List<BuyDemandEntity>
+
+    @Query("SELECT * FROM buy_demands ORDER BY createdAt DESC")
+    suspend fun getAllDemands(): List<BuyDemandEntity>
+
     @Query("SELECT COUNT(*) FROM buy_demands WHERE buyerId = :buyerId AND status = 'ACTIVE'")
     suspend fun countActiveDemands(buyerId: String): Int
 
@@ -271,9 +277,51 @@ interface EngagementDao {
     @Query("UPDATE reports SET status = :status WHERE id = :reportId")
     suspend fun updateReportStatus(reportId: String, status: String)
 
+    @Query("UPDATE reports SET status = :status WHERE targetId = :targetId AND status = 'OPEN'")
+    suspend fun resolveOpenReportsByTarget(targetId: String, status: String)
+
+    @Query("SELECT COUNT(*) FROM reports WHERE targetType = :targetType AND status = :status")
+    suspend fun countReportsByTypeAndStatus(targetType: String, status: String): Int
+
+    @Query("SELECT COUNT(*) FROM buy_demands WHERE status = :status")
+    suspend fun countDemandsByStatus(status: String): Int
+
+    @Query("SELECT COUNT(*) FROM buy_demands WHERE aiFlagged = 1 OR status = 'FLAGGED'")
+    suspend fun countFlaggedDemands(): Int
+
+    @Query("SELECT completedAt FROM transactions")
+    suspend fun getAllTransactionTimestamps(): List<Long>
+
+    @Query("SELECT COUNT(*) FROM transactions")
+    suspend fun countAllTransactions(): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSupportTicket(ticket: SupportTicketEntity)
 
     @Query("SELECT * FROM support_tickets WHERE userId = :userId ORDER BY createdAt DESC")
     suspend fun getSupportTicketsByUser(userId: String): List<SupportTicketEntity>
+
+    @Query("SELECT * FROM support_tickets ORDER BY createdAt DESC")
+    suspend fun getAllSupportTickets(): List<SupportTicketEntity>
+
+    @Query("SELECT * FROM support_tickets WHERE refId = :refId ORDER BY createdAt DESC")
+    suspend fun getSupportTicketsByRef(refId: String): List<SupportTicketEntity>
+
+    @Query("SELECT COUNT(*) FROM support_tickets WHERE status = :status")
+    suspend fun countSupportTicketsByStatus(status: String): Int
+
+    @Query("UPDATE support_tickets SET status = :status WHERE id = :ticketId")
+    suspend fun updateSupportTicketStatus(ticketId: String, status: String)
+
+    @Query("SELECT * FROM reports ORDER BY createdAt DESC")
+    suspend fun getAllReports(): List<ReportEntity>
+
+    @Query("SELECT * FROM reports WHERE status = :status ORDER BY createdAt DESC")
+    suspend fun getReportsByStatus(status: String): List<ReportEntity>
+
+    @Query("SELECT * FROM reports WHERE targetId = :targetId ORDER BY createdAt DESC")
+    suspend fun getReportsForTarget(targetId: String): List<ReportEntity>
+
+    @Query("SELECT COUNT(*) FROM notifications")
+    suspend fun countAllNotifications(): Int
 }

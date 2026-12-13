@@ -33,6 +33,51 @@ object DatabaseSeeder {
     private var seededInProcess = false
 
     const val DEFAULT_USER_ID = "u_minhanh"
+    const val ADMIN_USER_ID = "u_admin"
+    const val ADMIN_EMAIL = "admin@ute.udn.vn"
+
+    private fun buildAdminUser(now: Long = System.currentTimeMillis()): UserEntity {
+        return UserEntity(
+            id = ADMIN_USER_ID,
+            email = ADMIN_EMAIL,
+            passwordHash = SecurityUtils.hashPassword("MatKhauBaoMat"),
+            fullName = "Ban Quản Trị UniTrade",
+            nickname = "Admin Campus",
+            studentId = "ADMIN-01",
+            university = "ĐH Sư phạm Kỹ thuật - ĐHĐN",
+            campusId = "campus_ute",
+            faculty = "Ban Quản Trị & Kiểm Duyệt",
+            batch = "Staff",
+            bio = "Tài khoản Quản trị viên chịu trách nhiệm kiểm duyệt tin đăng, combo, nhu cầu và hồ sơ thẻ sinh viên UniTrade.",
+            preferredAddress = "Phòng CTSV - Khu A ĐH Sư phạm Kỹ thuật",
+            phone = "02363822571",
+            avatarResName = "ic_shield_check_green",
+            avatarUri = null,
+            verificationStatus = "VERIFIED",
+            isAdmin = true,
+            isTwoFactorEnabled = true,
+            googleLinkedEmail = ADMIN_EMAIL,
+            ratingAvg = 5.0,
+            reviewCount = 0,
+            positiveFeedbackRate = 100,
+            responseSpeedText = "< 3 phút",
+            co2SavedKg = 0.0,
+            itemsTradedCount = 0,
+            joinedDateText = "09/2024",
+            warningCount = 0,
+            createdAt = now - 365L * 86_400_000L
+        )
+    }
+
+    suspend fun ensureAdminAccount(context: Context): UserEntity {
+        val db = UniTradeDatabase.getInstance(context)
+        val userDao = db.userDao()
+        val existing = userDao.getUserById(ADMIN_USER_ID) ?: userDao.getAdminUser()
+        if (existing != null) return existing
+        val admin = buildAdminUser()
+        userDao.insertUser(admin)
+        return admin
+    }
 
     suspend fun ensureSeeded(context: Context, db: UniTradeDatabase) {
         if (seededInProcess) return
@@ -40,6 +85,9 @@ object DatabaseSeeder {
             if (seededInProcess) return
             val userDao = db.userDao()
             if (userDao.getUserCount() > 0) {
+                if (userDao.getUserById(ADMIN_USER_ID) == null && userDao.getAdminUser() == null) {
+                    userDao.insertUser(buildAdminUser())
+                }
                 seededInProcess = true
                 return
             }
@@ -334,7 +382,8 @@ object DatabaseSeeder {
                         itemsTradedCount = 0,
                         joinedDateText = "11/2026",
                         createdAt = now - 1 * day
-                    )
+                    ),
+                    buildAdminUser(now)
                 )
                 userDao.insertUsers(users)
 
