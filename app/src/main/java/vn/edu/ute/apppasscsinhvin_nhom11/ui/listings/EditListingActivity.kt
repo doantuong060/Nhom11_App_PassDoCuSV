@@ -17,7 +17,9 @@ import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.common.MediaImagePickerHelper
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.post.SingleListingSubmittedSuccessActivity
 
 class EditListingActivity : AppCompatActivity() {
@@ -25,6 +27,7 @@ class EditListingActivity : AppCompatActivity() {
     private lateinit var btnBackEditListing: ImageView
 
     // Cover photo retake
+    private lateinit var ivCoverPhoto: ImageView
     private lateinit var overlayBlurWarning: View
     private lateinit var layoutBlurIndicator: LinearLayout
     private lateinit var btnRetakeCoverPhoto: LinearLayout
@@ -64,9 +67,11 @@ class EditListingActivity : AppCompatActivity() {
 
     private var listingId: String = ""
     private var selectedCondition: String = "Tốt"
+    private var selectedCoverImageUri: String? = null
     private var isCoverPhotoRetaken = false
     private var isNoonSelected = true
     private var isEveningSelected = true
+    private val imagePicker = MediaImagePickerHelper(this) { this }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,6 +112,13 @@ class EditListingActivity : AppCompatActivity() {
         if (listingId.isNotBlank()) {
             lifecycleScope.launch {
                 val entity = ProductRepository.getListingById(this@EditListingActivity, listingId) ?: return@launch
+                selectedCoverImageUri = entity.primaryImageUri
+                DrawableResolver.bindImage(
+                    ivCoverPhoto,
+                    entity.primaryImageResName,
+                    entity.primaryImageUri,
+                    R.drawable.img_product_giai_tich
+                )
                 edtListingTitle.setText(entity.title)
                 edtPrice.setText(entity.price.toString())
                 edtDescription.setText(entity.description)
@@ -163,6 +175,7 @@ class EditListingActivity : AppCompatActivity() {
     private fun initViews() {
         btnBackEditListing = findViewById(R.id.btnBackEditListing)
 
+        ivCoverPhoto = findViewById(R.id.ivCoverPhoto)
         overlayBlurWarning = findViewById(R.id.overlayBlurWarning)
         layoutBlurIndicator = findViewById(R.id.layoutBlurIndicator)
         btnRetakeCoverPhoto = findViewById(R.id.btnRetakeCoverPhoto)
@@ -204,27 +217,28 @@ class EditListingActivity : AppCompatActivity() {
             finish()
         }
 
-        // Chụp lại ảnh bìa
-        btnRetakeCoverPhoto.setOnClickListener {
-            val options = arrayOf("Chụp ảnh nguồn sạc & tem nhãn bằng Camera", "Chọn ảnh mới từ Thư viện")
-            AlertDialog.Builder(this)
-                .setTitle("Chụp lại ảnh bìa rõ nét")
-                .setItems(options) { _, which ->
-                    overlayBlurWarning.visibility = View.GONE
-                    layoutBlurIndicator.visibility = View.GONE
-                    btnRetakeCoverPhoto.setBackgroundColor(Color.parseColor("#00B16A"))
-                    val btnTv = btnRetakeCoverPhoto.getChildAt(1) as? TextView
-                    btnTv?.text = "✓ Đã chụp lại"
-                    isCoverPhotoRetaken = true
-                    Toast.makeText(this, "✓ Đã cập nhật ảnh bìa mới rõ nét, nguồn sạc đạt chuẩn!", Toast.LENGTH_SHORT).show()
-                }
-                .setNegativeButton("Hủy", null)
-                .show()
+        val openCoverPicker = { title: String ->
+            imagePicker.showChooserDialog(title) { uri ->
+                selectedCoverImageUri = uri.toString()
+                DrawableResolver.bindImage(
+                    ivCoverPhoto,
+                    null,
+                    selectedCoverImageUri,
+                    R.drawable.img_product_giai_tich
+                )
+                overlayBlurWarning.visibility = View.GONE
+                layoutBlurIndicator.visibility = View.GONE
+                btnRetakeCoverPhoto.setBackgroundColor(Color.parseColor("#00B16A"))
+                val btnTv = btnRetakeCoverPhoto.getChildAt(1) as? TextView
+                btnTv?.text = "✓ Đã cập nhật ảnh bìa"
+                isCoverPhotoRetaken = true
+                Toast.makeText(this, "✓ Đã cập nhật ảnh sản phẩm từ thiết bị!", Toast.LENGTH_SHORT).show()
+            }
         }
 
-        btnAddMorePhotos.setOnClickListener {
-            Toast.makeText(this, "Mở thư viện chọn thêm ảnh chi tiết sản phẩm...", Toast.LENGTH_SHORT).show()
-        }
+        ivCoverPhoto.setOnClickListener { openCoverPicker("Chọn ảnh bìa sản phẩm") }
+        btnRetakeCoverPhoto.setOnClickListener { openCoverPicker("Chụp lại ảnh bìa rõ nét") }
+        btnAddMorePhotos.setOnClickListener { openCoverPicker("Chụp hoặc chọn thêm ảnh sản phẩm") }
 
         // Chọn danh mục
         layoutCategoryDropdown.setOnClickListener {
@@ -352,7 +366,8 @@ class EditListingActivity : AppCompatActivity() {
                     description = desc,
                     meetingSpotsCsv = spots,
                     availableTimesCsv = times,
-                    asDraft = asDraft
+                    asDraft = asDraft,
+                    imageUri = selectedCoverImageUri
                 )
             } else {
                 ProductRepository.createSingleListing(
@@ -364,7 +379,8 @@ class EditListingActivity : AppCompatActivity() {
                     isFree = price == 0L,
                     hubName = spots.substringBefore(",").trim(),
                     description = desc,
-                    imageResId = R.drawable.img_product_giai_tich
+                    imageResId = R.drawable.img_product_giai_tich,
+                    imageUri = selectedCoverImageUri
                 )
             }
 

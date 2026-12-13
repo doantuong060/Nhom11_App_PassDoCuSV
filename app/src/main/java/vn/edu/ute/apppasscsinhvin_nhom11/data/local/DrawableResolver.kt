@@ -39,6 +39,7 @@ object DrawableResolver {
     ) {
         if (!imageUri.isNullOrBlank()) {
             try {
+                imageView.setImageDrawable(null)
                 imageView.setImageURI(imageUri.toUri())
                 if (imageView.drawable != null) return
             } catch (_: Exception) {

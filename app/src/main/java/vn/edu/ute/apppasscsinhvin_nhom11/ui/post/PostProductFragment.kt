@@ -17,6 +17,8 @@ class PostProductFragment : Fragment() {
 
     private var currentSelectedCategory = "BOOKS" // BOOKS, TECH, DORM, TOOLS
     private var photoIndex = 0
+    private var customPhotoUri: String? = null
+    private val imagePicker = vn.edu.ute.apppasscsinhvin_nhom11.ui.common.MediaImagePickerHelper(this) { context }
 
     private val bookImages = listOf(
         R.drawable.img_product_giai_tich,
@@ -113,56 +115,67 @@ class PostProductFragment : Fragment() {
     private fun updateCategoryPreview(category: String) {
         currentSelectedCategory = category
         photoIndex = 0
+        val hasCustomPhoto = !customPhotoUri.isNullOrBlank()
 
         when (category) {
             "BOOKS" -> {
-                binding.ivUploadedPreview.setImageResource(bookImages[0])
-                binding.tvPhotoCategoryBadge.text = "📚 Ảnh thật: Sách & Giáo trình"
+                if (!hasCustomPhoto) {
+                    binding.ivUploadedPreview.setImageResource(bookImages[0])
+                    binding.tvPhotoCategoryBadge.text = "📚 Ảnh gợi ý: Sách & Giáo trình"
+                }
                 binding.etPostTitle.setText("Giáo trình Giải tích 1 & 2 – NXB ĐHQG")
                 binding.etPostPrice.setText("45000")
-                Toast.makeText(requireContext(), "Đã chọn danh mục: Sách & Giáo trình (Ảnh sách tự động tải)", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Đã chọn danh mục: Sách & Giáo trình", Toast.LENGTH_SHORT).show()
             }
             "TECH" -> {
-                binding.ivUploadedPreview.setImageResource(techImages[0])
-                binding.tvPhotoCategoryBadge.text = "💻 Ảnh thật: Đồ điện tử & Phụ kiện"
+                if (!hasCustomPhoto) {
+                    binding.ivUploadedPreview.setImageResource(techImages[0])
+                    binding.tvPhotoCategoryBadge.text = "💻 Ảnh gợi ý: Đồ điện tử & Phụ kiện"
+                }
                 binding.etPostTitle.setText("Máy tính Casio fx-580VN X")
                 binding.etPostPrice.setText("320000")
-                Toast.makeText(requireContext(), "Đã chọn danh mục: Đồ điện tử (Ảnh máy tính/tai nghe tự động tải)", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Đã chọn danh mục: Đồ điện tử", Toast.LENGTH_SHORT).show()
             }
             "DORM" -> {
-                binding.ivUploadedPreview.setImageResource(dormImages[0])
-                binding.tvPhotoCategoryBadge.text = "🍳 Ảnh thật: Đồ dùng KTX & Gia dụng"
+                if (!hasCustomPhoto) {
+                    binding.ivUploadedPreview.setImageResource(dormImages[0])
+                    binding.tvPhotoCategoryBadge.text = "🍳 Ảnh gợi ý: Đồ dùng KTX & Gia dụng"
+                }
                 binding.etPostTitle.setText("Nồi cơm điện mini 1L Lock&Lock")
                 binding.etPostPrice.setText("180000")
-                Toast.makeText(requireContext(), "Đã chọn danh mục: Đồ dùng KTX (Ảnh nồi cơm điện tự động tải)", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Đã chọn danh mục: Đồ dùng KTX", Toast.LENGTH_SHORT).show()
             }
             "TOOLS" -> {
-                binding.ivUploadedPreview.setImageResource(toolsImages[0])
-                binding.tvPhotoCategoryBadge.text = "✏️ Ảnh thật: Dụng cụ học tập"
+                if (!hasCustomPhoto) {
+                    binding.ivUploadedPreview.setImageResource(toolsImages[0])
+                    binding.tvPhotoCategoryBadge.text = "✏️ Ảnh gợi ý: Dụng cụ học tập"
+                }
                 binding.etPostTitle.setText("Bàn học gấp gọn sinh viên chân sắt")
                 binding.etPostPrice.setText("220000")
-                Toast.makeText(requireContext(), "Đã chọn danh mục: Dụng cụ học tập (Ảnh bàn học tự động tải)", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Đã chọn danh mục: Dụng cụ học tập", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
     private fun setupPhotoEvents() {
-        val cyclePhoto = {
-            val list = when (currentSelectedCategory) {
-                "BOOKS" -> bookImages
-                "TECH" -> techImages
-                "DORM" -> dormImages
-                "TOOLS" -> toolsImages
-                else -> bookImages
+        val openImagePicker = {
+            imagePicker.showChooserDialog("Chọn ảnh món đồ") { uri ->
+                customPhotoUri = uri.toString()
+                if (_binding != null) {
+                    vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver.bindImage(
+                        binding.ivUploadedPreview,
+                        null,
+                        customPhotoUri,
+                        bookImages[0]
+                    )
+                    binding.tvPhotoCategoryBadge.text = "📸 Ảnh thực tế đã chọn"
+                }
             }
-            photoIndex = (photoIndex + 1) % list.size
-            binding.ivUploadedPreview.setImageResource(list[photoIndex])
-            Toast.makeText(requireContext(), "Đã đổi sang ảnh thật số ${photoIndex + 1}", Toast.LENGTH_SHORT).show()
         }
 
-        binding.cardPhotoPreview.setOnClickListener { cyclePhoto() }
-        binding.btnChangePhoto.setOnClickListener { cyclePhoto() }
-        binding.layoutUploadPhotos.setOnClickListener { cyclePhoto() }
+        binding.cardPhotoPreview.setOnClickListener { openImagePicker() }
+        binding.btnChangePhoto.setOnClickListener { openImagePicker() }
+        binding.layoutUploadPhotos.setOnClickListener { openImagePicker() }
     }
 
     private fun setupSubmitEvents() {
@@ -229,7 +242,8 @@ class PostProductFragment : Fragment() {
                     isFree = isFree,
                     hubName = hubName,
                     description = description,
-                    imageResId = chosenImageResId
+                    imageResId = chosenImageResId,
+                    imageUri = customPhotoUri
                 )
                 if (_binding != null) {
                     binding.btnSubmitPost.isEnabled = true

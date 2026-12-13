@@ -38,11 +38,11 @@ class ComboDetailActiveActivity : AppCompatActivity() {
     private lateinit var tvComboImageBadge: TextView
     private lateinit var dotViews: List<View>
 
-    private val comboGalleryImages = mutableListOf(
-        R.drawable.img_detail_giai_tich_1,
-        R.drawable.img_detail_rel_2,
-        R.drawable.img_combo_lamp,
-        R.drawable.img_listing_binh_giu_nhiet
+    private val comboGalleryImages = mutableListOf<Pair<String?, Int>>(
+        null to R.drawable.img_detail_giai_tich_1,
+        null to R.drawable.img_detail_rel_2,
+        null to R.drawable.img_combo_lamp,
+        null to R.drawable.img_listing_binh_giu_nhiet
     )
 
     private lateinit var btnFavorite: LinearLayout
@@ -192,16 +192,19 @@ class ComboDetailActiveActivity : AppCompatActivity() {
                 while (containerComboDetailItems.childCount > 2) {
                     containerComboDetailItems.removeViewAt(2)
                 }
-                val newImages = mutableListOf<Int>()
+                val newImages = mutableListOf<Pair<String?, Int>>()
+                listing.primaryImageUri?.takeIf { it.isNotBlank() }?.let { uri ->
+                    newImages.add(uri to primaryImageRes)
+                }
                 for (it in items) {
                     val imgRes = DrawableResolver.resolveDrawableId(this@ComboDetailActiveActivity, it.imageResName)
-                    newImages.add(imgRes)
+                    newImages.add(it.imageUri?.takeIf { u -> u.isNotBlank() } to imgRes)
                     val row = ItemComboDetailRowBinding.inflate(
                         LayoutInflater.from(this@ComboDetailActiveActivity),
                         containerComboDetailItems,
                         false
                     )
-                    row.ivComboItemThumb.setImageResource(imgRes)
+                    DrawableResolver.bindImage(row.ivComboItemThumb, it.imageResName, it.imageUri, imgRes)
                     row.tvComboItemTitle.text = it.itemTitle
                     row.tvComboItemCondition.text = it.itemCondition
                     row.tvComboItemSub.text = "Không bán lẻ · Giá lẻ ~${SecurityUtils.formatVnd(it.estimatedPrice)}"
@@ -241,7 +244,8 @@ class ComboDetailActiveActivity : AppCompatActivity() {
 
             override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
                 val iv = holder.itemView.findViewById<ImageView>(R.id.ivGalleryImage)
-                iv.setImageResource(comboGalleryImages[position])
+                val (uri, resId) = comboGalleryImages[position]
+                DrawableResolver.bindImage(iv, null, uri, resId)
                 iv.scaleType = ImageView.ScaleType.CENTER_CROP
             }
 

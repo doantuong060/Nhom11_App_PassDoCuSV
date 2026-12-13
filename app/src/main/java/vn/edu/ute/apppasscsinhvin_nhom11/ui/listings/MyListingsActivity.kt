@@ -515,8 +515,14 @@ class MyListingsActivity : AppCompatActivity() {
         for (item in filteredList) {
             val itemBinding = ItemMyListingBinding.inflate(LayoutInflater.from(this), binding.containerMyListings, false)
 
-            // Image & Badge
-            itemBinding.ivListingThumb.setImageResource(item.imageRes)
+            // Image & Badge (ưu tiên ảnh chụp/thư viện, fallback drawable)
+            val entity = listingEntitiesById[item.id]
+            vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver.bindImage(
+                itemBinding.ivListingThumb,
+                entity?.primaryImageResName,
+                entity?.primaryImageUri,
+                item.imageRes
+            )
             itemBinding.tvImageBadge.text = item.badgeText
             itemBinding.tvImageBadge.setBackgroundColor(item.badgeBgColor)
             itemBinding.tvImageBadge.setTextColor(item.badgeTextColor)

@@ -3,11 +3,17 @@ package vn.edu.ute.apppasscsinhvin_nhom11.ui.combo
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -20,9 +26,11 @@ import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.data.ComboDraftInput
 import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
+import vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.ComboItemEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityCreateComboStep1Binding
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ItemComboDetailRowBinding
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.common.MediaImagePickerHelper
 
 class CreateComboStep1Activity : AppCompatActivity() {
 
@@ -30,7 +38,10 @@ class CreateComboStep1Activity : AppCompatActivity() {
     private var editingComboId: String? = null
     private var visibleStaticFlags = booleanArrayOf(true, true, true)
     private val staticConditions = arrayOf("Như mới", "Tốt", "Khá")
+    private val staticResNames = arrayOf("img_detail_giai_tich_1", "img_search_res_2", "img_combo_lamp")
+    private val staticPhotoUris = arrayOfNulls<String>(3)
     private val extraAddedItems = mutableListOf<ComboItemEntity>()
+    private val imagePicker = MediaImagePickerHelper(this) { this }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -95,18 +106,27 @@ class CreateComboStep1Activity : AppCompatActivity() {
                     binding.cardItem1.visibility = View.VISIBLE
                     binding.etItemTitle1.setText(items[0].itemTitle)
                     staticConditions[0] = items[0].itemCondition
+                    staticResNames[0] = items[0].imageResName
+                    staticPhotoUris[0] = items[0].imageUri
+                    bindStaticItemThumb(0)
                 }
                 if (items.size >= 2) {
                     visibleStaticFlags[1] = true
                     binding.cardItem2.visibility = View.VISIBLE
                     binding.etItemTitle2.setText(items[1].itemTitle)
                     staticConditions[1] = items[1].itemCondition
+                    staticResNames[1] = items[1].imageResName
+                    staticPhotoUris[1] = items[1].imageUri
+                    bindStaticItemThumb(1)
                 }
                 if (items.size >= 3) {
                     visibleStaticFlags[2] = true
                     binding.cardItem3.visibility = View.VISIBLE
                     binding.etItemTitle3.setText(items[2].itemTitle)
                     staticConditions[2] = items[2].itemCondition
+                    staticResNames[2] = items[2].imageResName
+                    staticPhotoUris[2] = items[2].imageUri
+                    bindStaticItemThumb(2)
                 }
                 if (items.size > 3) {
                     extraAddedItems.clear()
@@ -218,7 +238,34 @@ class CreateComboStep1Activity : AppCompatActivity() {
 
     private fun totalItemCount(): Int = visibleStaticFlags.count { it } + extraAddedItems.size
 
+    private fun bindStaticItemThumb(index: Int) {
+        val targetView = when (index) {
+            0 -> binding.ivItem1
+            1 -> binding.ivItem2
+            2 -> binding.ivItem3
+            else -> return
+        }
+        val fallbackRes = when (index) {
+            0 -> R.drawable.img_detail_giai_tich_1
+            1 -> R.drawable.img_search_res_2
+            else -> R.drawable.img_combo_lamp
+        }
+        DrawableResolver.bindImage(targetView, staticResNames[index], staticPhotoUris[index], fallbackRes)
+    }
+
     private fun setupItemActions() {
+        val itemViews = listOf(binding.ivItem1, binding.ivItem2, binding.ivItem3)
+        itemViews.forEachIndexed { idx, iv ->
+            bindStaticItemThumb(idx)
+            iv.setOnClickListener {
+                imagePicker.showChooserDialog("Đổi ảnh món ${idx + 1}") { uri ->
+                    staticPhotoUris[idx] = uri.toString()
+                    bindStaticItemThumb(idx)
+                    Toast.makeText(this, "Đã cập nhật ảnh cho Món ${idx + 1}", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
         binding.btnDeleteItem1.setOnClickListener {
             if (totalItemCount() <= 2) {
                 Toast.makeText(this, "⚠️ Combo phải có tối thiểu 2 món đồ!", Toast.LENGTH_SHORT).show()
@@ -259,17 +306,114 @@ class CreateComboStep1Activity : AppCompatActivity() {
     }
 
     private fun showAddExtraItemDialog() {
+        val density = resources.displayMetrics.density
+        val dp = { v: Int -> (v * density).toInt() }
+
+        var chosenPhotoUri: String? = null
+        val fallbackRes = R.drawable.img_product_giai_tich
+
+        val scroll = ScrollView(this)
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(12), dp(20), dp(8))
+        }
+
+        val tvPhotoLabel = TextView(this).apply {
+            text = "Ảnh món đồ *"
+            textSize = 13f
+            setTextColor(Color.parseColor("#334155"))
+        }
+        container.addView(tvPhotoLabel)
+
+        val photoRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(8), 0, dp(12))
+        }
+
+        val ivPreview = ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(84), dp(84))
+            scaleType = ImageView.ScaleType.CENTER
+            setImageResource(android.R.drawable.ic_menu_camera)
+            setBackgroundColor(Color.parseColor("#F1F5F9"))
+        }
+        photoRow.addView(ivPreview)
+
+        val photoButtonsCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = dp(12)
+            }
+        }
+
+        val btnCamera = Button(this).apply {
+            text = "📷 Chụp ảnh"
+            isAllCaps = false
+            setOnClickListener {
+                imagePicker.launchCamera { uri ->
+                    chosenPhotoUri = uri.toString()
+                    ivPreview.scaleType = ImageView.ScaleType.CENTER_CROP
+                    DrawableResolver.bindImage(ivPreview, null, chosenPhotoUri, fallbackRes)
+                }
+            }
+        }
+        val btnGallery = Button(this).apply {
+            text = "🖼️ Chọn từ thư viện"
+            isAllCaps = false
+            setOnClickListener {
+                imagePicker.launchGallery { uri ->
+                    chosenPhotoUri = uri.toString()
+                    ivPreview.scaleType = ImageView.ScaleType.CENTER_CROP
+                    DrawableResolver.bindImage(ivPreview, null, chosenPhotoUri, fallbackRes)
+                }
+            }
+        }
+        photoButtonsCol.addView(btnCamera)
+        photoButtonsCol.addView(btnGallery)
+        photoRow.addView(photoButtonsCol)
+        container.addView(photoRow)
+
+        val tvTitleLabel = TextView(this).apply {
+            text = "Tên món đồ *"
+            textSize = 13f
+            setTextColor(Color.parseColor("#334155"))
+        }
+        container.addView(tvTitleLabel)
+
         val input = EditText(this).apply {
             hint = "Nhập tên món đồ thêm (VD: Bình giữ nhiệt Lock&Lock)"
-            setPadding(36, 24, 36, 24)
+            setPadding(dp(12), dp(12), dp(12), dp(12))
         }
+        container.addView(input)
+
+        val tvCondLabel = TextView(this).apply {
+            text = "Tình trạng món đồ"
+            textSize = 13f
+            setTextColor(Color.parseColor("#334155"))
+            setPadding(0, dp(10), 0, dp(4))
+        }
+        container.addView(tvCondLabel)
+
         val conditions = arrayOf("Như mới", "Tốt", "Khá", "Cũ")
         var chosenCondIdx = 1
+        val rgCondition = RadioGroup(this).apply {
+            orientation = RadioGroup.HORIZONTAL
+        }
+        conditions.forEachIndexed { idx, label ->
+            val rb = RadioButton(this).apply {
+                id = View.generateViewId()
+                text = label
+                isChecked = idx == chosenCondIdx
+                setOnClickListener { chosenCondIdx = idx }
+            }
+            rgCondition.addView(rb)
+        }
+        container.addView(rgCondition)
+        scroll.addView(container)
 
         AlertDialog.Builder(this)
             .setTitle("Thêm món vào Combo")
-            .setSingleChoiceItems(conditions, chosenCondIdx) { _, which -> chosenCondIdx = which }
-            .setView(input)
+            .setView(scroll)
             .setPositiveButton("Thêm vào combo") { _, _ ->
                 val title = input.text.toString().trim().ifBlank { "Món đồ kèm combo #${totalItemCount() + 1}" }
                 extraAddedItems.add(
@@ -277,7 +421,8 @@ class CreateComboStep1Activity : AppCompatActivity() {
                         comboListingId = "",
                         itemTitle = title,
                         itemCondition = conditions[chosenCondIdx],
-                        imageResName = vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver.inferDrawableNameFromTitle(title),
+                        imageResName = DrawableResolver.inferDrawableNameFromTitle(title),
+                        imageUri = chosenPhotoUri,
                         estimatedPrice = 60000L,
                         sortOrder = totalItemCount()
                     )
@@ -301,7 +446,19 @@ class CreateComboStep1Activity : AppCompatActivity() {
             rowBinding.root.tag = "extra_combo_item"
             rowBinding.tvComboItemTitle.text = item.itemTitle
             rowBinding.tvComboItemCondition.text = item.itemCondition
-            rowBinding.tvComboItemSub.text = "Món #${4 + idx} · Bấm giữ để xóa"
+            rowBinding.tvComboItemSub.text = "Món #${4 + idx} · Bấm ảnh để đổi · Giữ để xóa"
+            DrawableResolver.bindImage(
+                rowBinding.ivComboItemThumb,
+                item.imageResName,
+                item.imageUri,
+                R.drawable.img_product_giai_tich
+            )
+            rowBinding.ivComboItemThumb.setOnClickListener {
+                imagePicker.showChooserDialog("Đổi ảnh: ${item.itemTitle}") { uri ->
+                    extraAddedItems[idx] = item.copy(imageUri = uri.toString())
+                    renderExtraAddedCards()
+                }
+            }
             rowBinding.root.setOnLongClickListener {
                 if (totalItemCount() > 2) {
                     extraAddedItems.removeAt(idx)
@@ -331,15 +488,45 @@ class CreateComboStep1Activity : AppCompatActivity() {
         val items = mutableListOf<ComboItemEntity>()
         if (visibleStaticFlags[0]) {
             val t = binding.etItemTitle1.text.toString().trim().ifBlank { "Giáo trình Giải tích 1 & 2" }
-            items.add(ComboItemEntity(comboListingId = "", itemTitle = t, itemCondition = staticConditions[0], imageResName = "img_detail_giai_tich_1", estimatedPrice = 110000L, sortOrder = items.size))
+            items.add(
+                ComboItemEntity(
+                    comboListingId = "",
+                    itemTitle = t,
+                    itemCondition = staticConditions[0],
+                    imageResName = staticResNames[0],
+                    imageUri = staticPhotoUris[0],
+                    estimatedPrice = 110000L,
+                    sortOrder = items.size
+                )
+            )
         }
         if (visibleStaticFlags[1]) {
             val t = binding.etItemTitle2.text.toString().trim().ifBlank { "Máy tính khoa học Casio fx-580VN X" }
-            items.add(ComboItemEntity(comboListingId = "", itemTitle = t, itemCondition = staticConditions[1], imageResName = "img_search_res_2", estimatedPrice = 150000L, sortOrder = items.size))
+            items.add(
+                ComboItemEntity(
+                    comboListingId = "",
+                    itemTitle = t,
+                    itemCondition = staticConditions[1],
+                    imageResName = staticResNames[1],
+                    imageUri = staticPhotoUris[1],
+                    estimatedPrice = 150000L,
+                    sortOrder = items.size
+                )
+            )
         }
         if (visibleStaticFlags[2]) {
             val t = binding.etItemTitle3.text.toString().trim().ifBlank { "Đèn học tích điện chống cận" }
-            items.add(ComboItemEntity(comboListingId = "", itemTitle = t, itemCondition = staticConditions[2], imageResName = "img_combo_lamp", estimatedPrice = 80000L, sortOrder = items.size))
+            items.add(
+                ComboItemEntity(
+                    comboListingId = "",
+                    itemTitle = t,
+                    itemCondition = staticConditions[2],
+                    imageResName = staticResNames[2],
+                    imageUri = staticPhotoUris[2],
+                    estimatedPrice = 80000L,
+                    sortOrder = items.size
+                )
+            )
         }
         items.addAll(extraAddedItems)
 

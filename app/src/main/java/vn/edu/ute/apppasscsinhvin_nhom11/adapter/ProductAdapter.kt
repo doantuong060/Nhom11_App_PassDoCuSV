@@ -28,10 +28,13 @@ class ProductAdapter(
             binding.tvLocation.text = product.location
             binding.tvTimeAgo.text = product.timeAgo
 
-            // Real image binding
-            if (product.imageResId != null) {
-                binding.ivProductImage.setImageResource(product.imageResId)
-            }
+            // Real image binding (ưu tiên ảnh chụp/thư viện, fallback drawable)
+            vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver.bindImage(
+                binding.ivProductImage,
+                null,
+                product.imageUri,
+                product.imageResId ?: vn.edu.ute.apppasscsinhvin_nhom11.R.drawable.img_product_giai_tich
+            )
 
             // Price & Free logic
             if (product.isFree || product.price == 0L) {

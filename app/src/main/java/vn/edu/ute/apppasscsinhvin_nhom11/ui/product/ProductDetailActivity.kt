@@ -35,6 +35,7 @@ class ProductDetailActivity : AppCompatActivity() {
     private var isDescriptionExpanded = true
 
     private val galleryImages = mutableListOf<Int>()
+    private val galleryMediaList = mutableListOf<Pair<String?, Int>>()
     private var galleryAdapter: RecyclerView.Adapter<GalleryViewHolder>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,24 +67,34 @@ class ProductDetailActivity : AppCompatActivity() {
             }
 
             override fun onBindViewHolder(holder: GalleryViewHolder, position: Int) {
-                if (position in galleryImages.indices) {
+                if (galleryMediaList.isNotEmpty() && position in galleryMediaList.indices) {
+                    val (uri, fallbackRes) = galleryMediaList[position]
+                    vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver.bindImage(
+                        holder.binding.ivGalleryImage,
+                        null,
+                        uri,
+                        fallbackRes
+                    )
+                } else if (position in galleryImages.indices) {
                     holder.binding.ivGalleryImage.setImageResource(galleryImages[position])
                 }
             }
 
-            override fun getItemCount() = galleryImages.size
+            override fun getItemCount() = if (galleryMediaList.isNotEmpty()) galleryMediaList.size else galleryImages.size
         }
 
         binding.vpDetailGallery.adapter = galleryAdapter
-        if (galleryImages.isNotEmpty()) {
+        val initialCount = if (galleryMediaList.isNotEmpty()) galleryMediaList.size else galleryImages.size
+        if (initialCount > 0) {
             binding.vpDetailGallery.setCurrentItem(0, false)
-            binding.tvImageCounter.text = "1 / ${galleryImages.size}"
+            binding.tvImageCounter.text = "1 / $initialCount"
         }
 
         binding.vpDetailGallery.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
-                binding.tvImageCounter.text = "${position + 1} / ${galleryImages.size}"
+                val total = if (galleryMediaList.isNotEmpty()) galleryMediaList.size else galleryImages.size
+                binding.tvImageCounter.text = "${position + 1} / $total"
             }
         })
     }
@@ -383,7 +394,12 @@ class ProductDetailActivity : AppCompatActivity() {
             if (i < selected.size) {
                 val p = selected[i]
                 cards[i].visibility = View.VISIBLE
-                images[i].setImageResource(p.imageResId ?: R.drawable.img_product_giai_tich)
+                vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver.bindImage(
+                    images[i],
+                    null,
+                    p.imageUri,
+                    p.imageResId ?: R.drawable.img_product_giai_tich
+                )
                 locs[i].text = p.location.substringBefore("–").trim().take(18)
                 titles[i].text = p.title
                 prices[i].text = if (p.isFree || p.price == 0L) "Miễn phí" else "${df.format(p.price)}đ"
@@ -494,21 +510,29 @@ class ProductDetailActivity : AppCompatActivity() {
                 }
             }
 
-            // Gallery
-            val resNames = listing.galleryImagesCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-            if (resNames.isNotEmpty()) {
-                val resolvedIds = resNames.map {
-                    vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver.resolveDrawableId(
-                        this@ProductDetailActivity,
-                        it
-                    )
-                }.distinct()
-                if (resolvedIds.isNotEmpty()) {
-                    galleryImages.clear()
-                    galleryImages.addAll(resolvedIds)
-                    galleryAdapter?.notifyDataSetChanged()
-                    binding.tvImageCounter.text = "1 / ${galleryImages.size}"
+            // Gallery (ưu tiên ảnh thực tế từ Camera/Thư viện nếu có)
+            val fallbackRes = if (loadedPrimaryImageRes != 0) loadedPrimaryImageRes else R.drawable.img_product_giai_tich
+            val mediaEntries = buildList {
+                listing.primaryImageUri?.takeIf { it.isNotBlank() }?.let { uri ->
+                    add(uri to fallbackRes)
                 }
+                listing.galleryImagesCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }.forEach { token ->
+                    if (token.startsWith("file:") || token.startsWith("content:") || token.startsWith("http")) {
+                        add(token to fallbackRes)
+                    } else {
+                        val resId = vn.edu.ute.apppasscsinhvin_nhom11.data.local.DrawableResolver.resolveDrawableId(
+                            this@ProductDetailActivity,
+                            token
+                        )
+                        add(null to resId)
+                    }
+                }
+            }.distinct()
+            if (mediaEntries.isNotEmpty()) {
+                galleryMediaList.clear()
+                galleryMediaList.addAll(mediaEntries)
+                galleryAdapter?.notifyDataSetChanged()
+                binding.tvImageCounter.text = "1 / ${galleryMediaList.size}"
             }
 
             // Seller block

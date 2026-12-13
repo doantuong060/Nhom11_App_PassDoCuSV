@@ -9,7 +9,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -19,6 +18,7 @@ import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
 import vn.edu.ute.apppasscsinhvin_nhom11.R
 import vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository
+import vn.edu.ute.apppasscsinhvin_nhom11.ui.common.MediaImagePickerHelper
 
 class StudentVerificationActivity : AppCompatActivity() {
 
@@ -39,13 +39,7 @@ class StudentVerificationActivity : AppCompatActivity() {
     private lateinit var btnSubmitStudentCard: MaterialButton
 
     private var pickedCardImageUri: String? = null
-
-    private val pickCardLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) {
-            pickedCardImageUri = uri.toString()
-            Toast.makeText(this, "✓ Đã chọn ảnh thẻ sinh viên!", Toast.LENGTH_SHORT).show()
-        }
-    }
+    private val imagePicker = MediaImagePickerHelper(this) { this }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -151,11 +145,17 @@ class StudentVerificationActivity : AppCompatActivity() {
         }
 
         btnCaptureStudentCard.setOnClickListener {
-            pickCardLauncher.launch("image/*")
+            imagePicker.launchCamera { uri ->
+                pickedCardImageUri = uri.toString()
+                Toast.makeText(this, "✓ Đã chụp ảnh thẻ sinh viên!", Toast.LENGTH_SHORT).show()
+            }
         }
 
         btnPickStudentCard.setOnClickListener {
-            pickCardLauncher.launch("image/*")
+            imagePicker.launchGallery { uri ->
+                pickedCardImageUri = uri.toString()
+                Toast.makeText(this, "✓ Đã chọn ảnh thẻ sinh viên!", Toast.LENGTH_SHORT).show()
+            }
         }
 
         bannerNetworkError.setOnClickListener {

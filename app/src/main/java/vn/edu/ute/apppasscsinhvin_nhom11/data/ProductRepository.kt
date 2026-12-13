@@ -350,7 +350,7 @@ object ProductRepository {
             aiFlagReason = aiCheck.second,
             primaryImageResName = resName,
             primaryImageUri = imageUri,
-            galleryImagesCsv = resName,
+            galleryImagesCsv = imageUri?.takeIf { it.isNotBlank() } ?: resName,
             createdAt = now,
             timeAgoLabel = "Vừa đăng"
         )
@@ -415,7 +415,8 @@ object ProductRepository {
         description: String,
         meetingSpotsCsv: String,
         availableTimesCsv: String,
-        asDraft: Boolean
+        asDraft: Boolean,
+        imageUri: String? = null
     ): ListingEntity? = withContext(Dispatchers.IO) {
         val database = db(context)
         val existing = database.catalogDao().getListingById(listingId) ?: return@withContext null
@@ -430,6 +431,8 @@ object ProductRepository {
             description = description.trim(),
             meetingSpotsCsv = meetingSpotsCsv,
             availableTimesCsv = availableTimesCsv,
+            primaryImageUri = imageUri?.takeIf { it.isNotBlank() } ?: existing.primaryImageUri,
+            galleryImagesCsv = if (!imageUri.isNullOrBlank() && existing.listingType != "COMBO") imageUri else existing.galleryImagesCsv,
             status = if (asDraft) "DRAFT" else "PENDING",
             aiFlagged = aiCheck.first,
             aiFlagReason = aiCheck.second,
@@ -526,6 +529,8 @@ object ProductRepository {
             val retail = if (draft.estimatedRetailPrice > draft.comboPrice) draft.estimatedRetailPrice else (draft.comboPrice * 1.4).toLong()
             val discount = if (retail > 0) (((retail - draft.comboPrice) * 100) / retail).toInt().coerceIn(5, 90) else 30
             val firstImage = draft.items.firstOrNull()?.imageResName ?: "img_combo_preview_hero"
+            val firstImageUri = draft.items.firstOrNull { !it.imageUri.isNullOrBlank() }?.imageUri
+                ?: draft.items.firstOrNull()?.imageUri
             val aiCheck = if (asDraft) {
                 false to null
             } else {
@@ -564,7 +569,10 @@ object ProductRepository {
                 aiFlagReason = aiCheck.second,
                 meetingSpotsCsv = draft.meetingSpots.joinToString(","),
                 primaryImageResName = firstImage,
-                galleryImagesCsv = draft.items.joinToString(",") { it.imageResName },
+                primaryImageUri = firstImageUri,
+                galleryImagesCsv = draft.items.joinToString(",") {
+                    it.imageUri?.takeIf(String::isNotBlank) ?: it.imageResName
+                },
                 createdAt = now,
                 timeAgoLabel = "Vừa tạo"
             )
