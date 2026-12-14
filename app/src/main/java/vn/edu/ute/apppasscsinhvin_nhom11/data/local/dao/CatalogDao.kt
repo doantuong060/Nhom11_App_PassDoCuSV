@@ -185,4 +185,7 @@ interface CatalogDao {
 
     @Query("SELECT * FROM listings ORDER BY createdAt DESC")
     suspend fun getAllListingsRaw(): List<ListingEntity>
+
+    @Query("SELECT * FROM listings WHERE id LIKE 'post_%' OR (id LIKE 'combo_%' AND id NOT IN ('combo_admin_1', 'combo_active_1', 'combo_rev_2', 'combo_sold_3')) ORDER BY createdAt DESC")
+    suspend fun getUserCreatedListings(): List<ListingEntity>
 }

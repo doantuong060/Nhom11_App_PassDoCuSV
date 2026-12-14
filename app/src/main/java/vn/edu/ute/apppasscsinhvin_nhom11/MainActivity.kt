@@ -6,6 +6,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.SessionManager
 import vn.edu.ute.apppasscsinhvin_nhom11.databinding.ActivityMainBinding
 import vn.edu.ute.apppasscsinhvin_nhom11.ui.admin.AdminDashboardActivity
@@ -58,6 +62,10 @@ class MainActivity : AppCompatActivity() {
             binding.bottomNavigation.selectedItemId = targetTab
         } else if (savedInstanceState == null) {
             loadFragment(HomeFragment.newInstance())
+        }
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            ProductRepository.syncLocalUserPostsToServer(applicationContext)
         }
     }
 

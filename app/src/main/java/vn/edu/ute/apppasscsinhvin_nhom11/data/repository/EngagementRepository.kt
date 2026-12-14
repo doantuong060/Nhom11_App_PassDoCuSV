@@ -26,6 +26,7 @@ import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.SearchHistoryEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.StudentVerificationEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.SupportTicketEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.UserEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.remote.SqlServerSyncClient
 
 data class ChatThreadDisplay(
     val thread: ChatThreadEntity,
@@ -1351,6 +1352,20 @@ object EngagementRepository {
                 )
             }
         }
+        val syncedStatus = when (decision) {
+            "APPROVE", "RESTORE" -> "ACTIVE"
+            "REVISION" -> "REVISION"
+            else -> "REMOVED"
+        }
+        SqlServerSyncClient.syncListingStatus(
+            context = context,
+            listingId = listing.id,
+            status = syncedStatus,
+            note = reason,
+            byAdmin = true,
+            listingTitle = listing.title,
+            listingType = listing.listingType
+        )
     }
 
     suspend fun getListingReportsForAdmin(context: Context, tab: String): Pair<List<ReportEntity>, Triple<Int, Int, Int>> =
@@ -1487,6 +1502,15 @@ object EngagementRepository {
                     timeBucket = "HÔM NAY",
                     timeLabel = "Vừa xong"
                 )
+            )
+            SqlServerSyncClient.syncListingStatus(
+                context = context,
+                listingId = combo.id,
+                status = newStatus,
+                note = note,
+                byAdmin = true,
+                listingTitle = combo.title,
+                listingType = "COMBO"
             )
         }
 

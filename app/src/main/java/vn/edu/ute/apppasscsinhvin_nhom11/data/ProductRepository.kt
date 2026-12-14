@@ -20,6 +20,7 @@ import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.PriceTrackingEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.SupportTicketEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.TransactionEntity
 import vn.edu.ute.apppasscsinhvin_nhom11.data.local.entity.UserEntity
+import vn.edu.ute.apppasscsinhvin_nhom11.data.remote.SqlServerSyncClient
 import vn.edu.ute.apppasscsinhvin_nhom11.model.Product
 import vn.edu.ute.apppasscsinhvin_nhom11.model.toProduct
 
@@ -389,6 +390,7 @@ object ProductRepository {
                 timeLabel = "Vừa xong"
             )
         )
+        SqlServerSyncClient.syncSingleListing(context, entity, user)
         entity
     }
 
@@ -440,6 +442,13 @@ object ProductRepository {
             timeAgoLabel = if (asDraft) "Bản nháp đã lưu" else "Vừa gửi lại duyệt"
         )
         database.catalogDao().updateListing(updated)
+        val seller = database.userDao().getUserById(updated.sellerId)
+        if (updated.listingType == "COMBO") {
+            val comboItems = database.catalogDao().getComboItems(updated.id)
+            SqlServerSyncClient.syncComboListing(context, updated, comboItems, seller)
+        } else {
+            SqlServerSyncClient.syncSingleListing(context, updated, seller)
+        }
         if (!asDraft) {
             val now = System.currentTimeMillis()
             database.engagementDao().insertNotification(
@@ -490,16 +499,26 @@ object ProductRepository {
         )
         database.engagementDao().insertTransaction(tx)
         database.userDao().incrementTradedStats(listing.sellerId, 1.8)
+        SqlServerSyncClient.syncListingStatus(
+            context = context,
+            listingId = listingId,
+            status = newStatus,
+            note = "Giao dịch hoàn tất cùng $partnerName",
+            listingTitle = listing.title,
+            listingType = listing.listingType
+        )
         tx
     }
 
     suspend fun repostListing(context: Context, listingId: String) = withContext(Dispatchers.IO) {
         val database = db(context)
         database.catalogDao().updateListingModeration(listingId, "PENDING", false, null)
+        SqlServerSyncClient.syncListingStatus(context, listingId, "PENDING")
     }
 
     suspend fun deleteListing(context: Context, listingId: String) = withContext(Dispatchers.IO) {
         db(context).catalogDao().deleteListing(listingId)
+        SqlServerSyncClient.deleteListing(context, listingId)
     }
 
     suspend fun submitListingAppeal(context: Context, listingId: String, appealReason: String) =
@@ -514,8 +533,26 @@ object ProductRepository {
                     message = appealReason.trim()
                 )
             )
-            database.catalogDao().updateListingStatus(listingId, "PENDING", "Đang xem xét khiếu nại: $appealReason")
+            val note = "Đang xem xét khiếu nại: $appealReason"
+            database.catalogDao().updateListingStatus(listingId, "PENDING", note)
+            SqlServerSyncClient.syncListingStatus(context, listingId, "PENDING", note)
         }
+
+    suspend fun syncLocalUserPostsToServer(context: Context) = withContext(Dispatchers.IO) {
+        val database = db(context)
+        val userPosts = database.catalogDao().getUserCreatedListings()
+        if (userPosts.isEmpty()) return@withContext
+        val batch = userPosts.map { entity ->
+            val items = if (entity.listingType == "COMBO") {
+                database.catalogDao().getComboItems(entity.id)
+            } else {
+                emptyList()
+            }
+            val seller = database.userDao().getUserById(entity.sellerId)
+            Triple(entity, items, seller)
+        }
+        SqlServerSyncClient.syncBatchListings(context, batch)
+    }
 
     // ==================== COMBOS ====================
 
@@ -582,6 +619,7 @@ object ProductRepository {
                 item.copy(id = 0, comboListingId = id, sortOrder = idx)
             }
             database.catalogDao().insertComboItems(boundItems)
+            SqlServerSyncClient.syncComboListing(context, entity, boundItems, user)
 
             if (!asDraft) {
                 database.engagementDao().insertNotification(
