@@ -1434,6 +1434,15 @@ object EngagementRepository {
                         timeLabel = "Vừa xong"
                     )
                 )
+                SqlServerSyncClient.syncListingStatus(
+                    context = context,
+                    listingId = listing.id,
+                    status = "REMOVED",
+                    note = finalReason,
+                    byAdmin = true,
+                    listingTitle = listing.title,
+                    listingType = listing.listingType
+                )
             }
         }
 
