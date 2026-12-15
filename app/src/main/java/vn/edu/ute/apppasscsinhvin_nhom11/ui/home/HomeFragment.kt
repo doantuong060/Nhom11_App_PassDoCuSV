@@ -332,18 +332,25 @@ class HomeFragment : Fragment() {
         productAdapter = ProductAdapter(
             products = productList,
             onProductClick = { product ->
-                val intent = Intent(requireContext(), ProductDetailActivity::class.java).apply {
-                    putExtra(ProductDetailActivity.EXTRA_ID, product.id)
-                    putExtra(ProductDetailActivity.EXTRA_TITLE, product.title)
-                    putExtra(ProductDetailActivity.EXTRA_PRICE, product.price)
-                    product.originalPrice?.let { putExtra(ProductDetailActivity.EXTRA_ORIGINAL_PRICE, it) }
-                    product.discountPercent?.let { putExtra(ProductDetailActivity.EXTRA_DISCOUNT, it) }
-                    putExtra(ProductDetailActivity.EXTRA_CONDITION, product.condition)
-                    putExtra(ProductDetailActivity.EXTRA_LOCATION, product.location)
-                    putExtra(ProductDetailActivity.EXTRA_IS_FAVORITE, vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.isFavorite(product))
-                    product.imageResId?.let { putExtra(ProductDetailActivity.EXTRA_IMAGE_RES, it) }
+                if (product.listingType == "COMBO") {
+                    val intent = Intent(requireContext(), vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.ComboDetailActiveActivity::class.java).apply {
+                        putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.ComboDetailActiveActivity.EXTRA_COMBO_ID, product.id)
+                    }
+                    startActivity(intent)
+                } else {
+                    val intent = Intent(requireContext(), ProductDetailActivity::class.java).apply {
+                        putExtra(ProductDetailActivity.EXTRA_ID, product.id)
+                        putExtra(ProductDetailActivity.EXTRA_TITLE, product.title)
+                        putExtra(ProductDetailActivity.EXTRA_PRICE, product.price)
+                        product.originalPrice?.let { putExtra(ProductDetailActivity.EXTRA_ORIGINAL_PRICE, it) }
+                        product.discountPercent?.let { putExtra(ProductDetailActivity.EXTRA_DISCOUNT, it) }
+                        putExtra(ProductDetailActivity.EXTRA_CONDITION, product.condition)
+                        putExtra(ProductDetailActivity.EXTRA_LOCATION, product.location)
+                        putExtra(ProductDetailActivity.EXTRA_IS_FAVORITE, vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.isFavorite(product))
+                        product.imageResId?.let { putExtra(ProductDetailActivity.EXTRA_IMAGE_RES, it) }
+                    }
+                    startActivity(intent)
                 }
-                startActivity(intent)
             },
             onFavoriteToggle = { product, isFav ->
                 vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.setFavorite(product, isFav)

@@ -179,16 +179,6 @@ class PostProductFragment : Fragment() {
     }
 
     private fun setupSubmitEvents() {
-        binding.switchGiveFree.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                binding.etPostPrice.setText("0")
-                binding.etPostPrice.isEnabled = false
-            } else {
-                binding.etPostPrice.isEnabled = true
-                binding.etPostPrice.setText("45000")
-            }
-        }
-
         binding.btnSubmitPost.setOnClickListener {
             val title = binding.etPostTitle.text.toString().trim()
             val priceText = binding.etPostPrice.text.toString().trim()
@@ -248,7 +238,12 @@ class PostProductFragment : Fragment() {
                 if (_binding != null) {
                     binding.btnSubmitPost.isEnabled = true
                 }
-                Toast.makeText(ctx, "🎉 Đã gửi tin đăng tới Ban Quản trị chờ duyệt!", Toast.LENGTH_SHORT).show()
+                val toastMsg = if (created.status == "ACTIVE") {
+                    "🎉 Tin đăng đã được duyệt tự động và lên sàn!"
+                } else {
+                    "🎉 Đã gửi tin đăng tới Ban Quản trị chờ duyệt!"
+                }
+                Toast.makeText(ctx, toastMsg, Toast.LENGTH_SHORT).show()
                 val intent = Intent(ctx, SingleListingSubmittedSuccessActivity::class.java).apply {
                     putExtra("EXTRA_PRODUCT_ID", created.id)
                     putExtra("EXTRA_PRODUCT_TITLE", created.title)
