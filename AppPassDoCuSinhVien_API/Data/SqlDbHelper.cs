@@ -46,6 +46,33 @@ public class SqlDbHelper
         ["vehicles"] = "dm_xedap"
     };
 
+    private static readonly Dictionary<string, string> ListingIdMap = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["my_1"] = "tin_cua_toi_1",
+        ["my_2"] = "tin_cua_toi_2",
+        ["my_3"] = "tin_cua_toi_3",
+        ["my_4"] = "tin_cua_toi_4",
+        ["my_5"] = "tin_cua_toi_5",
+        ["my_6"] = "tin_cua_toi_6",
+        ["combo_active_1"] = "combo_goc_hoc_tap",
+        ["combo_rev_2"] = "combo_tan_sv_cntt",
+        ["combo_sold_3"] = "combo_giai_tich_da_ban",
+        ["combo_admin_1"] = "combo_cho_duyet_1",
+        ["p1"] = "tin_giaitich_1",
+        ["casio1"] = "tin_casio_1",
+        ["casio2"] = "tin_casio_2",
+        ["casio3"] = "tin_casio_3",
+        ["casio4"] = "tin_casio_4",
+        ["casio5"] = "tin_casio_5",
+        ["casio6"] = "tin_casio_6"
+    };
+
+    public static string MapMaTinDang(string? listingId)
+    {
+        var raw = Trunc(listingId, 50);
+        return ListingIdMap.TryGetValue(raw, out var mapped) ? mapped : raw;
+    }
+
     public SqlDbHelper(IConfiguration configuration)
     {
         _connectionString = configuration.GetConnectionString("DefaultConnection")
@@ -196,7 +223,7 @@ public class SqlDbHelper
         await conn.OpenAsync();
 
         var maNguoiBan = await ResolveAndEnsureNguoiDungAsync(conn, req.SellerId, req.Seller);
-        var maTin = Trunc(req.Id, 50);
+        var maTin = MapMaTinDang(req.Id);
         var maDanhMuc = MapDanhMuc(req.CategoryId);
         var maCoSo = MapCoSo(req.CampusId);
         var loaiTin = MapLoaiTin(req.ListingType);
@@ -346,7 +373,7 @@ public class SqlDbHelper
 
     public async Task<bool> UpdateStatusAsync(string listingId, StatusUpdateRequest req)
     {
-        var maTin = Trunc(listingId, 50);
+        var maTin = MapMaTinDang(listingId);
         var trangThai = MapTrangThai(req.Status);
 
         using var conn = CreateConnection();
@@ -393,7 +420,7 @@ public class SqlDbHelper
         using var conn = CreateConnection();
         await conn.OpenAsync();
         using var cmd = new SqlCommand("DELETE FROM dbo.TinDangSanPham WHERE MaTinDang = @id", conn);
-        cmd.Parameters.AddWithValue("@id", Trunc(listingId, 50));
+        cmd.Parameters.AddWithValue("@id", MapMaTinDang(listingId));
         return await cmd.ExecuteNonQueryAsync() > 0;
     }
 
