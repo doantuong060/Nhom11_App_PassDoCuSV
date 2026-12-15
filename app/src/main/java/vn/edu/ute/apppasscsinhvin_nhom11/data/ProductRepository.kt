@@ -422,7 +422,23 @@ object ProductRepository {
     ): ListingEntity? = withContext(Dispatchers.IO) {
         val database = db(context)
         val existing = database.catalogDao().getListingById(listingId) ?: return@withContext null
-        val aiCheck = if (asDraft) (false to null) else evaluateListingAiModeration(title, description, price)
+        val aiCheck = if (asDraft) {
+            false to null
+        } else {
+            evaluateListingAiModeration(
+                title = title,
+                description = description,
+                price = price,
+                checkKeywords = AdminSystemPrefs.isKeywordModerationEnabled(context),
+                checkPrice = AdminSystemPrefs.isPriceAnomalyCheckEnabled(context)
+            )
+        }
+        val requirePreApproval = AdminSystemPrefs.isPreApprovalRequired(context)
+        val newStatus = when {
+            asDraft -> "DRAFT"
+            requirePreApproval || aiCheck.first -> "PENDING"
+            else -> "ACTIVE"
+        }
         val updated = existing.copy(
             title = title.trim(),
             normalizedTitle = normalize(title),
@@ -435,7 +451,7 @@ object ProductRepository {
             availableTimesCsv = availableTimesCsv,
             primaryImageUri = imageUri?.takeIf { it.isNotBlank() } ?: existing.primaryImageUri,
             galleryImagesCsv = if (!imageUri.isNullOrBlank() && existing.listingType != "COMBO") imageUri else existing.galleryImagesCsv,
-            status = if (asDraft) "DRAFT" else "PENDING",
+            status = newStatus,
             aiFlagged = aiCheck.first,
             aiFlagReason = aiCheck.second,
             revisionNote = if (asDraft) existing.revisionNote else null,
@@ -682,9 +698,12 @@ object ProductRepository {
                 timeAgoLabel = "Vừa đăng lại"
             )
             database.catalogDao().insertListing(copy)
-            database.catalogDao().insertComboItems(items.mapIndexed { i, it ->
+            val copiedItems = items.mapIndexed { i, it ->
                 it.copy(id = 0, comboListingId = copy.id, sortOrder = i)
-            })
+            }
+            database.catalogDao().insertComboItems(copiedItems)
+            val seller = database.userDao().getUserById(copy.sellerId)
+            SqlServerSyncClient.syncComboListing(context, copy, copiedItems, seller)
             copy
         }
 
