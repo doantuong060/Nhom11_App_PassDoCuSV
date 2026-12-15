@@ -393,7 +393,7 @@ class AdminReportsActivity : AppCompatActivity() {
                     EngagementRepository.moderateSingleListing(
                         this@AdminReportsActivity,
                         listing,
-                        "ACTIVE",
+                        "RESTORE",
                         "Ban Quản trị đã xem xét lại và khôi phục tin đăng."
                     )
                     Toast.makeText(this@AdminReportsActivity, "✓ Đã khôi phục tin lên sàn", Toast.LENGTH_SHORT).show()
@@ -515,7 +515,7 @@ class AdminReportsActivity : AppCompatActivity() {
             btnRow.addView(buildActionButton("Hồ sơ Sinh viên", outlined = true, weight = 1f) {
                 startActivity(
                     Intent(this, AdminStudentApprovalActivity::class.java)
-                        .putExtra("INITIAL_FILTER", "PENDING")
+                        .putExtra(AdminStudentApprovalActivity.EXTRA_INITIAL_FILTER, "PENDING")
                 )
             })
         } else if (!ticket.refId.isNullOrBlank()) {
