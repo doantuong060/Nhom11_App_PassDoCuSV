@@ -29,7 +29,7 @@
         <item name="android:statusBarColor">@color/background</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">@color/surface</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
 
     <style name="Theme.AppPassĐồCũSinhViên_Nhom11" parent="Base.Theme.AppPassĐồCũSinhViên_Nhom11" />
