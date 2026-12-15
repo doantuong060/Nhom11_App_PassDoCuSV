@@ -140,8 +140,35 @@ class EditListingActivity : AppCompatActivity() {
                     layoutBlurIndicator.visibility = View.GONE
                 }
                 applyConditionHighlight(entity.condition)
+                applyMeetingSpots(entity.meetingSpotsCsv)
+                applyAvailableTimes(entity.availableTimesCsv)
             }
         }
+    }
+
+    private fun applyMeetingSpots(spotsCsv: String) {
+        if (spotsCsv.isBlank()) return
+        val spots = listOf(
+            chipSpot1 to "📍 Sảnh KTX Khu B",
+            chipSpot2 to "📍 Thư viện trung tâm",
+            chipSpot3 to "📍 Cổng KTX Bách khoa",
+            chipSpot4 to "Căn tin khu A"
+        )
+        for ((chip, baseText) in spots) {
+            val cleanBase = baseText.replace("📍", "").trim()
+            val isSelected = spotsCsv.contains(cleanBase, ignoreCase = true)
+            applyChipState(chip, baseText, isSelected)
+        }
+    }
+
+    private fun applyAvailableTimes(timesCsv: String) {
+        if (timesCsv.isBlank()) return
+        isNoonSelected = timesCsv.contains("trưa", ignoreCase = true)
+        isEveningSelected = timesCsv.contains("tối", ignoreCase = true)
+        ivCheckNoon.setImageResource(if (isNoonSelected) R.drawable.ic_check_circle else R.drawable.ic_category_shapes)
+        ivCheckNoon.setColorFilter(if (isNoonSelected) Color.parseColor("#005237") else Color.parseColor("#94A3B8"))
+        ivCheckEvening.setImageResource(if (isEveningSelected) R.drawable.ic_check_circle else R.drawable.ic_category_shapes)
+        ivCheckEvening.setColorFilter(if (isEveningSelected) Color.parseColor("#005237") else Color.parseColor("#94A3B8"))
     }
 
     private fun applyConditionHighlight(cond: String) {
@@ -401,19 +428,22 @@ class EditListingActivity : AppCompatActivity() {
         }
     }
 
+    private fun applyChipState(chip: TextView, baseText: String, isSelected: Boolean) {
+        if (isSelected) {
+            chip.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#00B16A"))
+            chip.setTextColor(Color.WHITE)
+            chip.text = "$baseText ✓"
+        } else {
+            chip.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#EFF6FF"))
+            chip.setTextColor(Color.parseColor("#3B82F6"))
+            chip.text = "+ $baseText"
+        }
+    }
+
     private fun setupChipToggle(chip: TextView, baseText: String) {
-        var isSelected = chip.text.contains("✓")
         chip.setOnClickListener {
-            isSelected = !isSelected
-            if (isSelected) {
-                chip.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#00B16A"))
-                chip.setTextColor(Color.WHITE)
-                chip.text = "$baseText ✓"
-            } else {
-                chip.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#EFF6FF"))
-                chip.setTextColor(Color.parseColor("#3B82F6"))
-                chip.text = "+ $baseText"
-            }
+            val isSelected = !chip.text.contains("✓")
+            applyChipState(chip, baseText, isSelected)
         }
     }
 }
