@@ -59,6 +59,9 @@ class MainActivity : AppCompatActivity() {
 
         val targetTab = intent.getIntExtra("EXTRA_TARGET_TAB", -1)
         if (targetTab != -1) {
+            if (savedInstanceState == null && targetTab == R.id.nav_sell) {
+                loadFragment(HomeFragment.newInstance())
+            }
             binding.bottomNavigation.selectedItemId = targetTab
         } else if (savedInstanceState == null) {
             loadFragment(HomeFragment.newInstance())
@@ -84,28 +87,32 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.nav_sell -> {
-                    val bottomSheet = ChoosePostTypeBottomSheetFragment.newInstance(isVerified = false)
-                    bottomSheet.onPostSingleSelected = {
-                        loadFragment(PostProductFragment.newInstance())
-                        binding.bottomNavigation.menu.findItem(R.id.nav_sell)?.isChecked = true
-                    }
-                    bottomSheet.onPostComboSelected = {
-                        startActivity(
-                            android.content.Intent(
-                                this,
-                                vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.CreateComboStep1Activity::class.java
+                    lifecycleScope.launch {
+                        val user = vn.edu.ute.apppasscsinhvin_nhom11.data.repository.AuthRepository.getCurrentUser(this@MainActivity)
+                        val isVerified = user?.verificationStatus == "VERIFIED"
+                        val bottomSheet = ChoosePostTypeBottomSheetFragment.newInstance(isVerified = isVerified)
+                        bottomSheet.onPostSingleSelected = {
+                            loadFragment(PostProductFragment.newInstance())
+                            binding.bottomNavigation.menu.findItem(R.id.nav_sell)?.isChecked = true
+                        }
+                        bottomSheet.onPostComboSelected = {
+                            startActivity(
+                                android.content.Intent(
+                                    this@MainActivity,
+                                    vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.CreateComboStep1Activity::class.java
+                                )
                             )
-                        )
-                    }
-                    bottomSheet.onPostBuyerRequestSelected = {
-                        startActivity(
-                            android.content.Intent(
-                                this,
-                                vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.PostBuyDemandActivity::class.java
+                        }
+                        bottomSheet.onPostBuyerRequestSelected = {
+                            startActivity(
+                                android.content.Intent(
+                                    this@MainActivity,
+                                    vn.edu.ute.apppasscsinhvin_nhom11.ui.demand.PostBuyDemandActivity::class.java
+                                )
                             )
-                        )
+                        }
+                        bottomSheet.show(supportFragmentManager, ChoosePostTypeBottomSheetFragment.TAG)
                     }
-                    bottomSheet.show(supportFragmentManager, ChoosePostTypeBottomSheetFragment.TAG)
                     false
                 }
                 R.id.nav_chat -> {

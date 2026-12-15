@@ -779,7 +779,7 @@ class ProductDetailActivity : AppCompatActivity() {
             binding.ivFavoriteBottomIcon.setImageResource(R.drawable.ic_favorite_border)
             binding.ivFavoriteBottomIcon.setColorFilter(Color.parseColor("#3D4A42"))
         }
-        binding.tvFavoriteCount.text = (if (isFav) favoriteCount + 1 else favoriteCount).toString()
+        binding.tvFavoriteCount.text = favoriteCount.coerceAtLeast(0).toString()
     }
 
     private var loadedPrice: Long = 100000L

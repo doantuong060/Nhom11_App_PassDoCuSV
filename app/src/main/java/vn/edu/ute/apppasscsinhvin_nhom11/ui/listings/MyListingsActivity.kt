@@ -649,15 +649,22 @@ class MyListingsActivity : AppCompatActivity() {
             // Click card to view details
             itemBinding.root.setOnClickListener {
                 val entity = listingEntitiesById[item.id]
-                val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity::class.java).apply {
-                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_ID, item.id)
-                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_TITLE, item.title)
-                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_PRICE, entity?.price ?: 0L)
-                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_CONDITION, entity?.condition ?: item.badgeText)
-                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_LOCATION, entity?.hubName ?: item.locationTime)
-                    putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_IMAGE_RES, item.imageRes)
+                if (entity?.listingType == "COMBO") {
+                    val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.ComboDetailActiveActivity::class.java).apply {
+                        putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.combo.ComboDetailActiveActivity.EXTRA_COMBO_ID, item.id)
+                    }
+                    startActivity(intent)
+                } else {
+                    val intent = Intent(this, vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity::class.java).apply {
+                        putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_ID, item.id)
+                        putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_TITLE, item.title)
+                        putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_PRICE, entity?.price ?: 0L)
+                        putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_CONDITION, entity?.condition ?: item.badgeText)
+                        putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_LOCATION, entity?.hubName ?: item.locationTime)
+                        putExtra(vn.edu.ute.apppasscsinhvin_nhom11.ui.product.ProductDetailActivity.EXTRA_IMAGE_RES, item.imageRes)
+                    }
+                    startActivity(intent)
                 }
-                startActivity(intent)
             }
 
             binding.containerMyListings.addView(itemBinding.root)
