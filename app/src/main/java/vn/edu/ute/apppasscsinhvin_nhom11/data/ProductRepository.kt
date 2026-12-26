@@ -286,6 +286,67 @@ object ProductRepository {
         return false to null
     }
 
+    data class ListingValidationResult(
+        val isValid: Boolean,
+        val titleError: String? = null,
+        val priceError: String? = null,
+        val descriptionError: String? = null,
+        val parsedPrice: Long = 0L
+    )
+
+    fun validateListingInput(
+        title: String,
+        priceText: String,
+        isFree: Boolean,
+        description: String
+    ): ListingValidationResult {
+        val cleanTitle = title.trim()
+        val titleError = when {
+            cleanTitle.isEmpty() -> "Vui lòng nhập tên sản phẩm"
+            cleanTitle.length < 5 -> "Tên sản phẩm phải từ 5 ký tự trở lên"
+            cleanTitle.length > 100 -> "Tên sản phẩm không vượt quá 100 ký tự"
+            cleanTitle.all { !it.isLetter() } -> "Tên sản phẩm phải chứa chữ cái mô tả"
+            else -> null
+        }
+
+        val cleanPriceRaw = priceText.trim()
+        var parsedPrice = 0L
+        val priceError = if (isFree) {
+            parsedPrice = 0L
+            null
+        } else {
+            val digitsOnly = cleanPriceRaw.replace(".", "").replace(",", "").replace("đ", "", true).trim()
+            val number = digitsOnly.toLongOrNull()
+            when {
+                cleanPriceRaw.isEmpty() -> "Vui lòng nhập giá bán hoặc bật Tặng 0đ"
+                cleanPriceRaw.startsWith("-") || number == null -> "Giá bán phải là số nguyên dương hợp lệ"
+                number == 0L -> "Nếu tặng miễn phí, hãy bật công tắc Tặng 0đ; nếu bán giá tối thiểu 1.000đ"
+                number < 1000L -> "Giá bán tối thiểu là 1.000đ"
+                number > 50_000_000L -> "Giá bán đồ cũ sinh viên không vượt quá 50.000.000đ"
+                else -> {
+                    parsedPrice = number
+                    null
+                }
+            }
+        }
+
+        val cleanDesc = description.trim()
+        val descriptionError = when {
+            cleanDesc.isEmpty() -> "Vui lòng nhập mô tả tình trạng sản phẩm"
+            cleanDesc.length < 15 -> "Mô tả chi tiết phải có ít nhất 15 ký tự"
+            cleanDesc.length > 1000 -> "Mô tả không vượt quá 1000 ký tự"
+            else -> null
+        }
+
+        return ListingValidationResult(
+            isValid = titleError == null && priceError == null && descriptionError == null,
+            titleError = titleError,
+            priceError = priceError,
+            descriptionError = descriptionError,
+            parsedPrice = parsedPrice
+        )
+    }
+
     fun buildListingAiSummary(listing: ListingEntity): Pair<Boolean, String> {
         val evaluated = evaluateListingAiModeration(listing.title, listing.description, listing.price)
         return if (listing.aiFlagged || evaluated.first) {
