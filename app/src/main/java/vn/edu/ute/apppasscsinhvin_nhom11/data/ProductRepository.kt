@@ -120,7 +120,25 @@ object ProductRepository {
         val all = getActiveProductsFromDb(context)
         filterProductList(all, query, priceRange, condition, campus, categoryId, hubName, verifiedOnly, sortOption)
     }
+    fun getCategoryDisplayName(categoryId: String?): String = when (categoryId) {
+        "books" -> "Sách & Giáo trình"
+        "tools" -> "Dụng cụ học tập"
+        "electronics" -> "Đồ điện tử"
+        "dorm" -> "Đồ phòng trọ / KTX"
+        "fashion" -> "Quần áo / Đồng phục"
+        "vehicles" -> "Xe đạp / Phụ kiện"
+        else -> "Tất cả danh mục"
+    }
 
+    private fun getCategorySearchKeywords(categoryId: String): String = when (categoryId) {
+        "books" -> "books sach giao trinh tai lieu vo bai tap de thi"
+        "tools" -> "tools dung cu hoc tap may tinh casio thuoc compa but"
+        "electronics" -> "electronics do dien tu phu kien tai nghe sac den led"
+        "dorm" -> "dorm do phong tro ktx gia dung sinh hoat noi com binh giu nhiet"
+        "fashion" -> "fashion quan ao dong phuc ao khoac thoi trang"
+        "vehicles" -> "vehicles xe dap phu kien phuong tien"
+        else -> categoryId
+    }
     fun filterProductList(
         source: List<Product>,
         query: String? = null,

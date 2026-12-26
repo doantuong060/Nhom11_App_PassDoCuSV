@@ -141,4 +141,3 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNavigation.selectedItemId = targetTab
     }
 }
-//Test tap push git
