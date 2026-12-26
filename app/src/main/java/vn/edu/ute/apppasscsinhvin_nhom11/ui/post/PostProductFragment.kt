@@ -183,18 +183,29 @@ class PostProductFragment : Fragment() {
             val title = binding.etPostTitle.text.toString().trim()
             val priceText = binding.etPostPrice.text.toString().trim()
             val isFree = binding.switchGiveFree.isChecked
+            val description = binding.etPostDescription.text.toString().trim()
 
-            if (title.isEmpty()) {
-                Toast.makeText(requireContext(), "Vui lòng nhập tiêu đề món đồ", Toast.LENGTH_SHORT).show()
+            val validation = vn.edu.ute.apppasscsinhvin_nhom11.data.ProductRepository.validateListingInput(
+                title = title,
+                priceText = priceText,
+                isFree = isFree,
+                description = description
+            )
+            binding.etPostTitle.error = validation.titleError
+            binding.etPostPrice.error = validation.priceError
+            binding.etPostDescription.error = validation.descriptionError
+            if (!validation.isValid) {
+                val firstError = validation.titleError ?: validation.priceError ?: validation.descriptionError
+                Toast.makeText(requireContext(), firstError, Toast.LENGTH_SHORT).show()
+                when {
+                    validation.titleError != null -> binding.etPostTitle.requestFocus()
+                    validation.priceError != null -> binding.etPostPrice.requestFocus()
+                    else -> binding.etPostDescription.requestFocus()
+                }
                 return@setOnClickListener
             }
 
-            if (priceText.isEmpty() && !isFree) {
-                Toast.makeText(requireContext(), "Vui lòng nhập giá hoặc chọn Tặng 0đ", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            val numericPrice = if (isFree) 0L else vn.edu.ute.apppasscsinhvin_nhom11.data.local.SecurityUtils.parseVnd(priceText)
+            val numericPrice = validation.parsedPrice
             val categoryId = when (currentSelectedCategory) {
                 "BOOKS" -> "books"
                 "TECH" -> "electronics"
