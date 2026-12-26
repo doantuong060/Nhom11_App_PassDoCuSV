@@ -37,10 +37,12 @@ class SearchActivity : AppCompatActivity() {
     )
 
     private val quickCategories = listOf(
-        "📚 Sách & Tài liệu ôn thi kỳ 1",
-        "🍳 Đồ dùng sinh hoạt KTX",
-        "🎧 Thiết bị điện tử & Phụ kiện học tập",
-        "🚲 Xe đạp & Phương tiện di chuyển campus"
+        "books" to "📚 Sách & Giáo trình",
+        "tools" to "📐 Dụng cụ học tập",
+        "electronics" to "🎧 Đồ điện tử",
+        "dorm" to "🍳 Đồ phòng trọ / KTX",
+        "fashion" to "👕 Quần áo / Đồng phục",
+        "vehicles" to "🚲 Xe đạp / Phụ kiện"
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -153,9 +155,9 @@ class SearchActivity : AppCompatActivity() {
 
     private fun setupQuickCategories() {
         binding.containerQuickCategories.removeAllViews()
-        for (cat in quickCategories) {
+        for ((categoryId, label) in quickCategories) {
             val chip = Chip(this).apply {
-                text = cat
+                text = label
                 isCheckable = false
                 isClickable = true
                 setChipBackgroundColorResource(R.color.surface)
@@ -163,7 +165,7 @@ class SearchActivity : AppCompatActivity() {
                 chipStrokeWidth = 2f
                 setTextColor(getColor(R.color.text_secondary))
                 setOnClickListener {
-                    performSearch(cat.substring(2).trim())
+                    performCategorySearch(categoryId)
                 }
             }
             binding.containerQuickCategories.addView(chip)
@@ -185,20 +187,29 @@ class SearchActivity : AppCompatActivity() {
         }
 
         binding.btnOpenFilter.setOnClickListener {
-            val filterBottomSheet = FilterBottomSheetFragment.newInstance()
-            filterBottomSheet.onFilterApplied = { price, cond, campus, verified ->
-                val query = binding.etSearchQuery.text.toString().trim()
+            val currentQuery = binding.etSearchQuery.text.toString().trim()
+            val filterBottomSheet = FilterBottomSheetFragment.newInstance(query = currentQuery)
+            filterBottomSheet.onFilterAppliedWithCategory = { price, cond, campus, categoryId, verified ->
                 val intent = Intent(this, SearchResultsActivity::class.java).apply {
-                    putExtra(SearchResultsActivity.EXTRA_QUERY, query)
+                    putExtra(SearchResultsActivity.EXTRA_QUERY, currentQuery)
                     price?.let { putExtra(SearchResultsActivity.EXTRA_PRICE, it) }
                     cond?.let { putExtra(SearchResultsActivity.EXTRA_CONDITION, it) }
                     campus?.let { putExtra(SearchResultsActivity.EXTRA_CAMPUS, it) }
+                    categoryId?.let { putExtra(SearchResultsActivity.EXTRA_CATEGORY_ID, it) }
                     putExtra(SearchResultsActivity.EXTRA_VERIFIED_ONLY, verified)
                 }
                 startActivity(intent)
             }
             filterBottomSheet.show(supportFragmentManager, "FilterBottomSheet")
         }
+    }
+
+    private fun performCategorySearch(categoryId: String) {
+        val intent = Intent(this, SearchResultsActivity::class.java).apply {
+            putExtra(SearchResultsActivity.EXTRA_QUERY, "")
+            putExtra(SearchResultsActivity.EXTRA_CATEGORY_ID, categoryId)
+        }
+        startActivity(intent)
     }
 
     private fun performSearch(query: String) {

@@ -121,6 +121,26 @@ object ProductRepository {
         filterProductList(all, query, priceRange, condition, campus, categoryId, hubName, verifiedOnly, sortOption)
     }
 
+    fun getCategoryDisplayName(categoryId: String?): String = when (categoryId) {
+        "books" -> "Sách & Giáo trình"
+        "tools" -> "Dụng cụ học tập"
+        "electronics" -> "Đồ điện tử"
+        "dorm" -> "Đồ phòng trọ / KTX"
+        "fashion" -> "Quần áo / Đồng phục"
+        "vehicles" -> "Xe đạp / Phụ kiện"
+        else -> "Tất cả danh mục"
+    }
+
+    private fun getCategorySearchKeywords(categoryId: String): String = when (categoryId) {
+        "books" -> "books sach giao trinh tai lieu vo bai tap de thi"
+        "tools" -> "tools dung cu hoc tap may tinh casio thuoc compa but"
+        "electronics" -> "electronics do dien tu phu kien tai nghe sac den led"
+        "dorm" -> "dorm do phong tro ktx gia dung sinh hoat noi com binh giu nhiet"
+        "fashion" -> "fashion quan ao dong phuc ao khoac thoi trang"
+        "vehicles" -> "vehicles xe dap phu kien phuong tien"
+        else -> categoryId
+    }
+
     fun filterProductList(
         source: List<Product>,
         query: String? = null,
@@ -134,7 +154,7 @@ object ProductRepository {
     ): List<Product> {
         val normQuery = if (!query.isNullOrBlank()) normalize(query) else ""
         val queryTokens = if (normQuery.isNotEmpty()) {
-            normQuery.split("\\s+".toRegex()).filter { it.isNotEmpty() }
+            normQuery.split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }
         } else {
             emptyList()
         }
@@ -142,11 +162,13 @@ object ProductRepository {
         val filtered = source.filter { product ->
             val normTitle = normalize(product.title)
             val normLoc = normalize(product.location)
+            val normCategory = getCategorySearchKeywords(product.categoryId)
 
             val matchesQuery = if (queryTokens.isEmpty()) {
                 true
             } else {
-                queryTokens.all { token -> normTitle.contains(token) || normLoc.contains(token) }
+                queryTokens.all { token -> normTitle.contains(token) || normLoc.contains(token) } ||
+                        queryTokens.all { token -> normCategory.contains(token) }
             }
             if (!matchesQuery) return@filter false
 
@@ -154,7 +176,7 @@ object ProductRepository {
             if (!matchesCategory) return@filter false
 
             val matchesHub = hubName.isNullOrBlank() || hubName.contains("Tất cả", true) ||
-                normLoc.contains(normalize(hubName))
+                    normLoc.contains(normalize(hubName))
             if (!matchesHub) return@filter false
 
             val matchesPrice = when {
@@ -225,7 +247,7 @@ object ProductRepository {
                     l.title.contains(it, ignoreCase = true) || it.contains(l.title, ignoreCase = true)
                 }
         } ?: database.catalogDao().getAllActiveListings().firstOrNull()
-            ?: return@withContext null
+        ?: return@withContext null
 
         database.catalogDao().incrementViewCount(listing.id)
         val seller = database.userDao().getUserById(listing.sellerId)

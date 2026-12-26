@@ -77,6 +77,74 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <!-- 0. Danh mục sản phẩm -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="DANH MỤC SẢN PHẨM"
+                android:textColor="@color/text_tertiary"
+                android:textSize="@dimen/text_size_caption"
+                android:textStyle="bold" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupCategory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="16dp"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCatAll"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Tất cả" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCatBooks"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Sách &amp; Giáo trình" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCatTools"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Dụng cụ học tập" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCatElectronics"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Đồ điện tử" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCatDorm"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Đồ phòng trọ / KTX" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCatFashion"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Quần áo" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipCatVehicles"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Xe đạp / Phụ kiện" />
+            </com.google.android.material.chip.ChipGroup>
+
             <!-- 1. Campus / Cơ sở -->
             <TextView
                 android:layout_width="wrap_content"

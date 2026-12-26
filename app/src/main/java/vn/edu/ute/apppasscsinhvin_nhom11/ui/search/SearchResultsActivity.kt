@@ -59,6 +59,7 @@ class SearchResultsActivity : AppCompatActivity() {
         activeCondition = intent.getStringExtra(EXTRA_CONDITION)
         activeCampus = intent.getStringExtra(EXTRA_CAMPUS)
         activeCategoryId = intent.getStringExtra(EXTRA_CATEGORY_ID)
+            ?.takeIf { it.isNotBlank() && it != "all" }
         activeVerifiedOnly = intent.getBooleanExtra(EXTRA_VERIFIED_ONLY, false)
 
         binding.etResultsQuery.setText(query)
@@ -69,11 +70,17 @@ class SearchResultsActivity : AppCompatActivity() {
         setupFilterChips()
         setupClickEvents()
 
-        // Initial filter & display
         filterAndDisplayResults()
     }
 
     private fun syncFilterChipViews() {
+        if (activeCategoryId != null) {
+            binding.chipFilterCategory.visibility = View.VISIBLE
+            binding.tvFilterCategoryText.text = ProductRepository.getCategoryDisplayName(activeCategoryId)
+        } else {
+            binding.chipFilterCategory.visibility = View.GONE
+        }
+
         if (activePriceRange != null) {
             binding.chipFilterPrice.visibility = View.VISIBLE
             binding.tvFilterPriceText.text = activePriceRange
@@ -107,13 +114,13 @@ class SearchResultsActivity : AppCompatActivity() {
                     putExtra(ProductDetailActivity.EXTRA_ORIGINAL_PRICE, product.originalPrice ?: 0L)
                     putExtra(ProductDetailActivity.EXTRA_CONDITION, product.condition)
                     putExtra(ProductDetailActivity.EXTRA_LOCATION, product.location)
-                    putExtra(ProductDetailActivity.EXTRA_IS_FAVORITE, vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.isFavorite(product))
+                    putExtra(ProductDetailActivity.EXTRA_IS_FAVORITE, FavoriteManager.isFavorite(product))
                     putExtra(ProductDetailActivity.EXTRA_IMAGE_RES, product.imageResId ?: R.drawable.img_detail_giai_tich_1)
                 }
                 startActivity(intent)
             },
             onFavoriteToggle = { product, isFav ->
-                vn.edu.ute.apppasscsinhvin_nhom11.data.FavoriteManager.setFavorite(product, isFav)
+                FavoriteManager.setFavorite(product, isFav)
                 val msg = if (isFav) "Đã lưu vào danh sách Yêu thích" else "Đã gỡ khỏi Yêu thích"
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             }
@@ -129,8 +136,8 @@ class SearchResultsActivity : AppCompatActivity() {
         val query = binding.etResultsQuery.text.toString().trim()
         val reqId = ++searchRequestSeq
 
-        // Calculate active filter count
         var filterCount = 0
+        if (activeCategoryId != null) filterCount++
         if (activePriceRange != null) filterCount++
         if (activeCondition != null) filterCount++
         if (activeCampus != null) filterCount++
@@ -145,6 +152,7 @@ class SearchResultsActivity : AppCompatActivity() {
 
         val normQuery = SecurityUtils.normalizeText(query)
         binding.tvResultsCategory.text = when {
+            activeCategoryId != null -> "sản phẩm (${ProductRepository.getCategoryDisplayName(activeCategoryId)})"
             normQuery.contains("casio") || normQuery.contains("may tinh") -> "máy tính sinh viên"
             normQuery.contains("c++") || normQuery.contains("giao trinh") || normQuery.contains("sach") -> "giáo trình sinh viên"
             normQuery.contains("binh") -> "bình giữ nhiệt"
@@ -185,6 +193,13 @@ class SearchResultsActivity : AppCompatActivity() {
     }
 
     private fun setupFilterChips() {
+        binding.btnRemoveFilterCategory.setOnClickListener {
+            activeCategoryId = null
+            binding.chipFilterCategory.visibility = View.GONE
+            filterAndDisplayResults()
+            Toast.makeText(this, "Đã bỏ lọc danh mục", Toast.LENGTH_SHORT).show()
+        }
+
         binding.btnRemoveFilterPrice.setOnClickListener {
             activePriceRange = null
             binding.chipFilterPrice.visibility = View.GONE
@@ -219,38 +234,18 @@ class SearchResultsActivity : AppCompatActivity() {
                 price = activePriceRange,
                 condition = activeCondition,
                 campus = activeCampus,
-                verified = activeVerifiedOnly
+                verified = activeVerifiedOnly,
+                categoryId = activeCategoryId,
+                query = binding.etResultsQuery.text.toString().trim()
             )
-            filterBottomSheet.onFilterApplied = { price, cond, campus, verified ->
+            filterBottomSheet.onFilterAppliedWithCategory = { price, cond, campus, categoryId, verified ->
                 activePriceRange = price
                 activeCondition = cond
                 activeCampus = campus
+                activeCategoryId = categoryId
                 activeVerifiedOnly = verified
 
-                // Update Chip 1
-                if (price != null) {
-                    binding.chipFilterPrice.visibility = View.VISIBLE
-                    binding.tvFilterPriceText.text = price
-                } else {
-                    binding.chipFilterPrice.visibility = View.GONE
-                }
-
-                // Update Chip 2
-                if (cond != null) {
-                    binding.chipFilterCondition.visibility = View.VISIBLE
-                    binding.tvFilterConditionText.text = cond
-                } else {
-                    binding.chipFilterCondition.visibility = View.GONE
-                }
-
-                // Update Chip 3
-                if (campus != null) {
-                    binding.chipFilterLocation.visibility = View.VISIBLE
-                    binding.tvFilterLocationText.text = campus
-                } else {
-                    binding.chipFilterLocation.visibility = View.GONE
-                }
-
+                syncFilterChipViews()
                 filterAndDisplayResults()
                 Toast.makeText(this, "Đã áp dụng bộ lọc mới", Toast.LENGTH_SHORT).show()
             }
@@ -262,15 +257,13 @@ class SearchResultsActivity : AppCompatActivity() {
     }
 
     private fun clearAllFilters() {
+        activeCategoryId = null
         activePriceRange = null
         activeCondition = null
         activeCampus = null
         activeVerifiedOnly = false
 
-        binding.chipFilterPrice.visibility = View.GONE
-        binding.chipFilterCondition.visibility = View.GONE
-        binding.chipFilterLocation.visibility = View.GONE
-
+        syncFilterChipViews()
         filterAndDisplayResults()
         Toast.makeText(this, "Đã xóa toàn bộ bộ lọc", Toast.LENGTH_SHORT).show()
     }
