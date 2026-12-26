@@ -554,6 +554,40 @@ object ProductRepository {
             SqlServerSyncClient.syncListingStatus(context, listingId, "PENDING", note)
         }
 
+    fun isValidLifecycleStatus(status: String): Boolean {
+        return status in setOf("ACTIVE", "SOLD", "HIDDEN")
+    }
+    fun getLifecycleStatusLabel(status: String): String = when (status) {
+        "ACTIVE" -> "Đang bán"
+        "SOLD" -> "Đã bán"
+        "HIDDEN" -> "Đã ẩn"
+        else -> status
+    }
+    suspend fun updateProductStatus(
+        context: Context,
+        listingId: String,
+        newStatus: String
+    ): Boolean = withContext(Dispatchers.IO) {
+        if (!isValidLifecycleStatus(newStatus)) return@withContext false
+        val database = db(context)
+        val listing = database.catalogDao().getListingById(listingId) ?: return@withContext false
+        val note = when (newStatus) {
+            "ACTIVE" -> null
+            "SOLD" -> "Người bán cập nhật trạng thái: Đã bán"
+            "HIDDEN" -> "Người bán tạm ẩn sản phẩm"
+            else -> null
+        }
+        database.catalogDao().updateListingStatus(listingId, newStatus, note)
+        SqlServerSyncClient.syncListingStatus(
+            context = context,
+            listingId = listingId,
+            status = newStatus,
+            note = note,
+            listingTitle = listing.title,
+            listingType = listing.listingType
+        )
+        true
+    }
     suspend fun syncLocalUserPostsToServer(context: Context) = withContext(Dispatchers.IO) {
         val database = db(context)
         val userPosts = database.catalogDao().getUserCreatedListings()
