@@ -148,6 +148,38 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
+                    <!-- Chip 0: Danh mục -->
+                    <LinearLayout
+                        android:id="@+id/chipFilterCategory"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/bg_bento_item"
+                        android:elevation="1dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="8dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tvFilterCategoryText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Sách &amp; Giáo trình"
+                            android:textColor="#187250"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:id="@+id/btnRemoveFilterCategory"
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:layout_marginStart="4dp"
+                            android:src="@drawable/ic_close"
+                            app:tint="#187250" />
+                    </LinearLayout>
+
                     <!-- Chip 1: Giá -->
                     <LinearLayout
                         android:id="@+id/chipFilterPrice"
